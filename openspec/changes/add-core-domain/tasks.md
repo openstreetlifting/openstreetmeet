@@ -20,10 +20,10 @@ Each slice delivers one behavior end to end through the public API of
       OpenStreetLifting's channel; verify `cargo build` succeeds
 - [x] 0.2 Add `LICENSE` (AGPLv3); verify `cargo metadata` reports
       `AGPL-3.0-or-later` for `osm_domain`
-- [ ] 0.3 Add `.github/workflows/ci-rust.yaml` adapted from OpenStreetLifting's
+- [x] 0.3 Add `.github/workflows/ci-rust.yaml` adapted from OpenStreetLifting's
       `ci-backend.yaml` (path filter, format, Clippy, purity check, nextest,
       success gate); verify it passes on a pull request
-- [ ] 0.4 Add `commitlint.config.mjs`, `.node-version` and
+- [x] 0.4 Add `commitlint.config.mjs`, `.node-version` and
       `.github/workflows/ci-commitlint.yaml` copied from OpenStreetLifting;
       verify a non-conventional PR title fails the check
 - [ ] 0.5 Add `release-please-config.json`, `.release-please-manifest.json`
@@ -31,7 +31,7 @@ Each slice delivers one behavior end to end through the public API of
       OpenStreetLifting, bumping `$.workspace.package.version` in `Cargo.toml`;
       verify a `feat:` commit on `main` opens a release PR that bumps the
       version and updates `Cargo.lock`
-- [ ] 0.6 Add `renovate.json` (Cargo and GitHub Actions groups) and
+- [x] 0.6 Add `renovate.json` (Cargo and GitHub Actions groups) and
       `.github/labels.yml` adapted from OpenStreetLifting; verify Renovate
       opens its onboarding or dependency dashboard
 
