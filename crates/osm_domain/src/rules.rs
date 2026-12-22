@@ -1,7 +1,7 @@
 use std::num::NonZeroU8;
 
 /// A competition lift.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Lift {
     MuscleUp,
     Pull,
@@ -9,28 +9,26 @@ pub enum Lift {
     Squat,
 }
 
-impl Lift {
-    /// All lifts, in competition order.
-    pub const ALL: [Self; 4] = [Self::MuscleUp, Self::Pull, Self::Dip, Self::Squat];
-}
-
-/// The set of lifts contested at a meet.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Format {
-    /// All four lifts, in competition order.
-    FullTotal,
-    /// A single lift.
-    SingleLift(Lift),
-}
+/// The lifts contested at a meet.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Format(Vec<Lift>);
 
 impl Format {
+    /// Creates a format from the given lifts, or returns `None` if there are none.
+    ///
+    /// Lifts are sorted in competition order and duplicates are removed.
+    #[must_use]
+    pub fn new(lifts: impl IntoIterator<Item = Lift>) -> Option<Self> {
+        let mut lifts: Vec<_> = lifts.into_iter().collect();
+        lifts.sort_unstable();
+        lifts.dedup();
+        (!lifts.is_empty()).then_some(Self(lifts))
+    }
+
     /// Returns the contested lifts, in competition order.
     #[must_use]
-    pub fn lifts(self) -> Vec<Lift> {
-        match self {
-            Self::FullTotal => Lift::ALL.to_vec(),
-            Self::SingleLift(lift) => vec![lift],
-        }
+    pub fn lifts(&self) -> &[Lift] {
+        &self.0
     }
 }
 
