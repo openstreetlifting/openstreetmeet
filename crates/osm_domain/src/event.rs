@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::num::NonZeroU8;
 
-use crate::{Lift, Mass};
+use crate::{Format, Lift, Mass};
 
 /// Identifies an athlete's entry in a meet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -102,6 +102,28 @@ impl AttemptTable {
     #[must_use]
     pub fn get(&self, id: AttemptId) -> Attempt {
         self.0.get(&id).cloned().unwrap_or_default()
+    }
+
+    /// Returns the heaviest good attempt of an athlete in a lift.
+    #[must_use]
+    pub fn best_lift(&self, entry: EntryId, lift: Lift) -> Option<Mass> {
+        self.0
+            .iter()
+            .filter(|(id, attempt)| {
+                id.entry == entry && id.lift == lift && attempt.judgment == Some(Judgment::GoodLift)
+            })
+            .filter_map(|(_, attempt)| attempt.load)
+            .max()
+    }
+
+    /// Returns the total of an athlete, or `None` if a lift has no good attempt.
+    #[must_use]
+    pub fn total(&self, entry: EntryId, format: &Format) -> Option<Mass> {
+        format
+            .lifts()
+            .iter()
+            .map(|&lift| self.best_lift(entry, lift))
+            .sum()
     }
 }
 

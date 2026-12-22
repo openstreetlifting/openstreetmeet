@@ -1,3 +1,5 @@
+use std::iter::Sum;
+
 use thiserror::Error;
 
 const GRAMS_PER_KG: f64 = 1000.0;
@@ -63,6 +65,12 @@ impl Mass {
     #[must_use]
     pub fn pounds(self) -> f64 {
         self.kg() / KG_PER_POUND
+    }
+}
+
+impl Sum for Mass {
+    fn sum<I: Iterator<Item = Self>>(masses: I) -> Self {
+        Self(masses.map(Self::grams).sum())
     }
 }
 
