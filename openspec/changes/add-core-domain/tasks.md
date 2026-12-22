@@ -13,7 +13,7 @@ Each slice delivers one behavior end to end through the public API of
 
 ## 0. Workspace, CI and release
 
-- [ ] 0.1 Create the root Cargo workspace (`[workspace.package]` with edition
+- [x] 0.1 Create the root Cargo workspace (`[workspace.package]` with edition
       2024 and `publish = false`, `[workspace.dependencies]`,
       `[workspace.lints.clippy]` as in OpenStreetLifting) with
       `crates/osm_domain` and `rust-toolchain.toml` pinned to
