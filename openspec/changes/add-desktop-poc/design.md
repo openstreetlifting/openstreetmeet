@@ -76,6 +76,9 @@ No end-to-end driver in v1; task 7.1 checks the whole app by hand.
   by writing them down from the OpenStreetLifting backend.
 - [Users put the file on a synced folder (Dropbox, OneDrive) that rewrites it] →
   Warn when the path is inside a known sync folder.
+- [An athlete's attempts recorded on two platforms] → Events replay by platform
+  then sequence number, so the higher platform number would win whatever the
+  real order. Decide in task 2.4 whether the merge refuses this case.
 - [100 ms budget with full recompute] → The budget covers recompute and render,
   not the file write, whose `fsync` can take longer on a USB stick. Benchmark
   with a generated 500-athlete meet in task 5.4 and report the write time

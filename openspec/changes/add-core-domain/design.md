@@ -64,9 +64,9 @@ number, and the merge is refused rather than dropping an event.
 its platform's log of the original `judged` event of the good attempt that last
 raised each athlete's total, so nothing has to be reconstructed from lift and
 attempt numbers. A correction does not move it: the athlete lifted at the
-original moment. Positions are compared only within one platform, because
-merged logs are ordered by laptop clocks that may drift; athletes on different
-platforms tie on this criterion.
+original moment. Positions are compared only within one platform, because each
+platform numbers its own events and laptop clocks may drift; athletes on
+different platforms tie on this criterion.
 
 **Tie-breaks as ordered criteria lists.**
 `lifting_order_tie_breaks: Vec<OrderTieBreak>` with
@@ -77,6 +77,17 @@ nor FNSL defines a draw), and
 list in order; name closes the lifting order so it stays deterministic. Closed
 enums for the same reason as `RankingFormula`: they serialize and a new
 criterion needs code anyway.
+
+**Format as a set of lifts.** `Format` holds one or more lifts, sorted in
+competition order without duplicates, so pull and dip meets need no special
+case. `Format::new` returns `None` for an empty set. Alternative: an enum of
+full total or single lift; rejected, real meets contest other combinations.
+
+**No lift reasons as text.** `Rules` holds the reasons offered per lift, filled
+by the presets and edited by the organizer. A no lift stores the text of its
+reason, not a reference to the list, so editing the list never changes a past
+result. Alternative: a closed enum per lift; rejected, it hardcodes the
+rulebooks.
 
 **Derived values stay derived.** The record raise (identical record attempts),
 the appeals left and the "review this declaration" flag after a reversed
@@ -178,13 +189,13 @@ Cargo.toml       workspace: package, dependencies, clippy lints
 rust-toolchain.toml
 crates/osm_domain/src/
   mass.rs        Mass, unit conversion
-  rules.rs       Rules
+  rules.rs       Rules, Format, Lift
   presets.rs     Preset, presets()
   meet.rs        Meet, Entry, categories
-  event.rs       Event, EventId, fold
+  event.rs       Event, EventId, fold, best lifts, totals
   validate.rs    declaration checks
   order.rs       lifting order
-  ranking.rs     totals, places, tie-breaks
+  ranking.rs     places, tie-breaks
   loading.rs     plate calculation
 crates/osm_domain/tests/
   fixtures/      reference mock competition

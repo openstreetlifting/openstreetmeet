@@ -21,12 +21,19 @@ lift.
 ### Requirement: Declare and judge with the keyboard
 
 The user SHALL declare loads and judge attempts (good lift, no lift with
-optional reason) without a mouse.
+optional reason) without a mouse. The reason SHALL be picked from the reasons
+the rules offer for that lift, or typed.
 
 #### Scenario: Keyboard judgment
 
 - **WHEN** the user presses the "good lift" shortcut
 - **THEN** the current attempt is judged good and saved
+
+#### Scenario: Typed no lift reason
+
+- **WHEN** the user judges a dip no lift and types a reason that is not in the
+  list
+- **THEN** the attempt is a no lift and the history shows the typed reason
 
 ### Requirement: Refusal shown with the rule
 
