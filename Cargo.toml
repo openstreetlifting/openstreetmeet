@@ -17,3 +17,4 @@ missing_errors_doc = "allow"
 multiple_crate_versions = "allow"
 
 [workspace.dependencies]
+thiserror = "2.0.17"

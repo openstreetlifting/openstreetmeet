@@ -26,7 +26,7 @@ Each slice delivers one behavior end to end through the public API of
 - [x] 0.4 Add `commitlint.config.mjs`, `.node-version` and
       `.github/workflows/ci-commitlint.yaml` copied from OpenStreetLifting;
       verify a non-conventional PR title fails the check
-- [ ] 0.5 Add `release-please-config.json`, `.release-please-manifest.json`
+- [x] 0.5 Add `release-please-config.json`, `.release-please-manifest.json`
       and `.github/workflows/release-please.yaml` adapted from
       OpenStreetLifting, bumping `$.workspace.package.version` in `Cargo.toml`;
       verify a `feat:` commit on `main` opens a release PR that bumps the

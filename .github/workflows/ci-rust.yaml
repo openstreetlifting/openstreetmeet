@@ -81,9 +81,8 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-nextest
-      # Drop --no-tests=pass once task 1.1 adds the first tests.
       - name: Run tests
-        run: cargo nextest run --workspace --all-features --locked --no-tests=pass
+        run: cargo nextest run --workspace --all-features --locked
 
   ci-success:
     name: Rust CI Success
