@@ -16,16 +16,13 @@ Each slice delivers one behavior end to end through the public API of
 - [ ] 0.1 Create the root Cargo workspace (`[workspace.package]` with edition
       2024 and `publish = false`, `[workspace.dependencies]`,
       `[workspace.lints.clippy]` as in OpenStreetLifting) with
-      `crates/osm_domain`, `osl_domain` as a git dependency pinned to a
-      revision with default features off, and `rust-toolchain.toml` pinned to
-      OpenStreetLifting's channel plus the `wasm32-unknown-unknown` target;
-      verify `cargo build` and
-      `cargo build --target wasm32-unknown-unknown -p osm_domain` succeed
+      `crates/osm_domain` and `rust-toolchain.toml` pinned to
+      OpenStreetLifting's channel; verify `cargo build` succeeds
 - [ ] 0.2 Add `LICENSE` (AGPLv3); verify `cargo metadata` reports
       `AGPL-3.0-or-later` for `osm_domain`
 - [ ] 0.3 Add `.github/workflows/ci-rust.yaml` adapted from OpenStreetLifting's
       `ci-backend.yaml` (path filter, format, Clippy, purity check, nextest,
-      wasm build, success gate); verify it passes on a pull request
+      success gate); verify it passes on a pull request
 - [ ] 0.4 Add `commitlint.config.mjs`, `.node-version` and
       `.github/workflows/ci-commitlint.yaml` copied from OpenStreetLifting;
       verify a non-conventional PR title fails the check
@@ -104,8 +101,9 @@ Each slice delivers one behavior end to end through the public API of
 
 ## 9. Absolute ranking
 
-- [ ] 9.1 Rank by `RawTotal` and by `Ris(Edition)` through
-      `osl_domain::ris::compute`, refusing RIS for single-lift meets and
+- [ ] 9.1 Add `osl_domain` as a git dependency pinned to a revision with
+      default features off, and rank by `RawTotal` and by `Ris(Edition)`
+      through `osl_domain::ris::compute`, refusing RIS for single-lift meets and
       skipping Mx athletes. Scenarios: Raw total formula, RIS ranking,
       Single-lift meet (RIS), Mx athlete; plus a test that a known athlete
       scores the same as `osl_domain`'s published Worlds 2023 fixture
