@@ -18,7 +18,7 @@ Each slice delivers one behavior end to end through the public API of
       `[workspace.lints.clippy]` as in OpenStreetLifting) with
       `crates/osm_domain` and `rust-toolchain.toml` pinned to
       OpenStreetLifting's channel; verify `cargo build` succeeds
-- [ ] 0.2 Add `LICENSE` (AGPLv3); verify `cargo metadata` reports
+- [x] 0.2 Add `LICENSE` (AGPLv3); verify `cargo metadata` reports
       `AGPL-3.0-or-later` for `osm_domain`
 - [ ] 0.3 Add `.github/workflows/ci-rust.yaml` adapted from OpenStreetLifting's
       `ci-backend.yaml` (path filter, format, Clippy, purity check, nextest,
