@@ -35,7 +35,7 @@ fn undo_a_judgment() {
         },
         EventKind::JudgmentCorrected {
             attempt: dip,
-            judgment: Judgment::NoLift,
+            judgment: Judgment::NoLift { reason: None },
         },
     ]);
 
@@ -43,7 +43,7 @@ fn undo_a_judgment() {
         AttemptTable::from_events(&events).get(dip),
         Attempt {
             load: Some(load),
-            judgment: Some(Judgment::NoLift),
+            judgment: Some(Judgment::NoLift { reason: None }),
         }
     );
 }
@@ -75,4 +75,19 @@ fn mistyped_load() {
 
     let squat = AttemptTable::from_events(&events).get(squat);
     assert_eq!(squat.load, Some(Mass::from_grams(180_000)));
+}
+
+#[test]
+fn no_lift_with_reason() {
+    let dip = attempt(Lift::Dip, 1);
+    let no_lift = Judgment::NoLift {
+        reason: Some("Shoulder depth".to_owned()),
+    };
+    let events = log([EventKind::Judged {
+        attempt: dip,
+        judgment: no_lift.clone(),
+    }]);
+
+    let dip = AttemptTable::from_events(&events).get(dip);
+    assert_eq!(dip.judgment, Some(no_lift));
 }

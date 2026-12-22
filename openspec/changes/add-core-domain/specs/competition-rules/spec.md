@@ -26,7 +26,8 @@ opener, minimum jump and record micro-jumps, whether the load may go down, the
 declaration change limits, the weigh-in upper tolerance and optional lower
 tolerance, the weight classes, the divisions and their age ranges, how age is
 computed, the appeals per athlete, the ranking modes, the lifting-order
-tie-break criteria and the ranking tie-break criteria.
+tie-break criteria, the ranking tie-break criteria and, per lift, the reasons
+offered for a no lift.
 
 #### Scenario: Per-lift values
 
@@ -34,6 +35,13 @@ tie-break criteria and the ranking tie-break criteria.
   the squat
 - **THEN** a dip attempt is checked against 1.25 kg and a squat attempt against
   2.5 kg
+
+#### Scenario: Edited no lift reasons
+
+- **WHEN** a dip was judged "no lift" with reason "Depth" and the organizer then
+  renames that reason to "Shoulder depth"
+- **THEN** the table offers "Shoulder depth" and the judged dip still reads
+  "Depth"
 
 ### Requirement: Competition format
 
@@ -128,6 +136,25 @@ choice of the preset, not a FinalRep rule.
 - **WHEN** the organizer applies either preset
 - **THEN** lifting-order ties use the previous order then the name, age is
   computed on the meet date, and a load decrease is refused
+
+### Requirement: Preset no lift reasons
+
+Both presets SHALL offer these reasons for a no lift, drawn from FR §6 and FNSL
+§11:
+
+- every lift: failed attempt, signal, downward motion, time limit, forbidden
+  equipment;
+- muscle-up: lockout, kipping, loss of control, scapula movement, false grip,
+  bent arms, chicken wing;
+- pull: kipping, scapula movement;
+- dip: lockout, kipping, loss of control, shoulder depth, hip depth;
+- squat: lockout, depth, foot movement, spotter contact, arm support, pause in
+  the descent.
+
+#### Scenario: Preset reasons for the dip
+
+- **WHEN** the organizer applies either preset
+- **THEN** the dip offers "shoulder depth" and does not offer "chicken wing"
 
 ### Requirement: Rules stay editable
 
