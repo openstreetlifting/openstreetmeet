@@ -164,9 +164,9 @@ runs end to end until the last task and gaps in the specs surface late.
   bumping `$.workspace.package.version` in `Cargo.toml`, the same changelog
   sections, and the `Cargo.lock` refresh step on the release PR. The
   desktop change adds its `tauri.conf.json` and `package.json` to
-  `extra-files`. The manifest starts at `0.0.0` so the first `feat:` gives
-  0.1.0 (unverified: inferred from `bump-minor-pre-major` in the
-  release-please docs).
+  `extra-files`. The manifest starts at `0.0.0`, which release-please reads as
+  "never released", so `initial-version` sets the first release to 0.1.0;
+  without it the first release would be 1.0.0.
 - `renovate.json` keeps the Cargo groups and adds GitHub Actions; the npm,
   Docker and Helm rules wait for the desktop change or are dropped.
 
