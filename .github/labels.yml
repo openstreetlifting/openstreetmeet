@@ -1,0 +1,43 @@
+- name: feature
+  color: "0e8a16"
+  description: New features and enhancements
+
+- name: bug
+  color: "d73a4a"
+  description: Bug reports and fixes
+
+- name: breaking
+  color: "b60205"
+  description: Breaking changes requiring major version bump
+
+- name: docs
+  color: "0075ca"
+  description: Documentation changes
+
+- name: chore
+  color: "fef2c0"
+  description: Maintenance, dependencies, and tooling
+
+- name: ignore-for-release
+  color: "ffffff"
+  description: Do not include in release notes
+
+- name: wip
+  color: "fbca04"
+  description: Work in progress
+
+- name: dependencies
+  color: "0366d6"
+  description: Dependency updates opened by Renovate
+
+- name: rust
+  color: "dea584"
+  description: Cargo dependency updates
+
+- name: github-actions
+  color: "2088ff"
+  description: GitHub Actions updates
+
+- name: major
+  color: "b60205"
+  description: Major dependency update, review by hand
