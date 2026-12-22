@@ -1,4 +1,9 @@
-use osm_domain::{Format, Lift};
+use std::collections::HashMap;
+use std::num::NonZeroU8;
+
+use osm_domain::{
+    AttemptId, AttemptTable, EntryId, Event, EventId, EventKind, Format, Judgment, Lift, Rules,
+};
 
 #[test]
 fn full_total() {
@@ -24,4 +29,40 @@ fn pull_and_dip_meet() {
 #[test]
 fn format_without_lifts() {
     assert_eq!(Format::new([]), None);
+}
+
+#[test]
+fn edited_no_lift_reasons() {
+    let mut rules = Rules {
+        format: Format::new([Lift::Dip]).unwrap(),
+        attempts_per_lift: NonZeroU8::new(3).unwrap(),
+        no_lift_reasons: HashMap::from([(Lift::Dip, vec!["Depth".to_owned()])]),
+    };
+    let attempt = AttemptId {
+        entry: EntryId(1),
+        lift: Lift::Dip,
+        number: NonZeroU8::MIN,
+    };
+    let judgment = Judgment::NoLift {
+        reason: rules.no_lift_reasons[&Lift::Dip].first().cloned(),
+    };
+    let events = [Event {
+        id: EventId {
+            platform: 1,
+            seq: 1,
+        },
+        timestamp_ms: 0,
+        kind: EventKind::Judged { attempt, judgment },
+    }];
+
+    rules
+        .no_lift_reasons
+        .insert(Lift::Dip, vec!["Shoulder depth".to_owned()]);
+
+    assert_eq!(
+        AttemptTable::from_events(&events).get(attempt).judgment,
+        Some(Judgment::NoLift {
+            reason: Some("Depth".to_owned())
+        })
+    );
 }

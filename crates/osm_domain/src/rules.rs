@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::num::NonZeroU8;
 
 /// A competition lift.
@@ -39,4 +40,6 @@ pub struct Rules {
     pub format: Format,
     /// The number of attempts each athlete has per lift.
     pub attempts_per_lift: NonZeroU8,
+    /// The reasons offered for a no lift, per lift.
+    pub no_lift_reasons: HashMap<Lift, Vec<String>>,
 }

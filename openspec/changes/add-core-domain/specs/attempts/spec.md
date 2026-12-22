@@ -46,8 +46,8 @@ declared load of 0 kg SHALL be a valid bodyweight attempt.
 ### Requirement: Judging result
 
 A judged attempt SHALL be "good lift" or "no lift". A "no lift" MAY carry a
-reason code from a fixed list per lift (for example depth, lockout, chicken
-wing, signal).
+reason: one offered by the rules for that lift, or any other text the table
+types. The log SHALL hold the text of the reason.
 
 #### Scenario: No lift with reason
 

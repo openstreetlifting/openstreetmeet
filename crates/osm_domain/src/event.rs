@@ -25,10 +25,13 @@ pub struct EventId {
 }
 
 /// The result of a judged attempt.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Judgment {
     GoodLift,
-    NoLift,
+    NoLift {
+        /// Why the attempt was refused, as recorded by the table.
+        reason: Option<String>,
+    },
 }
 
 /// An entry in the log of a meet.
@@ -60,7 +63,7 @@ pub enum EventKind {
 }
 
 /// The current state of an attempt.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Attempt {
     /// The added load, or `None` if not declared.
     pub load: Option<Mass>,
@@ -81,14 +84,14 @@ impl AttemptTable {
 
         let mut attempts: HashMap<AttemptId, Attempt> = HashMap::new();
         for event in events {
-            match event.kind {
+            match &event.kind {
                 EventKind::Declared { attempt, load }
                 | EventKind::LoadCorrected { attempt, load } => {
-                    attempts.entry(attempt).or_default().load = Some(load);
+                    attempts.entry(*attempt).or_default().load = Some(*load);
                 }
                 EventKind::Judged { attempt, judgment }
                 | EventKind::JudgmentCorrected { attempt, judgment } => {
-                    attempts.entry(attempt).or_default().judgment = Some(judgment);
+                    attempts.entry(*attempt).or_default().judgment = Some(judgment.clone());
                 }
             }
         }
@@ -98,7 +101,7 @@ impl AttemptTable {
     /// Returns the state of an attempt.
     #[must_use]
     pub fn get(&self, id: AttemptId) -> Attempt {
-        self.0.get(&id).copied().unwrap_or_default()
+        self.0.get(&id).cloned().unwrap_or_default()
     }
 }
 
@@ -132,11 +135,14 @@ mod tests {
             timestamp_ms: 1_000,
             kind: EventKind::JudgmentCorrected {
                 attempt,
-                judgment: Judgment::NoLift,
+                judgment: Judgment::NoLift { reason: None },
             },
         };
 
         let table = AttemptTable::from_events(&[corrected, judged]);
-        assert_eq!(table.get(attempt).judgment, Some(Judgment::NoLift));
+        assert_eq!(
+            table.get(attempt).judgment,
+            Some(Judgment::NoLift { reason: None })
+        );
     }
 }

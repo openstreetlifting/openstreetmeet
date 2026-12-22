@@ -42,9 +42,10 @@ Each slice delivers one behavior end to end through the public API of
       (declared, judged, load and judgment corrected), best lifts, totals,
       bomb-outs and class ranking. Scenarios: Total, Three failed dips, Class
       ranking, Bodyweight muscle-up, Undeclared attempt, Undo a judgment,
-      Mistyped load, No lift with reason, Full total, Single-lift meet, Pull and
-      dip meet, Format without lifts, Two meets with different rules. Unit
-      tests: 72.95 kg round-trip, kg to lb display conversion, fold ordering
+      Mistyped load, No lift with reason, Edited no lift reasons, Full total,
+      Single-lift meet, Pull and dip meet, Format without lifts, Two meets with
+      different rules. Unit tests: 72.95 kg round-trip, kg to lb display
+      conversion, fold ordering
 
 ## 2. Lifting order
 
@@ -98,7 +99,8 @@ Each slice delivers one behavior end to end through the public API of
 - [ ] 8.1 Implement `Preset`, `presets()` and the FinalRep 2027.1 and FNSL
       presets, citing rulebook sections on the preset values. Scenarios:
       Preset and hand-entered rules behave the same, New meet, Apply FinalRep
-      preset, Apply FNSL preset, Choices beyond the rulebooks
+      preset, Apply FNSL preset, Choices beyond the rulebooks, Preset reasons
+      for the dip
 
 ## 9. Absolute ranking
 
