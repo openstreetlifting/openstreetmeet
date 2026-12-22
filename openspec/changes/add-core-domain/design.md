@@ -209,5 +209,5 @@ result per attempt, not each referee's vote.
   change that CI builds and tests.
 - [`rust_decimal` and `unicode-normalization` come in through `osl_domain`] →
   Accepted; both are pure Rust.
-- [Integer grams overflow] → `i32` holds ±2,147 kg; enough for any added load or
+- [Integer grams overflow] → `i32` holds ±2,147,483 kg; enough for any added load or
   bodyweight.
