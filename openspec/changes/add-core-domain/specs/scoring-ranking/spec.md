@@ -67,6 +67,11 @@ score.
 - **WHEN** the format is pull only and the rules ask for RIS
 - **THEN** the rules are refused with the reason that RIS needs the full total
 
+#### Scenario: Partial-total meet
+
+- **WHEN** the format is pull and dip and the rules ask for RIS
+- **THEN** the rules are refused with the reason that RIS needs the full total
+
 #### Scenario: Mx athlete
 
 - **WHEN** an Mx athlete posts a valid total in a RIS-ranked meet

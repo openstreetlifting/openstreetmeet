@@ -37,9 +37,9 @@ tie-break criteria and the ranking tie-break criteria.
 
 ### Requirement: Competition format
 
-The rules SHALL define one format per meet: either the full total (muscle-up,
-pull, dip, squat, in that order) or a single lift. The lift list SHALL be fixed:
-muscle-up, pull, dip, squat.
+The rules SHALL define one format per meet: one or more of muscle-up, pull, dip
+and squat, each at most once. The contested lifts SHALL always be lifted in that
+order. The full total is the format with all four lifts.
 
 #### Scenario: Full total
 
@@ -50,6 +50,17 @@ muscle-up, pull, dip, squat.
 
 - **WHEN** the format is a single lift, pull
 - **THEN** every athlete lifts only the pull and the total equals the best pull
+
+#### Scenario: Pull and dip meet
+
+- **WHEN** the format is pull and dip
+- **THEN** every athlete lifts pull then dip and the total is the sum of the best
+  pull and the best dip
+
+#### Scenario: Format without lifts
+
+- **WHEN** the organizer selects no lift
+- **THEN** the format is refused
 
 ### Requirement: Presets are named rule sets
 
