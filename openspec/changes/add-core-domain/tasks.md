@@ -42,8 +42,9 @@ Each slice delivers one behavior end to end through the public API of
       (declared, judged, corrected), best lifts, totals, bomb-outs and class
       ranking. Scenarios: Total, Three failed dips, Class ranking, Bodyweight
       muscle-up, Undeclared attempt, Undo a judgment, No lift with reason,
-      Full total, Single-lift meet, Two meets with different rules. Unit
-      tests: 72.95 kg round-trip, kg to lb display conversion, fold ordering
+      Full total, Single-lift meet, Pull and dip meet, Format without lifts,
+      Two meets with different rules. Unit tests: 72.95 kg round-trip, kg to lb
+      display conversion, fold ordering
 
 ## 2. Lifting order
 
@@ -103,10 +104,11 @@ Each slice delivers one behavior end to end through the public API of
 
 - [ ] 9.1 Add `osl_domain` as a git dependency pinned to a revision with
       default features off, and rank by `RawTotal` and by `Ris(Edition)`
-      through `osl_domain::ris::compute`, refusing RIS for single-lift meets and
-      skipping Mx athletes. Scenarios: Raw total formula, RIS ranking,
-      Single-lift meet (RIS), Mx athlete; plus a test that a known athlete
-      scores the same as `osl_domain`'s published Worlds 2023 fixture
+      through `osl_domain::ris::compute`, refusing RIS for meets without all
+      four lifts and skipping Mx athletes. Scenarios: Raw total formula, RIS
+      ranking, Single-lift meet (RIS), Partial-total meet, Mx athlete; plus a
+      test that a known athlete scores the same as `osl_domain`'s published
+      Worlds 2023 fixture
 
 ## 10. Loading
 
