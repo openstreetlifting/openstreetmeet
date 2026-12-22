@@ -54,10 +54,11 @@ merge would need two sources of truth.
 
 **Event ids without a UUID dependency.** `EventId { platform: u16, seq: u32 }`,
 `seq` increasing per platform. The platform number is chosen at meet setup.
-Merging two platform logs is a union by id, ordered by timestamp then id. Two
-events with the same id and the same content are one event; the same id with
-different content means two laptops used one platform number, and the merge is
-refused rather than dropping an event.
+Merging two platform logs is a union by id. Events replay in id order, never by
+timestamp: a laptop clock that jumps back must not replay a correction before
+the judgment it fixes. Two events with the same id and the same content are one
+event; the same id with different content means two laptops used one platform
+number, and the merge is refused rather than dropping an event.
 
 **"Reached the total first" from the log.** The tie-break uses the position in
 its platform's log of the original `judged` event of the good attempt that last

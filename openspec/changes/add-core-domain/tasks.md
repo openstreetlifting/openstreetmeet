@@ -39,12 +39,12 @@ Each slice delivers one behavior end to end through the public API of
 
 - [ ] 1.1 Run a minimal full-total meet: `Mass` in integer grams, a first
       `Rules` (format, attempts per lift), `Entry`, the event log and its fold
-      (declared, judged, corrected), best lifts, totals, bomb-outs and class
-      ranking. Scenarios: Total, Three failed dips, Class ranking, Bodyweight
-      muscle-up, Undeclared attempt, Undo a judgment, No lift with reason,
-      Full total, Single-lift meet, Pull and dip meet, Format without lifts,
-      Two meets with different rules. Unit tests: 72.95 kg round-trip, kg to lb
-      display conversion, fold ordering
+      (declared, judged, load and judgment corrected), best lifts, totals,
+      bomb-outs and class ranking. Scenarios: Total, Three failed dips, Class
+      ranking, Bodyweight muscle-up, Undeclared attempt, Undo a judgment,
+      Mistyped load, No lift with reason, Full total, Single-lift meet, Pull and
+      dip meet, Format without lifts, Two meets with different rules. Unit
+      tests: 72.95 kg round-trip, kg to lb display conversion, fold ordering
 
 ## 2. Lifting order
 
