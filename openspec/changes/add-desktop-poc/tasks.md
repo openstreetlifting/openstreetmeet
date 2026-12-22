@@ -1,0 +1,78 @@
+# Tasks
+
+## 1. App skeleton
+
+- [ ] 1.1 Create `apps/desktop` with Tauri 2 and Svelte 5 depending on
+      `crates/osm_domain`, with Vitest and Testing Library set up; verify
+      `cargo tauri dev` opens a window on macOS and a sample component test
+      passes
+- [ ] 1.2 Set up CI builds for Windows, macOS and Linux, extending
+      `ci-rust.yaml` and adding `tauri.conf.json` and `package.json` to
+      release-please `extra-files`; verify the three bundles are produced and
+      a release PR bumps all versions
+- [ ] 1.3 Port the OpenStreetLifting i18n module and design system tokens;
+      verify a test page renders in all five languages
+
+## 2. Competition file
+
+- [ ] 2.1 Implement new/open/save with meet id, platform number, atomic writes
+      and save-before-confirm; verify a test that kills the process mid-write
+      leaves a readable file, and the second-platform scenario
+- [ ] 2.2 Implement backups in the write path (5 minutes since the newest one)
+      with pruning and "open backup"; verify tests for the 5-minute interval,
+      no backup without a new event, and the 50-file limit
+- [ ] 2.3 Implement schema version check and the migration runner; verify tests
+      for an old file (migrated, original kept) and a newer file (refused)
+- [ ] 2.4 Implement merge of another platform's file; verify the two-platform,
+      same-platform-number and different-meet scenarios
+
+## 3. Setup and registration
+
+- [ ] 3.1 Build the meet setup page (preset picker, rules editor including
+      tolerances, age reference and appeals per athlete, classes, divisions
+      with age ranges, plates, unit, platform number); verify applying each
+      preset fills the form
+- [ ] 3.2 Build manual registration with duplicate warning; verify the add,
+      too-old-for-the-division and duplicate scenarios
+- [ ] 3.3 Document the CSV template, then build CSV import with per-row errors;
+      verify the unknown-class scenario
+- [ ] 3.4 Document the OpenStreetLifting athlete search API, then build the
+      search and link flow with offline message; verify both scenarios with a
+      mocked server
+
+## 4. Weigh-in
+
+- [ ] 4.1 Build the weigh-in page (bodyweight, openers, setup heights,
+      out-of-class flag); verify the over-the-limit scenario
+- [ ] 4.2 Build manual flights; verify the move scenario
+
+## 5. Scoring table
+
+- [ ] 5.1 Build the scoring table (current lifter, plates, next lifters,
+      keyboard declare and judge); verify the after-judgment and keyboard
+      scenarios
+- [ ] 5.2 Show refusals with the translated rule and the head-judge override
+      with name and reason; verify the refused-jump scenario
+- [ ] 5.3 Add corrections, retakes, appeals with appeals left, jury overrides,
+      the review mark, record flag and event history; verify the
+      fix-a-judgment, appeal-with-none-left, review-after-a-won-appeal and
+      micro-jump scenarios
+- [ ] 5.4 Benchmark with a generated 500-athlete meet; verify every action
+      recomputes and renders within 100 ms, and report the file write time
+      apart
+
+## 6. Results
+
+- [ ] 6.1 Document the OpenStreetLifting CSV import format, then build the
+      results page and export; verify an exported file imports into a local
+      OpenStreetLifting instance
+- [ ] 6.2 Add the kg/lb display toggle; verify the pounds scenario
+
+## 7. Dry run
+
+- [ ] 7.1 Run the reference mock competition end to end on Windows with the
+      network off; verify results match the `osm_domain` reference fixture
+
+## Workflow follow-up
+
+- Archive after `add-core-domain` is archived.

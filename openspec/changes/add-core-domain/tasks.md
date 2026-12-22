@@ -1,0 +1,132 @@
+# Tasks
+
+Each slice delivers one behavior end to end through the public API of
+`osm_domain`, touching every module it needs. Work each slice test-first:
+
+1. Write the integration tests in `crates/osm_domain/tests/`, one per spec
+   scenario listed, named after the scenario; run them and watch them fail.
+2. Write the code until they pass, adding unit tests in `#[cfg(test)]` modules
+   for internal pieces with their own edge cases.
+3. Refactor, then run `cargo nextest run --workspace` and
+   `cargo clippy --workspace --all-targets -- -D warnings`.
+4. Grow the reference competition fixture with the slice's cases.
+
+## 0. Workspace, CI and release
+
+- [ ] 0.1 Create the root Cargo workspace (`[workspace.package]` with edition
+      2024 and `publish = false`, `[workspace.dependencies]`,
+      `[workspace.lints.clippy]` as in OpenStreetLifting) with
+      `crates/osm_domain`, `osl_domain` as a git dependency pinned to a
+      revision with default features off, and `rust-toolchain.toml` pinned to
+      OpenStreetLifting's channel plus the `wasm32-unknown-unknown` target;
+      verify `cargo build` and
+      `cargo build --target wasm32-unknown-unknown -p osm_domain` succeed
+- [ ] 0.2 Add `LICENSE` (AGPLv3); verify `cargo metadata` reports
+      `AGPL-3.0-or-later` for `osm_domain`
+- [ ] 0.3 Add `.github/workflows/ci-rust.yaml` adapted from OpenStreetLifting's
+      `ci-backend.yaml` (path filter, format, Clippy, purity check, nextest,
+      wasm build, success gate); verify it passes on a pull request
+- [ ] 0.4 Add `commitlint.config.mjs`, `.node-version` and
+      `.github/workflows/ci-commitlint.yaml` copied from OpenStreetLifting;
+      verify a non-conventional PR title fails the check
+- [ ] 0.5 Add `release-please-config.json`, `.release-please-manifest.json`
+      and `.github/workflows/release-please.yaml` adapted from
+      OpenStreetLifting, bumping `$.workspace.package.version` in `Cargo.toml`;
+      verify a `feat:` commit on `main` opens a release PR that bumps the
+      version and updates `Cargo.lock`
+- [ ] 0.6 Add `renovate.json` (Cargo and GitHub Actions groups) and
+      `.github/labels.yml` adapted from OpenStreetLifting; verify Renovate
+      opens its onboarding or dependency dashboard
+
+## 1. From declaration to class ranking
+
+- [ ] 1.1 Run a minimal full-total meet: `Mass` in integer grams, a first
+      `Rules` (format, attempts per lift), `Entry`, the event log and its fold
+      (declared, judged, corrected), best lifts, totals, bomb-outs and class
+      ranking. Scenarios: Total, Three failed dips, Class ranking, Bodyweight
+      muscle-up, Undeclared attempt, Undo a judgment, No lift with reason,
+      Full total, Single-lift meet, Two meets with different rules. Unit
+      tests: 72.95 kg round-trip, kg to lb display conversion, fold ordering
+
+## 2. Lifting order
+
+- [ ] 2.1 Compute the lifting order per day, platform, flight and lift with the
+      rules' tie-break criteria and the manual current-lifter
+      override. Scenarios: every scenario in `specs/lifting-order` except
+      Retake in its round
+
+## 3. Declaration checks
+
+- [ ] 3.1 Validate declarations with typed `RuleViolation` (per-lift opener,
+      minimum jump, no decrease, record micro-jumps, change limit) and the
+      head-judge override with the official's name and reason. Scenarios:
+      Per-lift values, Jump too small, Load going down, Record micro-jump,
+      Third squat changed three times, Proposed attempt confirmed, Forced
+      declaration, Override without a name
+- [ ] 3.2 Propose the next attempt and raise identical record attempts from
+      the log. Scenarios: After a no lift, Second record attempt bumped, Bump
+      undone by a correction
+
+## 4. Weigh-in and categories
+
+- [ ] 4.1 Define entries, classes and divisions with optional age ranges and
+      age reference, check bodyweight with the upper and optional lower
+      tolerance, and leave out-of-class athletes and guests unranked.
+      Scenarios: every scenario in `specs/categories`, Guest with best total
+
+## 5. Tie-breaks
+
+- [ ] 5.1 Break ranking ties with the rules' criteria (bodyweight, first to
+      reach the total from the original judgment, within one platform).
+      Scenarios: Lighter wins, First to reach the total, Correction keeps the
+      original moment, Different platforms, Shared place
+
+## 6. Jury
+
+- [ ] 6.1 Grant retakes and place them in their round, record appeals and
+      jury overrides, count appeals left, and flag the next declaration after
+      a reversed judgment. Scenarios: Loading error, Retake in its round,
+      Successful appeal, Lost appeal, No appeal left, Jury reverses on its
+      own, Next attempt kept after a won appeal
+
+## 7. Rule changes after the start
+
+- [ ] 7.1 Require a reason and log rule changes once an attempt is judged.
+      Scenarios: Change without reason, Change with reason, Accepted
+      declaration stands, Edit after preset
+
+## 8. Presets
+
+- [ ] 8.1 Implement `Preset`, `presets()` and the FinalRep 2027.1 and FNSL
+      presets, citing rulebook sections on the preset values. Scenarios:
+      Preset and hand-entered rules behave the same, New meet, Apply FinalRep
+      preset, Apply FNSL preset, Choices beyond the rulebooks
+
+## 9. Absolute ranking
+
+- [ ] 9.1 Rank by `RawTotal` and by `Ris(Edition)` through
+      `osl_domain::ris::compute`, refusing RIS for single-lift meets and
+      skipping Mx athletes. Scenarios: Raw total formula, RIS ranking,
+      Single-lift meet (RIS), Mx athlete; plus a test that a known athlete
+      scores the same as `osl_domain`'s published Worlds 2023 fixture
+
+## 10. Loading
+
+- [ ] 10.1 Compute belt and squat-bar plates and the closest makeable lower
+      load. Scenarios: every scenario in `specs/loading`
+
+## 11. Reference competition
+
+- [ ] 11.1 Complete the mock competition fixture (two classes, a bomb-out, a
+      tie on total and bodyweight, a retake, a record bump, a won and a lost
+      appeal, a guest, an out-of-class athlete) with hand-computed places; verify an integration
+      test reproduces them
+- [ ] 11.2 Check every spec scenario has a test named after it; run
+      `cargo nextest run --workspace`,
+      `cargo clippy --workspace --all-targets -- -D warnings` and
+      `cargo fmt --all -- --check`; verify all pass
+
+## Workflow follow-up
+
+- Archive the change once implemented and reviewed, which creates
+  `openspec/specs/` for these capabilities.

@@ -1,0 +1,52 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  The app runs a streetlifting competition with no internet. Every requirement must hold offline; online features (OpenStreetLifting athlete search) degrade to manual entry.
+  A crash, power cut or app close must lose no judged or declared attempt.
+  Ship on Windows, macOS and Linux.
+  Every user-facing string goes through i18n (en, fr, de, it, pl, as on openstreetlifting.org).
+  License is AGPLv3. OpenLifter is a reference for navigation and UX only; every rule is decided on its own in the specs, never ported from OpenLifter. Any reused OpenLifter UI code keeps its copyright notice and names the source file.
+  Rules are data in the competition file, never constants in code. Presets are optional named sets of rule values that only fill that data; the domain never depends on a federation or preset.
+  Added load is Option<kg>: None = not declared, Some(0.0) = bodyweight only. Never use 0 to mean "not declared".
+  The FinalRep 2027.1 and FNSL March 2026 rulebooks are references, not the source of the domain rules. Cite rulebook sections only on preset values, never on general requirements.
+
+rules:
+  tasks:
+    - Order tasks as vertical slices; each slice delivers one behavior end to end through the public API and names the spec scenarios it covers.
+operations:
+  apply:
+    guidance:
+      - Work test-first. For each slice, write failing integration tests named after its spec scenarios, then the code, then unit tests for internal edge cases, then refactor.
+      - Every spec scenario has at least one integration test; run the full test suite and Clippy before checking a task off.
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
