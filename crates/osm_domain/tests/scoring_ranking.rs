@@ -1,7 +1,9 @@
+use std::collections::HashMap;
 use std::num::NonZeroU8;
 
 use osm_domain::{
-    AttemptId, AttemptTable, EntryId, Event, EventId, EventKind, Format, Judgment, Lift, Mass,
+    AttemptId, AttemptTable, Entry, EntryId, Event, EventId, EventKind, Format, Judgment, Lift,
+    Mass, Sex, WeightClass, class_places,
 };
 
 const ATHLETE: EntryId = EntryId(1);
@@ -23,6 +25,10 @@ fn table(attempts: impl IntoIterator<Item = (Lift, u8, i32, Judgment)>) -> Attem
                 EventKind::Judged { attempt, judgment },
             ]
         });
+    replay(kinds)
+}
+
+fn replay(kinds: impl IntoIterator<Item = EventKind>) -> AttemptTable {
     let events: Vec<_> = (1..)
         .zip(kinds)
         .map(|(seq, kind)| Event {
@@ -32,6 +38,36 @@ fn table(attempts: impl IntoIterator<Item = (Lift, u8, i32, Judgment)>) -> Attem
         })
         .collect();
     AttemptTable::from_events(&events)
+}
+
+fn men_73(id: u32) -> Entry {
+    Entry {
+        id: EntryId(id),
+        sex: Sex::M,
+        weight_class: WeightClass::UpTo(Mass::from_grams(73_000)),
+        division: "Open".to_owned(),
+    }
+}
+
+/// Ranks a pull-only meet where each entry made one good pull.
+fn pull_places(results: &[(Entry, i32)]) -> HashMap<EntryId, usize> {
+    let table = replay(results.iter().flat_map(|(entry, grams)| {
+        let attempt = AttemptId {
+            entry: entry.id,
+            lift: Lift::Pull,
+            number: NonZeroU8::MIN,
+        };
+        let load = Mass::from_grams(*grams);
+        [
+            EventKind::Declared { attempt, load },
+            EventKind::Judged {
+                attempt,
+                judgment: GOOD,
+            },
+        ]
+    }));
+    let entries: Vec<_> = results.iter().map(|(entry, _)| entry.clone()).collect();
+    class_places(&entries, &table, &Format::new([Lift::Pull]).unwrap())
 }
 
 fn full_total() -> Format {
@@ -83,6 +119,8 @@ fn three_failed_dips() {
 
     assert_eq!(table.best_lift(ATHLETE, Lift::Dip), None);
     assert_eq!(table.total(ATHLETE, &full_total()), None);
+    let places = class_places(&[men_73(1)], &table, &full_total());
+    assert_eq!(places.get(&ATHLETE), None);
 }
 
 #[test]
@@ -101,4 +139,56 @@ fn pull_and_dip_meet_total() {
     let format = Format::new([Lift::Pull, Lift::Dip]).unwrap();
     let total = table.total(ATHLETE, &format);
     assert_eq!(total, Some(Mass::from_grams(160_000)));
+}
+
+#[test]
+fn class_ranking() {
+    let places = pull_places(&[
+        (men_73(1), 425_000),
+        (men_73(2), 358_750),
+        (men_73(3), 433_750),
+    ]);
+
+    assert_eq!(
+        places,
+        HashMap::from([(EntryId(3), 1), (EntryId(1), 2), (EntryId(2), 3)])
+    );
+}
+
+#[test]
+fn categories_are_ranked_apart() {
+    let woman = Entry {
+        sex: Sex::F,
+        ..men_73(2)
+    };
+    let heavier = Entry {
+        weight_class: WeightClass::Over(Mass::from_grams(101_000)),
+        ..men_73(3)
+    };
+    let master = Entry {
+        division: "Master".to_owned(),
+        ..men_73(4)
+    };
+    let places = pull_places(&[
+        (men_73(1), 60_000),
+        (woman, 50_000),
+        (heavier, 80_000),
+        (master, 55_000),
+    ]);
+
+    assert_eq!(places, (1..=4).map(|id| (EntryId(id), 1)).collect());
+}
+
+#[test]
+fn equal_totals_share_a_place() {
+    let places = pull_places(&[
+        (men_73(1), 60_000),
+        (men_73(2), 60_000),
+        (men_73(3), 50_000),
+    ]);
+
+    assert_eq!(
+        places,
+        HashMap::from([(EntryId(1), 1), (EntryId(2), 1), (EntryId(3), 3)])
+    );
 }
