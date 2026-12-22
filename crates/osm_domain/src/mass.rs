@@ -3,28 +3,46 @@ use thiserror::Error;
 const GRAMS_PER_KG: f64 = 1000.0;
 const KG_PER_POUND: f64 = 0.453_592_37;
 
-/// A mass in whole grams, so loads and bodyweights compare exactly.
+/// A mass with gram precision.
+///
+/// # Examples
+///
+/// ```
+/// use osm_domain::Mass;
+///
+/// let bodyweight = Mass::from_kg(72.95)?;
+/// assert_eq!(bodyweight.grams(), 72_950);
+/// # Ok::<(), osm_domain::MassError>(())
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Mass(i32);
 
+/// An error returned by [`Mass::from_kg`].
 #[derive(Debug, Clone, Copy, PartialEq, Error)]
 pub enum MassError {
+    /// The value is more precise than a gram.
     #[error("{0} kg is not a whole number of grams")]
     NotWholeGrams(f64),
+    /// The value is not finite or does not fit in a [`Mass`].
     #[error("{0} kg is out of range")]
     OutOfRange(f64),
 }
 
 impl Mass {
+    /// Creates a mass from a number of grams.
     #[must_use]
     pub const fn from_grams(grams: i32) -> Self {
         Self(grams)
     }
 
-    /// Refuses a value finer than a gram rather than rounding it.
+    /// Creates a mass from a number of kilograms.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`MassError::NotWholeGrams`] if `kg` is more precise than a
+    /// gram, and [`MassError::OutOfRange`] if it is not finite or too large.
     pub fn from_kg(kg: f64) -> Result<Self, MassError> {
         let grams = (kg * GRAMS_PER_KG).round();
-        // NaN is in no range, so it is refused here too.
         if !(f64::from(i32::MIN)..=f64::from(i32::MAX)).contains(&grams) {
             return Err(MassError::OutOfRange(kg));
         }
@@ -37,17 +55,21 @@ impl Mass {
         Ok(mass)
     }
 
+    /// Returns the mass in grams.
     #[must_use]
     pub const fn grams(self) -> i32 {
         self.0
     }
 
+    /// Returns the mass in kilograms.
     #[must_use]
     pub fn kg(self) -> f64 {
         f64::from(self.0) / GRAMS_PER_KG
     }
 
-    /// For display only: loads are entered and stored in kg.
+    /// Returns the mass in pounds.
+    ///
+    /// The result is approximate and intended for display.
     #[must_use]
     pub fn pounds(self) -> f64 {
         self.kg() / KG_PER_POUND
