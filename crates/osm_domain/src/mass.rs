@@ -17,16 +17,10 @@ const KG_PER_POUND: f64 = 0.453_592_37;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Mass(i32);
 
-/// An error returned by [`Mass::from_kg`].
+/// An error returned when a value is not a valid [`Mass`].
 #[derive(Debug, Clone, Copy, PartialEq, Error)]
-pub enum MassError {
-    /// The value is more precise than a gram.
-    #[error("{0} kg is not a whole number of grams")]
-    NotWholeGrams(f64),
-    /// The value is not finite or does not fit in a [`Mass`].
-    #[error("{0} kg is out of range")]
-    OutOfRange(f64),
-}
+#[error("{0} kg is not a valid mass")]
+pub struct MassError(f64);
 
 impl Mass {
     /// Creates a mass from a number of grams.
@@ -39,20 +33,16 @@ impl Mass {
     ///
     /// # Errors
     ///
-    /// Returns [`MassError::NotWholeGrams`] if `kg` is more precise than a
-    /// gram, and [`MassError::OutOfRange`] if it is not finite or too large.
+    /// Returns an error if `kg` is out of range or more precise than a gram.
     pub fn from_kg(kg: f64) -> Result<Self, MassError> {
-        let grams = (kg * GRAMS_PER_KG).round();
-        if !(f64::from(i32::MIN)..=f64::from(i32::MAX)).contains(&grams) {
-            return Err(MassError::OutOfRange(kg));
+        #[expect(clippy::cast_possible_truncation)]
+        let mass = Self((kg * GRAMS_PER_KG).round() as i32);
+        #[expect(clippy::float_cmp)]
+        if mass.kg() == kg {
+            Ok(mass)
+        } else {
+            Err(MassError(kg))
         }
-        #[expect(clippy::cast_possible_truncation, reason = "whole and in range")]
-        let mass = Self(grams as i32);
-        #[expect(clippy::float_cmp, reason = "both are the f64 nearest the decimal")]
-        if mass.kg() != kg {
-            return Err(MassError::NotWholeGrams(kg));
-        }
-        Ok(mass)
     }
 
     /// Returns the mass in grams.
@@ -94,16 +84,13 @@ mod tests {
 
     #[test]
     fn finer_than_a_gram_is_refused() {
-        assert_eq!(
-            Mass::from_kg(72.9505),
-            Err(MassError::NotWholeGrams(72.9505))
-        );
+        assert_eq!(Mass::from_kg(72.9505), Err(MassError(72.9505)));
     }
 
     #[test]
     fn values_outside_the_range_are_refused() {
         for kg in [3_000_000.0, f64::INFINITY, f64::NAN] {
-            assert!(matches!(Mass::from_kg(kg), Err(MassError::OutOfRange(_))));
+            assert!(Mass::from_kg(kg).is_err());
         }
     }
 
