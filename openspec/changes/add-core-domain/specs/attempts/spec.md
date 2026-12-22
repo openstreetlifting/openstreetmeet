@@ -11,15 +11,22 @@ overrides.
 ### Requirement: Event log is the source of truth
 
 The system SHALL record attempts as an append-only log of events: declared,
-judged, corrected, retake granted, appeal, jury override, and rule change. Each
-event SHALL carry an id, a timestamp and the platform. The state of every
-attempt SHALL be computed from the log; no event SHALL be edited or deleted.
+load corrected, judged, judgment corrected, retake granted, appeal, jury
+override, and rule change. Each event SHALL carry an id, a timestamp and the
+platform. The state of every attempt SHALL be computed from the log; no event
+SHALL be edited or deleted.
 
 #### Scenario: Undo a judgment
 
 - **WHEN** a "good lift" was entered by mistake and the table corrects it to "no
   lift"
 - **THEN** the log holds both events and the attempt reads "no lift"
+
+#### Scenario: Mistyped load
+
+- **WHEN** the table typed 190 kg for a 3rd squat declared at 180 kg and
+  corrects the load to 180 kg
+- **THEN** the log holds both events and the 3rd squat reads 180 kg
 
 ### Requirement: Declared load is optional added load
 
@@ -130,9 +137,9 @@ plus the minimum jump after a good lift, or the same load after a no lift.
 The rules MAY limit how many times a given attempt can be changed after its
 first declaration. The first explicit declaration of an attempt SHALL not count
 as a change, including an opener declared at weigh-in. A proposed attempt, a
-record raise, and a re-declaration after a reversed judgment SHALL not count as
-changes. Every later explicit declaration SHALL count. The system SHALL refuse a
-change beyond the limit.
+record raise, a load correction by the table, and a re-declaration after a
+reversed judgment SHALL not count as changes. Every later explicit declaration
+SHALL count. The system SHALL refuse a change beyond the limit.
 
 #### Scenario: Third squat changed three times
 
