@@ -18,8 +18,7 @@ screen exists. That is why this first change builds no app: only a Rust
 library that computes them from the meet's rules and the attempts entered so
 far, with no files, network or UI. The library is called `osm_domain`, like
 OpenStreetLifting's `osl_*` crates. The desktop app (`add-desktop-poc`) then
-only displays what the library returns. Later, OpenStreetLifting can reuse the
-library too.
+only displays what the library returns.
 
 The organizer controls the rule values as data. The FinalRep 2027.1 and FNSL
 March 2026 rulebooks are references: they show which rules a meet needs and
@@ -80,8 +79,7 @@ None.
   in `osl_domain` and reaches OpenStreetMeet with a dependency bump.
 - AGPLv3. No rule logic is ported from OpenLifter; it is a reference for
   navigation and UX only.
-- The desktop app (next change) and later OpenStreetLifting consume this crate;
-  it must stay compilable to WebAssembly.
+- The desktop app (next change) consumes this crate.
 - New GitHub workflows and repository files: `ci-rust.yaml`,
   `ci-commitlint.yaml`, `release-please.yaml`, `release-please-config.json`,
   `renovate.json`. Release-please needs the `RELEASE_PLEASE_APP_ID` and

@@ -8,7 +8,7 @@ attempt events, and returns what the screens show: the attempt table, the
 lifting order, whether a declaration is legal and why not, totals, places and
 the plates to load. It reads no files, opens no network and keeps no state
 between calls, so every caller gets the same answers from the same inputs: the
-desktop app first, later a LAN server and OpenStreetLifting.
+desktop app first, later a LAN server.
 
 ```
 Meet setup ─┐
@@ -25,7 +25,6 @@ model and the techniques that keep those answers exact and reproducible.
 
 - A pure crate: no file, network or clock access. Callers pass timestamps in.
 - Every computed result is a function of `(Meet, Rules, Entries, Events)`.
-- Compiles to `wasm32-unknown-unknown`.
 
 **Non-Goals:**
 
@@ -137,9 +136,8 @@ two copies would drift every year.
 `[workspace.dependencies]` and `[workspace.lints.clippy]` with `all`,
 `pedantic`, `nursery` and `cargo` at warn, as in
 `openstreetlifting/backend/Cargo.toml:16-28`. `rust-toolchain.toml` pins the
-same channel as OpenStreetLifting (`backend/rust-toolchain.toml`) and adds the
-`wasm32-unknown-unknown` target. The desktop app joins as a second member in
-the next change. The crate is `osm_domain`: `core` collides with Rust's
+same channel as OpenStreetLifting (`backend/rust-toolchain.toml`). The desktop
+app joins as a second member in the next change. The crate is `osm_domain`: `core` collides with Rust's
 built-in `core` library (Cargo warns on `cargo new core`), and a bare `domain`
 next to `osl_domain` hides which project owns it.
 
@@ -160,8 +158,7 @@ runs end to end until the last task and gaps in the specs surface late.
   Clippy with `-D warnings`, `cargo nextest run`, and a `ci-success` gate for
   branch protection. The Postgres, sqlx and importer jobs are dropped. The
   purity check keeps its shape: `cargo tree -p osm_domain` must hold no
-  `tauri`, `tokio`, `sqlx` or `osl_db`. A job builds `osm_domain` for
-  `wasm32-unknown-unknown`.
+  `tauri`, `tokio`, `sqlx` or `osl_db`.
 - `ci-commitlint.yaml` and `commitlint.config.mjs` copied as is.
 - `release-please` with the `simple` release type and one root package,
   bumping `$.workspace.package.version` in `Cargo.toml`, the same changelog
@@ -208,8 +205,8 @@ result per attempt, not each referee's vote.
 
 - [Rulebooks change every year] → Rules are data; a new rulebook is a new preset
   value, old competition files keep their stored rules.
-- [`osl_domain` changes its API or breaks the WebAssembly build] → Pin a
-  revision; task 0.1 and CI check the wasm build with it.
+- [`osl_domain` changes its API] → Pin a revision; a bump is a deliberate
+  change that CI builds and tests.
 - [`rust_decimal` and `unicode-normalization` come in through `osl_domain`] →
   Accepted; both are pure Rust.
 - [Integer grams overflow] → `i32` holds ±2,147 kg; enough for any added load or
