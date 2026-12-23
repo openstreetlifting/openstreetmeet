@@ -1,11 +1,7 @@
 use std::collections::HashMap;
 use std::num::NonZeroU8;
 
-use crate::{Format, Lift, Mass};
-
-/// Identifies an athlete's entry in a meet.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct EntryId(pub u32);
+use crate::{EntryId, Format, Lift, Mass};
 
 /// Identifies one attempt of an athlete.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

@@ -37,22 +37,22 @@ Each slice delivers one behavior end to end through the public API of
 
 ## 1. From declaration to class ranking
 
-- [ ] 1.1 Run a minimal full-total meet: `Mass` in integer grams, a first
+- [x] 1.1 Run a minimal full-total meet: `Mass` in integer grams, a first
       `Rules` (format, attempts per lift), `Entry`, the event log and its fold
       (declared, judged, load and judgment corrected), best lifts, totals,
       bomb-outs and class ranking. Scenarios: Total, Three failed dips, Class
       ranking, Bodyweight muscle-up, Undeclared attempt, Undo a judgment,
       Mistyped load, No lift with reason, Edited no lift reasons, Full total,
-      Single-lift meet, Pull and dip meet, Format without lifts, Two meets with
-      different rules. Unit tests: 72.95 kg round-trip, kg to lb display
-      conversion, fold ordering
+      Single-lift meet, Pull and dip meet, Format without lifts. Unit tests:
+      72.95 kg round-trip, kg to lb display conversion, fold ordering
 
 ## 2. Lifting order
 
 - [ ] 2.1 Compute the lifting order per day, platform, flight and lift with the
       rules' tie-break criteria and the manual current-lifter
       override. Scenarios: every scenario in `specs/lifting-order` except
-      Retake in its round
+      Retake in its round, plus the lifting-order part of Undeclared attempt
+      and Three failed dips
 
 ## 3. Declaration checks
 
@@ -61,7 +61,7 @@ Each slice delivers one behavior end to end through the public API of
       head-judge override with the official's name and reason. Scenarios:
       Per-lift values, Jump too small, Load going down, Record micro-jump,
       Third squat changed three times, Proposed attempt confirmed, Forced
-      declaration, Override without a name
+      declaration, Override without a name, Two meets with different rules
 - [ ] 3.2 Propose the next attempt and raise identical record attempts from
       the log. Scenarios: After a no lift, Second record attempt bumped, Bump
       undone by a correction
