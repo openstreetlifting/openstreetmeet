@@ -2,8 +2,8 @@ use std::collections::HashMap;
 use std::num::NonZeroU8;
 
 use osm_domain::{
-    AttemptId, AttemptTable, Entry, EntryId, Event, EventId, EventKind, Format, Judgment, Lift,
-    Mass, Sex, WeightClass, class_places,
+    AttemptId, AttemptTable, Declaration, Entry, EntryId, Event, EventId, EventKind, Format,
+    Judgment, Lift, Mass, Sex, WeightClass, class_places,
 };
 
 const ATHLETE: EntryId = EntryId(1);
@@ -21,7 +21,11 @@ fn table(attempts: impl IntoIterator<Item = (Lift, u8, i32, Judgment)>) -> Attem
             };
             let load = Mass::from_grams(grams);
             [
-                EventKind::Declared { attempt, load },
+                EventKind::Declared(Declaration {
+                    attempt,
+                    load,
+                    record: false,
+                }),
                 EventKind::Judged { attempt, judgment },
             ]
         });
@@ -62,7 +66,11 @@ fn pull_places(results: &[(Entry, i32)]) -> HashMap<EntryId, usize> {
         };
         let load = Mass::from_grams(*grams);
         [
-            EventKind::Declared { attempt, load },
+            EventKind::Declared(Declaration {
+                attempt,
+                load,
+                record: false,
+            }),
             EventKind::Judged {
                 attempt,
                 judgment: GOOD,

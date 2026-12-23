@@ -59,7 +59,7 @@ fn reference_meet_results() {
 fn reference_meet_first_pulls() {
     let mut meet = reference_meet();
     meet.events.retain(
-        |event| matches!(event.kind, EventKind::Declared { attempt, .. } if attempt.number.get() == 1),
+        |event| matches!(event.kind, EventKind::Declared(declared) if declared.attempt.number.get() == 1),
     );
     let attempts = AttemptTable::from_events(&meet.events);
 
@@ -77,10 +77,10 @@ fn reference_meet_first_pulls() {
 fn reference_meet_declarations_follow_the_rules() {
     let meet = reference_meet();
     for (index, event) in meet.events.iter().enumerate() {
-        if let EventKind::Declared { attempt, load } = event.kind {
+        if let EventKind::Declared(declaration) = event.kind {
             let attempts = AttemptTable::from_events(&meet.events[..index]);
-            let result = validate_declaration(&meet.rules, &attempts, attempt, load);
-            assert_eq!(result, Ok(()), "{attempt:?}");
+            let result = validate_declaration(&meet.rules, &attempts, declaration);
+            assert_eq!(result, Ok(()), "{declaration:?}");
         }
     }
 }

@@ -68,12 +68,14 @@ impl<T> Index<Lift> for PerLift<T> {
 }
 
 /// The loads allowed in a lift.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LiftRules {
     /// The lightest load an athlete may declare.
     pub minimum_opener: Mass,
     /// The smallest increase from one attempt to the next.
     pub minimum_jump: Mass,
+    /// The smaller increases allowed for a record attempt.
+    pub record_micro_jumps: Vec<Mass>,
 }
 
 /// The rules of a meet.

@@ -8,17 +8,19 @@ pub fn rules(lifts: impl IntoIterator<Item = Lift>) -> Rules {
     let upper_body = LiftRules {
         minimum_opener: Mass::from_grams(0),
         minimum_jump: Mass::from_grams(1_250),
+        record_micro_jumps: [250, 500, 750, 1_000].map(Mass::from_grams).to_vec(),
     };
     Rules {
         format: Format::new(lifts).unwrap(),
         attempts_per_lift: NonZeroU8::new(3).unwrap(),
         lifts: PerLift {
-            muscle_up: upper_body,
-            pull: upper_body,
+            muscle_up: upper_body.clone(),
+            pull: upper_body.clone(),
             dip: upper_body,
             squat: LiftRules {
                 minimum_opener: Mass::from_grams(25_000),
                 minimum_jump: Mass::from_grams(2_500),
+                record_micro_jumps: [500, 1_000, 1_500, 2_000].map(Mass::from_grams).to_vec(),
             },
         },
         decrease_allowed: false,

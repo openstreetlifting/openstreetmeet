@@ -3,7 +3,7 @@ use std::num::NonZeroU8;
 
 use thiserror::Error;
 
-use crate::{AttemptId, AttemptTable, LiftRules, Mass, Rules};
+use crate::{AttemptId, AttemptTable, Declaration, Mass, Rules};
 
 /// The rule a refused declaration breaks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
@@ -25,7 +25,8 @@ pub enum RuleViolation {
 /// Checks that an athlete may declare a load for an attempt.
 ///
 /// The load is compared with the last load declared for an earlier attempt of
-/// the same lift. Repeating that load is always allowed.
+/// the same lift. Repeating that load is always allowed. A record attempt may
+/// also use one of the [`record_micro_jumps`](crate::LiftRules::record_micro_jumps).
 ///
 /// # Errors
 ///
@@ -33,33 +34,39 @@ pub enum RuleViolation {
 pub fn validate_declaration(
     rules: &Rules,
     attempts: &AttemptTable,
-    attempt: AttemptId,
-    load: Mass,
+    declaration: Declaration,
 ) -> Result<(), RuleViolation> {
+    let Declaration { attempt, load, .. } = declaration;
     if attempt.number > rules.attempts_per_lift {
         return Err(RuleViolation::TooManyAttempts {
             maximum: rules.attempts_per_lift,
         });
     }
 
-    let LiftRules {
-        minimum_opener,
-        minimum_jump,
-    } = rules.lifts[attempt.lift];
-    if load < minimum_opener {
+    let lift_rules = &rules.lifts[attempt.lift];
+    if load < lift_rules.minimum_opener {
         return Err(RuleViolation::BelowMinimumOpener {
-            minimum: minimum_opener,
+            minimum: lift_rules.minimum_opener,
         });
     }
 
     let Some(previous) = previous_load(attempts, attempt) else {
         return Ok(());
     };
+    let is_record_jump = || {
+        declaration.record
+            && lift_rules
+                .record_micro_jumps
+                .iter()
+                .any(|&jump| load == previous + jump)
+    };
     match load.cmp(&previous) {
         Ordering::Less if !rules.decrease_allowed => Err(RuleViolation::LoadDecrease { previous }),
-        Ordering::Greater if load < previous + minimum_jump => Err(RuleViolation::JumpTooSmall {
-            minimum: minimum_jump,
-        }),
+        Ordering::Greater if load < previous + lift_rules.minimum_jump && !is_record_jump() => {
+            Err(RuleViolation::JumpTooSmall {
+                minimum: lift_rules.minimum_jump,
+            })
+        }
         _ => Ok(()),
     }
 }

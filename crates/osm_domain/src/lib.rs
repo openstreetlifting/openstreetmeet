@@ -8,7 +8,9 @@ mod ranking;
 mod rules;
 mod validate;
 
-pub use event::{Attempt, AttemptId, AttemptTable, Event, EventId, EventKind, Judgment};
+pub use event::{
+    Attempt, AttemptId, AttemptTable, Declaration, Event, EventId, EventKind, Judgment,
+};
 pub use mass::{Mass, MassError};
 pub use meet::{Entry, EntryId, Flight, Sex, WeightClass};
 pub use order::{current_attempt, lifting_order};

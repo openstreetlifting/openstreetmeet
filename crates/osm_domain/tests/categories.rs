@@ -4,8 +4,8 @@ use std::num::NonZeroU8;
 
 use common::rules;
 use osm_domain::{
-    AttemptId, AttemptTable, Entry, EntryId, Event, EventId, EventKind, Flight, Lift, Mass, Sex,
-    WeightClass, lifting_order,
+    AttemptId, AttemptTable, Declaration, Entry, EntryId, Event, EventId, EventKind, Flight, Lift,
+    Mass, Sex, WeightClass, lifting_order,
 };
 
 const FLIGHT: Flight = Flight {
@@ -37,10 +37,11 @@ fn order(assigned: Option<Flight>, flight: Flight) -> Vec<AttemptId> {
             seq: 1,
         },
         timestamp_ms: 0,
-        kind: EventKind::Declared {
+        kind: EventKind::Declared(Declaration {
             attempt: OPENER,
             load: Mass::from_grams(50_000),
-        },
+            record: false,
+        }),
     }]);
     lifting_order(
         &[entry],
