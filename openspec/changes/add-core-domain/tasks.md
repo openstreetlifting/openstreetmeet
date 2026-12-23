@@ -48,7 +48,7 @@ Each slice delivers one behavior end to end through the public API of
 
 ## 2. Lifting order
 
-- [ ] 2.1 Compute the lifting order per day, platform, flight and lift with the
+- [x] 2.1 Compute the lifting order per day, platform, flight and lift with the
       rules' tie-break criteria and the manual current-lifter
       override. Scenarios: every scenario in `specs/lifting-order` except
       Retake in its round, plus the lifting-order part of Undeclared attempt

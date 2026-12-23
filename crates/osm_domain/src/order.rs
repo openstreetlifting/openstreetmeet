@@ -40,6 +40,17 @@ pub fn lifting_order(
     order
 }
 
+/// Returns the attempt on the platform, given the lifting order.
+///
+/// This is the attempt `selected` by the table while it is pending, and the
+/// first attempt of the order otherwise. Returns `None` if the order is empty.
+#[must_use]
+pub fn current_attempt(order: &[AttemptId], selected: Option<AttemptId>) -> Option<AttemptId> {
+    selected
+        .filter(|attempt| order.contains(attempt))
+        .or_else(|| order.first().copied())
+}
+
 fn taken_order(round: &[(&Entry, Attempt)]) -> Vec<EntryId> {
     let mut taken: Vec<_> = round
         .iter()

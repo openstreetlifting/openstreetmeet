@@ -2,8 +2,8 @@ mod fixtures;
 
 use std::collections::HashMap;
 
-use fixtures::{ALVES, BAUER, COSTA, DUPONT, EVANS, kg, reference_meet};
-use osm_domain::{AttemptTable, class_places};
+use fixtures::{ALVES, BAUER, COSTA, DUPONT, EVANS, FLIGHT_A, FLIGHT_B, kg, reference_meet};
+use osm_domain::{AttemptTable, EventKind, Lift, class_places, lifting_order};
 
 #[test]
 fn reference_meet_results() {
@@ -34,20 +34,38 @@ fn reference_meet_results() {
         ),
     ];
     for (athlete, best_lifts, total) in expected {
-        let lifts = meet.format.lifts().iter();
+        let lifts = meet.rules.format.lifts().iter();
         let actual: Vec<_> = lifts
             .map(|&lift| attempts.best_lift(athlete, lift))
             .collect();
         assert_eq!(actual, best_lifts.map(|best| best.map(kg)), "{athlete:?}");
         assert_eq!(
-            attempts.total(athlete, &meet.format),
+            attempts.total(athlete, &meet.rules.format),
             total.map(kg),
             "{athlete:?}"
         );
     }
 
     assert_eq!(
-        class_places(&meet.entries, &attempts, &meet.format),
+        class_places(&meet.entries, &attempts, &meet.rules.format),
         HashMap::from([(BAUER, 1), (ALVES, 2), (EVANS, 3), (COSTA, 4)])
     );
+}
+
+#[test]
+fn reference_meet_first_pulls() {
+    let mut meet = reference_meet();
+    meet.events.retain(
+        |event| matches!(event.kind, EventKind::Declared { attempt, .. } if attempt.number.get() == 1),
+    );
+    let attempts = AttemptTable::from_events(&meet.events);
+
+    for (flight, expected) in [
+        (FLIGHT_A, vec![EVANS, ALVES, BAUER]),
+        (FLIGHT_B, vec![COSTA, DUPONT]),
+    ] {
+        let order = lifting_order(&meet.entries, &attempts, &meet.rules, flight, Lift::Pull);
+        let athletes: Vec<_> = order.iter().map(|attempt| attempt.entry).collect();
+        assert_eq!(athletes, expected, "{flight:?}");
+    }
 }

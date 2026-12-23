@@ -1,8 +1,9 @@
+use std::collections::HashMap;
 use std::num::NonZeroU8;
 
 use osm_domain::{
-    AttemptId, Entry, EntryId, Event, EventId, EventKind, Format, Judgment, Lift, Mass, Sex,
-    WeightClass,
+    AttemptId, Entry, EntryId, Event, EventId, EventKind, Flight, Format, Judgment, Lift, Mass,
+    OrderTieBreak, Rules, Sex, WeightClass,
 };
 
 pub const ALVES: EntryId = EntryId(1);
@@ -10,6 +11,16 @@ pub const BAUER: EntryId = EntryId(2);
 pub const COSTA: EntryId = EntryId(3);
 pub const DUPONT: EntryId = EntryId(4);
 pub const EVANS: EntryId = EntryId(5);
+
+pub const FLIGHT_A: Flight = Flight {
+    day: NonZeroU8::MIN,
+    platform: 1,
+    letter: 'A',
+};
+pub const FLIGHT_B: Flight = Flight {
+    letter: 'B',
+    ..FLIGHT_A
+};
 
 /// The final loads in kg, and how many of the three attempts were good.
 ///
@@ -39,27 +50,27 @@ const RESULTS: [(Lift, EntryId, [f64; 3], usize); 20] = [
 
 /// A mock meet with hand-computed results.
 pub struct ReferenceMeet {
-    pub format: Format,
+    pub rules: Rules,
     pub entries: Vec<Entry>,
     pub events: Vec<Event>,
 }
 
 pub fn reference_meet() -> ReferenceMeet {
     let entries = [
-        (ALVES, "Alves"),
-        (BAUER, "Bauer"),
-        (COSTA, "Costa"),
-        (DUPONT, "Dupont"),
-        (EVANS, "Evans"),
+        (ALVES, "Alves", 72.4, FLIGHT_A),
+        (BAUER, "Bauer", 72.9, FLIGHT_A),
+        (COSTA, "Costa", 68.3, FLIGHT_B),
+        (DUPONT, "Dupont", 71.5, FLIGHT_B),
+        (EVANS, "Evans", 70.1, FLIGHT_A),
     ]
-    .map(|(id, name)| Entry {
+    .map(|(id, name, bodyweight, flight)| Entry {
         id,
         name: name.to_owned(),
         sex: Sex::M,
         weight_class: WeightClass::UpTo(kg(73.0)),
         division: "Open".to_owned(),
-        bodyweight: None,
-        flight: None,
+        bodyweight: Some(kg(bodyweight)),
+        flight: Some(flight),
     });
 
     let mut kinds = Vec::new();
@@ -88,7 +99,12 @@ pub fn reference_meet() -> ReferenceMeet {
         .collect();
 
     ReferenceMeet {
-        format: Format::new([Lift::MuscleUp, Lift::Pull, Lift::Dip, Lift::Squat]).unwrap(),
+        rules: Rules {
+            format: Format::new([Lift::MuscleUp, Lift::Pull, Lift::Dip, Lift::Squat]).unwrap(),
+            attempts_per_lift: NonZeroU8::new(3).unwrap(),
+            no_lift_reasons: HashMap::new(),
+            lifting_order_tie_breaks: vec![OrderTieBreak::PreviousOrder, OrderTieBreak::Bodyweight],
+        },
         entries: entries.to_vec(),
         events,
     }
