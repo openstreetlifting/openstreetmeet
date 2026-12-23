@@ -1,7 +1,7 @@
 use crate::Mass;
 
 /// Identifies an athlete's entry in a meet.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct EntryId(pub u32);
 
 /// The sex category an athlete competes in.
@@ -25,6 +25,7 @@ pub enum WeightClass {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entry {
     pub id: EntryId,
+    pub name: String,
     pub sex: Sex,
     pub weight_class: WeightClass,
     pub division: String,

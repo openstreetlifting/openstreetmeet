@@ -43,6 +43,7 @@ fn replay(kinds: impl IntoIterator<Item = EventKind>) -> AttemptTable {
 fn men_73(id: u32) -> Entry {
     Entry {
         id: EntryId(id),
+        name: format!("Athlete {id}"),
         sex: Sex::M,
         weight_class: WeightClass::UpTo(Mass::from_grams(73_000)),
         division: "Open".to_owned(),

@@ -10,8 +10,8 @@ class they entered.
 
 ### Requirement: Entry
 
-An entry SHALL hold the athlete's sex, date of birth, division, weight class
-and guest flag, and once known their bodyweight and the day, platform and
+An entry SHALL hold the athlete's name, sex, date of birth, division, weight
+class and guest flag, and once known their bodyweight and the day, platform and
 flight they lift in.
 
 #### Scenario: Entry placed in a flight
