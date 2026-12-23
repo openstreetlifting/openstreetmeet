@@ -44,6 +44,10 @@ fn undo_a_judgment() {
         Attempt {
             load: Some(load),
             judgment: Some(Judgment::NoLift { reason: None }),
+            judged_at: Some(EventId {
+                platform: 1,
+                seq: 2,
+            }),
         }
     );
 }

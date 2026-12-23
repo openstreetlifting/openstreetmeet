@@ -37,6 +37,7 @@ fn edited_no_lift_reasons() {
         format: Format::new([Lift::Dip]).unwrap(),
         attempts_per_lift: NonZeroU8::new(3).unwrap(),
         no_lift_reasons: HashMap::from([(Lift::Dip, vec!["Depth".to_owned()])]),
+        lifting_order_tie_breaks: Vec::new(),
     };
     let attempt = AttemptId {
         entry: EntryId(1),

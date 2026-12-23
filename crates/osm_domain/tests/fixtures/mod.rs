@@ -58,6 +58,7 @@ pub fn reference_meet() -> ReferenceMeet {
         sex: Sex::M,
         weight_class: WeightClass::UpTo(kg(73.0)),
         division: "Open".to_owned(),
+        bodyweight: None,
     });
 
     let mut kinds = Vec::new();

@@ -38,13 +38,21 @@ load.
 When declared loads are equal, the system SHALL order athletes by the rules'
 lifting-order tie-break criteria, applied in the order the rules list them.
 The criteria SHALL be chosen from: bodyweight (lighter first) and order of the
-previous attempt (kept; it separates no one in the first round). Name SHALL always break any tie that remains, so the order is
+previous attempt (kept; it separates no one in the first round). An athlete
+with no bodyweight, or who skipped the previous attempt, SHALL come last for
+that criterion. Name SHALL always break any tie that remains, so the order is
 never ambiguous.
 
 #### Scenario: Previous order decides
 
 - **WHEN** the criteria are previous order then bodyweight, B (75 kg) lifted
   before A (70 kg) in round 1, and both declare 45 kg in round 2
+- **THEN** B lifts before A
+
+#### Scenario: Previous attempt skipped
+
+- **WHEN** the criterion is previous order, A skipped attempt 1, B took it, and
+  both declare 45 kg in round 2
 - **THEN** B lifts before A
 
 #### Scenario: Bodyweight decides

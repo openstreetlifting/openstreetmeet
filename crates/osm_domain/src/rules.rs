@@ -33,6 +33,15 @@ impl Format {
     }
 }
 
+/// A criterion that separates athletes who declared the same load.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum OrderTieBreak {
+    /// The lighter athlete lifts first.
+    Bodyweight,
+    /// Athletes keep their order from the previous round.
+    PreviousOrder,
+}
+
 /// The rules of a meet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Rules {
@@ -42,4 +51,6 @@ pub struct Rules {
     pub attempts_per_lift: NonZeroU8,
     /// The reasons offered for a no lift, per lift.
     pub no_lift_reasons: HashMap<Lift, Vec<String>>,
+    /// The criteria that break ties in the lifting order, most important first.
+    pub lifting_order_tie_breaks: Vec<OrderTieBreak>,
 }

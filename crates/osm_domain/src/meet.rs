@@ -29,4 +29,6 @@ pub struct Entry {
     pub sex: Sex,
     pub weight_class: WeightClass,
     pub division: String,
+    /// The weigh-in result, or `None` if not weighed yet.
+    pub bodyweight: Option<Mass>,
 }
