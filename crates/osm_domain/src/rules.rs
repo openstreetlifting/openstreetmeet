@@ -89,6 +89,8 @@ pub struct Rules {
     pub lifts: PerLift<LiftRules>,
     /// Whether an athlete may declare less than their previous attempt.
     pub decrease_allowed: bool,
+    /// Whether an athlete may declare less than a load already lifted in the round.
+    pub round_decrease_allowed: bool,
     /// The reasons offered for a no lift, per lift.
     pub no_lift_reasons: HashMap<Lift, Vec<String>>,
     /// The criteria that break ties in the lifting order, most important first.

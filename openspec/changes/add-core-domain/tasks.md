@@ -61,7 +61,8 @@ Each slice delivers one behavior end to end through the public API of
       head-judge override with the official's name and reason. Scenarios:
       Per-lift values, Jump too small, Load going down, Record micro-jump,
       Third squat changed three times, Proposed attempt confirmed, Forced
-      declaration, Override without a name, Two meets with different rules
+      declaration, Override without a name, Two meets with different rules, Load below the
+      round, Round of another flight
 - [ ] 3.2 Propose the next attempt and raise identical record attempts from
       the log. Scenarios: After a no lift, Second record attempt bumped, Bump
       undone by a correction

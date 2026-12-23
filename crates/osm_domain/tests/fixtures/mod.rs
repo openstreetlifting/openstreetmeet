@@ -74,8 +74,13 @@ pub fn reference_meet() -> ReferenceMeet {
         flight: Some(flight),
     });
 
-    let mut kinds = Vec::new();
+    let mut attempts = Vec::new();
     for (lift, entry, loads, good) in RESULTS {
+        let flight = entries
+            .iter()
+            .find(|other| other.id == entry)
+            .unwrap()
+            .flight;
         for (index, load) in loads.into_iter().enumerate() {
             let attempt = AttemptId {
                 entry,
@@ -87,9 +92,14 @@ pub fn reference_meet() -> ReferenceMeet {
             } else {
                 Judgment::NoLift { reason: None }
             };
-            kinds.extend(attempt_events(attempt, kg(load), judgment));
+            let order = (lift, flight.unwrap().letter, attempt.number, kg(load));
+            attempts.push((order, attempt, judgment));
         }
     }
+    attempts.sort_by_key(|&(order, ..)| order);
+    let kinds = attempts
+        .into_iter()
+        .flat_map(|((.., load), attempt, judgment)| attempt_events(attempt, load, judgment));
     let events = (1..)
         .zip(kinds)
         .map(|(seq, kind)| Event {
