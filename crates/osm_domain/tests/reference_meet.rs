@@ -1,9 +1,12 @@
+mod common;
 mod fixtures;
 
 use std::collections::HashMap;
 
 use fixtures::{ALVES, BAUER, COSTA, DUPONT, EVANS, FLIGHT_A, FLIGHT_B, kg, reference_meet};
-use osm_domain::{AttemptTable, EventKind, Lift, class_places, lifting_order};
+use osm_domain::{
+    AttemptTable, EventKind, Lift, class_places, lifting_order, validate_declaration,
+};
 
 #[test]
 fn reference_meet_results() {
@@ -67,5 +70,17 @@ fn reference_meet_first_pulls() {
         let order = lifting_order(&meet.entries, &attempts, &meet.rules, flight, Lift::Pull);
         let athletes: Vec<_> = order.iter().map(|attempt| attempt.entry).collect();
         assert_eq!(athletes, expected, "{flight:?}");
+    }
+}
+
+#[test]
+fn reference_meet_declarations_follow_the_rules() {
+    let meet = reference_meet();
+    for (index, event) in meet.events.iter().enumerate() {
+        if let EventKind::Declared { attempt, load } = event.kind {
+            let attempts = AttemptTable::from_events(&meet.events[..index]);
+            let result = validate_declaration(&meet.rules, &attempts, attempt, load);
+            assert_eq!(result, Ok(()), "{attempt:?}");
+        }
     }
 }

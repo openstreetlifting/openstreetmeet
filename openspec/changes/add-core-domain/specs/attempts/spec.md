@@ -56,9 +56,12 @@ types. The log SHALL hold the text of the reason.
 
 ### Requirement: Declarations are validated against the rules
 
-The system SHALL refuse a declaration, with the rule it breaks, when it is below
-the minimum opener, below the previous attempt when decreases are not allowed,
-or a jump smaller than the minimum jump without a record flag. Validation SHALL
+The system SHALL refuse a declaration, with the rule it breaks, when it is
+beyond the attempts per lift, below the minimum opener, below the previous
+attempt when decreases are not allowed, or a jump smaller than the minimum jump
+without a record flag. When the previous attempt was skipped, the load SHALL be
+compared with the last one declared before it. Repeating the previous load SHALL
+be accepted, whether it was a good lift or a no lift. Validation SHALL
 run when the declaration is made, against the rules in force at that moment; a
 declaration once accepted SHALL stay valid.
 
@@ -67,6 +70,16 @@ declaration once accepted SHALL stay valid.
 - **WHEN** the dip minimum jump is 1.25 kg, attempt 1 was 40 kg, and attempt 2
   is declared at 40.5 kg without a record flag
 - **THEN** the declaration is refused with the reason "minimum jump 1.25 kg"
+
+#### Scenario: Opener too light
+
+- **WHEN** the dip minimum opener is 1.25 kg and attempt 1 is declared at 0 kg
+- **THEN** the declaration is refused
+
+#### Scenario: Same load again
+
+- **WHEN** attempt 1 was 40 kg and attempt 2 is declared at 40 kg
+- **THEN** the declaration is accepted
 
 #### Scenario: Load going down
 

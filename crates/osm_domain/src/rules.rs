@@ -1,5 +1,8 @@
 use std::collections::HashMap;
 use std::num::NonZeroU8;
+use std::ops::Index;
+
+use crate::Mass;
 
 /// A competition lift.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -42,6 +45,37 @@ pub enum OrderTieBreak {
     PreviousOrder,
 }
 
+/// A value for each competition lift, indexed by [`Lift`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PerLift<T> {
+    pub muscle_up: T,
+    pub pull: T,
+    pub dip: T,
+    pub squat: T,
+}
+
+impl<T> Index<Lift> for PerLift<T> {
+    type Output = T;
+
+    fn index(&self, lift: Lift) -> &T {
+        match lift {
+            Lift::MuscleUp => &self.muscle_up,
+            Lift::Pull => &self.pull,
+            Lift::Dip => &self.dip,
+            Lift::Squat => &self.squat,
+        }
+    }
+}
+
+/// The loads allowed in a lift.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LiftRules {
+    /// The lightest load an athlete may declare.
+    pub minimum_opener: Mass,
+    /// The smallest increase from one attempt to the next.
+    pub minimum_jump: Mass,
+}
+
 /// The rules of a meet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Rules {
@@ -49,6 +83,10 @@ pub struct Rules {
     pub format: Format,
     /// The number of attempts each athlete has per lift.
     pub attempts_per_lift: NonZeroU8,
+    /// The loads allowed in each lift.
+    pub lifts: PerLift<LiftRules>,
+    /// Whether an athlete may declare less than their previous attempt.
+    pub decrease_allowed: bool,
     /// The reasons offered for a no lift, per lift.
     pub no_lift_reasons: HashMap<Lift, Vec<String>>,
     /// The criteria that break ties in the lifting order, most important first.

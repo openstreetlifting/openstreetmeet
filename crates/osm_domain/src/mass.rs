@@ -1,4 +1,5 @@
 use std::iter::Sum;
+use std::ops::Add;
 
 use thiserror::Error;
 
@@ -65,6 +66,14 @@ impl Mass {
     #[must_use]
     pub fn pounds(self) -> f64 {
         self.kg() / KG_PER_POUND
+    }
+}
+
+impl Add for Mass {
+    type Output = Self;
+
+    fn add(self, other: Self) -> Self {
+        Self(self.0 + other.0)
     }
 }
 

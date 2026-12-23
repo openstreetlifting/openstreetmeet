@@ -1,7 +1,11 @@
+mod common;
+
 use std::num::NonZeroU8;
 
+use common::rules;
 use osm_domain::{
     Attempt, AttemptId, AttemptTable, EntryId, Event, EventId, EventKind, Judgment, Lift, Mass,
+    RuleViolation, Rules, validate_declaration,
 };
 
 const fn attempt(lift: Lift, number: u8) -> AttemptId {
@@ -94,4 +98,75 @@ fn no_lift_with_reason() {
 
     let dip = AttemptTable::from_events(&events).get(dip);
     assert_eq!(dip.judgment, Some(no_lift));
+}
+
+/// Checks a dip declared after the given earlier dips.
+fn declare_dip(
+    rules: &Rules,
+    earlier: &[(u8, i32)],
+    number: u8,
+    grams: i32,
+) -> Result<(), RuleViolation> {
+    let events = log(earlier.iter().map(|&(number, grams)| EventKind::Declared {
+        attempt: attempt(Lift::Dip, number),
+        load: Mass::from_grams(grams),
+    }));
+    let attempts = AttemptTable::from_events(&events);
+    let load = Mass::from_grams(grams);
+    validate_declaration(rules, &attempts, attempt(Lift::Dip, number), load)
+}
+
+#[test]
+fn jump_too_small() {
+    let violation = declare_dip(&rules([Lift::Dip]), &[(1, 40_000)], 2, 40_500).unwrap_err();
+    assert_eq!(
+        violation,
+        RuleViolation::JumpTooSmall {
+            minimum: Mass::from_grams(1_250)
+        }
+    );
+    assert_eq!(violation.to_string(), "the minimum jump is 1.25 kg");
+}
+
+#[test]
+fn load_going_down() {
+    let mut rules = rules([Lift::Dip]);
+    assert_eq!(
+        declare_dip(&rules, &[(1, 40_000)], 2, 37_500),
+        Err(RuleViolation::LoadDecrease {
+            previous: Mass::from_grams(40_000)
+        })
+    );
+
+    rules.decrease_allowed = true;
+    assert_eq!(declare_dip(&rules, &[(1, 40_000)], 2, 37_500), Ok(()));
+}
+
+#[test]
+fn same_load_again() {
+    let result = declare_dip(&rules([Lift::Dip]), &[(1, 40_000)], 2, 40_000);
+    assert_eq!(result, Ok(()));
+}
+
+#[test]
+fn opener_too_light() {
+    let mut rules = rules([Lift::Dip]);
+    rules.lifts.dip.minimum_opener = Mass::from_grams(1_250);
+    assert_eq!(
+        declare_dip(&rules, &[], 1, 0),
+        Err(RuleViolation::BelowMinimumOpener {
+            minimum: Mass::from_grams(1_250)
+        })
+    );
+    assert_eq!(declare_dip(&rules, &[], 1, 1_250), Ok(()));
+}
+
+#[test]
+fn jump_after_a_skipped_attempt() {
+    assert_eq!(
+        declare_dip(&rules([Lift::Dip]), &[(1, 40_000)], 3, 40_500),
+        Err(RuleViolation::JumpTooSmall {
+            minimum: Mass::from_grams(1_250)
+        })
+    );
 }
