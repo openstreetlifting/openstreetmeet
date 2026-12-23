@@ -8,12 +8,16 @@ use crate::{AttemptId, AttemptTable, LiftRules, Mass, Rules};
 /// The rule a refused declaration breaks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
 pub enum RuleViolation {
+    /// The attempt is beyond the attempts allowed per lift.
     #[error("only {maximum} attempts per lift are allowed")]
     TooManyAttempts { maximum: NonZeroU8 },
+    /// The load is below the minimum opener of the lift.
     #[error("the minimum opener is {} kg", .minimum.kg())]
     BelowMinimumOpener { minimum: Mass },
+    /// The load is below the previous one, and the rules forbid it.
     #[error("the load cannot go below the previous {} kg", .previous.kg())]
     LoadDecrease { previous: Mass },
+    /// The increase from the previous load is smaller than the minimum jump.
     #[error("the minimum jump is {} kg", .minimum.kg())]
     JumpTooSmall { minimum: Mass },
 }
