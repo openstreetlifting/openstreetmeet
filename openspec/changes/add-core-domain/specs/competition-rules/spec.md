@@ -127,15 +127,15 @@ bodyweight then first to reach the total (§7).
 ### Requirement: Preset choices beyond the rulebooks
 
 Where neither rulebook decides, both presets SHALL break lifting-order ties by
-the order of the previous attempt then by name, and SHALL compute age on the
-meet date. The FinalRep preset SHALL not allow a load decrease; this is a
+the order of the previous attempt, then by bodyweight, then by name, and SHALL
+compute age on the meet date. The FinalRep preset SHALL not allow a load decrease; this is a
 choice of the preset, not a FinalRep rule.
 
 #### Scenario: Choices beyond the rulebooks
 
 - **WHEN** the organizer applies either preset
-- **THEN** lifting-order ties use the previous order then the name, age is
-  computed on the meet date, and a load decrease is refused
+- **THEN** lifting-order ties use the previous order, then bodyweight, then the
+  name, age is computed on the meet date, and a load decrease is refused
 
 ### Requirement: Preset no lift reasons
 
