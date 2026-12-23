@@ -9,7 +9,7 @@ mod rules;
 
 pub use event::{Attempt, AttemptId, AttemptTable, Event, EventId, EventKind, Judgment};
 pub use mass::{Mass, MassError};
-pub use meet::{Entry, EntryId, Sex, WeightClass};
+pub use meet::{Entry, EntryId, Flight, Sex, WeightClass};
 pub use order::lifting_order;
 pub use ranking::class_places;
 pub use rules::{Format, Lift, OrderTieBreak, Rules};
