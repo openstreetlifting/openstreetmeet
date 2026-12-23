@@ -11,6 +11,9 @@ pub enum RuleViolation {
     /// The attempt is beyond the attempts allowed per lift.
     #[error("only {maximum} attempts per lift are allowed")]
     TooManyAttempts { maximum: NonZeroU8 },
+    /// The attempt already has a result.
+    #[error("the attempt is already judged")]
+    AlreadyJudged,
     /// The load is below the minimum opener of the lift.
     #[error("the minimum opener is {} kg", .minimum.kg())]
     BelowMinimumOpener { minimum: Mass },
@@ -41,6 +44,9 @@ pub fn validate_declaration(
         return Err(RuleViolation::TooManyAttempts {
             maximum: rules.attempts_per_lift,
         });
+    }
+    if attempts.get(attempt).judgment.is_some() {
+        return Err(RuleViolation::AlreadyJudged);
     }
 
     let lift_rules = &rules.lifts[attempt.lift];

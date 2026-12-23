@@ -210,3 +210,32 @@ fn record_micro_jump() {
     assert_eq!(third_pull(50_600, true), too_small);
     assert_eq!(third_pull(55_000, true), Ok(()));
 }
+
+#[test]
+fn attempt_already_judged() {
+    let rules = rules([Lift::Dip]);
+    let declaration = Declaration {
+        attempt: attempt(Lift::Dip, 1),
+        load: Mass::from_grams(40_000),
+        record_attempt: false,
+    };
+    let events = log([
+        EventKind::Declared(declaration),
+        EventKind::Judged {
+            attempt: declaration.attempt,
+            judgment: Judgment::GoodLift,
+        },
+    ]);
+    let heavier = Declaration {
+        load: Mass::from_grams(45_000),
+        ..declaration
+    };
+
+    let pending = AttemptTable::from_events(&events[..1]);
+    assert_eq!(validate_declaration(&rules, &pending, heavier), Ok(()));
+    let judged = AttemptTable::from_events(&events);
+    assert_eq!(
+        validate_declaration(&rules, &judged, heavier),
+        Err(RuleViolation::AlreadyJudged)
+    );
+}
