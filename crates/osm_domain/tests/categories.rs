@@ -1,9 +1,11 @@
-use std::collections::HashMap;
+mod common;
+
 use std::num::NonZeroU8;
 
+use common::rules;
 use osm_domain::{
-    AttemptId, AttemptTable, Entry, EntryId, Event, EventId, EventKind, Flight, Format, Lift, Mass,
-    Rules, Sex, WeightClass, lifting_order,
+    AttemptId, AttemptTable, Entry, EntryId, Event, EventId, EventKind, Flight, Lift, Mass, Sex,
+    WeightClass, lifting_order,
 };
 
 const FLIGHT: Flight = Flight {
@@ -29,12 +31,6 @@ fn order(assigned: Option<Flight>, flight: Flight) -> Vec<AttemptId> {
         bodyweight: None,
         flight: assigned,
     };
-    let rules = Rules {
-        format: Format::new([Lift::Pull]).unwrap(),
-        attempts_per_lift: NonZeroU8::new(3).unwrap(),
-        no_lift_reasons: HashMap::new(),
-        lifting_order_tie_breaks: Vec::new(),
-    };
     let attempts = AttemptTable::from_events(&[Event {
         id: EventId {
             platform: 2,
@@ -46,7 +42,13 @@ fn order(assigned: Option<Flight>, flight: Flight) -> Vec<AttemptId> {
             load: Mass::from_grams(50_000),
         },
     }]);
-    lifting_order(&[entry], &attempts, &rules, flight, Lift::Pull)
+    lifting_order(
+        &[entry],
+        &attempts,
+        &rules([Lift::Pull]),
+        flight,
+        Lift::Pull,
+    )
 }
 
 #[test]

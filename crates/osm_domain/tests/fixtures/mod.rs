@@ -1,10 +1,11 @@
-use std::collections::HashMap;
 use std::num::NonZeroU8;
 
 use osm_domain::{
-    AttemptId, Entry, EntryId, Event, EventId, EventKind, Flight, Format, Judgment, Lift, Mass,
+    AttemptId, Entry, EntryId, Event, EventId, EventKind, Flight, Judgment, Lift, Mass,
     OrderTieBreak, Rules, Sex, WeightClass,
 };
+
+use crate::common::rules;
 
 pub const ALVES: EntryId = EntryId(1);
 pub const BAUER: EntryId = EntryId(2);
@@ -100,10 +101,8 @@ pub fn reference_meet() -> ReferenceMeet {
 
     ReferenceMeet {
         rules: Rules {
-            format: Format::new([Lift::MuscleUp, Lift::Pull, Lift::Dip, Lift::Squat]).unwrap(),
-            attempts_per_lift: NonZeroU8::new(3).unwrap(),
-            no_lift_reasons: HashMap::new(),
             lifting_order_tie_breaks: vec![OrderTieBreak::PreviousOrder, OrderTieBreak::Bodyweight],
+            ..rules([Lift::MuscleUp, Lift::Pull, Lift::Dip, Lift::Squat])
         },
         entries: entries.to_vec(),
         events,

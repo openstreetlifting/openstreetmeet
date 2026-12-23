@@ -108,7 +108,7 @@ uses one of `rules.appeals_per_athlete`, given back when the jury reverses) and
 `JuryOverride` (jury acts on its own, free). No deadline and no fee are tracked.
 
 **Validation returns typed reasons.**
-`validate_declaration(&Rules, &AttemptHistory, Declaration) -> Result<(), RuleViolation>`,
+`validate_declaration(&Rules, &AttemptTable, AttemptId, Mass) -> Result<(), RuleViolation>`,
 with one `RuleViolation` variant per rule, each carrying the values involved.
 The UI translates variants through i18n; the core holds no strings.
 

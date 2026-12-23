@@ -1,8 +1,12 @@
+mod common;
+
 use std::collections::HashMap;
 use std::num::NonZeroU8;
 
+use common::rules;
 use osm_domain::{
-    AttemptId, AttemptTable, EntryId, Event, EventId, EventKind, Format, Judgment, Lift, Rules,
+    AttemptId, AttemptTable, EntryId, Event, EventId, EventKind, Format, Judgment, Lift, Mass,
+    RuleViolation, Rules, validate_declaration,
 };
 
 #[test]
@@ -34,10 +38,8 @@ fn format_without_lifts() {
 #[test]
 fn edited_no_lift_reasons() {
     let mut rules = Rules {
-        format: Format::new([Lift::Dip]).unwrap(),
-        attempts_per_lift: NonZeroU8::new(3).unwrap(),
         no_lift_reasons: HashMap::from([(Lift::Dip, vec!["Depth".to_owned()])]),
-        lifting_order_tie_breaks: Vec::new(),
+        ..rules([Lift::Dip])
     };
     let attempt = AttemptId {
         entry: EntryId(1),
@@ -64,6 +66,64 @@ fn edited_no_lift_reasons() {
         AttemptTable::from_events(&events).get(attempt).judgment,
         Some(Judgment::NoLift {
             reason: Some("Depth".to_owned())
+        })
+    );
+}
+
+fn declared(attempt: AttemptId, load: Mass) -> AttemptTable {
+    AttemptTable::from_events(&[Event {
+        id: EventId {
+            platform: 1,
+            seq: 1,
+        },
+        timestamp_ms: 0,
+        kind: EventKind::Declared { attempt, load },
+    }])
+}
+
+const fn attempt(lift: Lift, number: u8) -> AttemptId {
+    AttemptId {
+        entry: EntryId(1),
+        lift,
+        number: NonZeroU8::new(number).unwrap(),
+    }
+}
+
+#[test]
+fn per_lift_values() {
+    let rules = rules([Lift::Dip, Lift::Squat]);
+    let second_attempt = |lift| {
+        let attempts = declared(attempt(lift, 1), Mass::from_grams(100_000));
+        let load = Mass::from_grams(101_250);
+        validate_declaration(&rules, &attempts, attempt(lift, 2), load)
+    };
+
+    assert_eq!(second_attempt(Lift::Dip), Ok(()));
+    assert_eq!(
+        second_attempt(Lift::Squat),
+        Err(RuleViolation::JumpTooSmall {
+            minimum: Mass::from_grams(2_500)
+        })
+    );
+}
+
+#[test]
+fn two_meets_with_different_rules() {
+    let three_attempts = rules([Lift::Dip]);
+    let two_attempts = Rules {
+        attempts_per_lift: NonZeroU8::new(2).unwrap(),
+        ..three_attempts.clone()
+    };
+    let third_dip = |rules| {
+        let load = Mass::from_grams(40_000);
+        validate_declaration(rules, &AttemptTable::default(), attempt(Lift::Dip, 3), load)
+    };
+
+    assert_eq!(third_dip(&three_attempts), Ok(()));
+    assert_eq!(
+        third_dip(&two_attempts),
+        Err(RuleViolation::TooManyAttempts {
+            maximum: two_attempts.attempts_per_lift
         })
     );
 }
