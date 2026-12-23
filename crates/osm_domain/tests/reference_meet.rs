@@ -79,7 +79,7 @@ fn reference_meet_declarations_follow_the_rules() {
     for (index, event) in meet.events.iter().enumerate() {
         if let EventKind::Declared(declaration) = event.kind {
             let attempts = AttemptTable::from_events(&meet.events[..index]);
-            let result = validate_declaration(&meet.rules, &attempts, declaration);
+            let result = validate_declaration(&meet.entries, &attempts, &meet.rules, declaration);
             assert_eq!(result, Ok(()), "{declaration:?}");
         }
     }

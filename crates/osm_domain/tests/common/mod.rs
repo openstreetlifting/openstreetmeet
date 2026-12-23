@@ -24,6 +24,7 @@ pub fn rules(lifts: impl IntoIterator<Item = Lift>) -> Rules {
             },
         },
         decrease_allowed: false,
+        round_decrease_allowed: false,
         no_lift_reasons: HashMap::new(),
         lifting_order_tie_breaks: Vec::new(),
     }

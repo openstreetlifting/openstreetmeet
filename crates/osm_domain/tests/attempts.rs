@@ -4,8 +4,8 @@ use std::num::NonZeroU8;
 
 use common::rules;
 use osm_domain::{
-    Attempt, AttemptId, AttemptTable, Declaration, EntryId, Event, EventId, EventKind, Judgment,
-    Lift, Mass, RuleViolation, Rules, validate_declaration,
+    Attempt, AttemptId, AttemptTable, Declaration, Entry, EntryId, Event, EventId, EventKind,
+    Flight, Judgment, Lift, Mass, RuleViolation, Rules, Sex, WeightClass, validate_declaration,
 };
 
 const fn attempt(lift: Lift, number: u8) -> AttemptId {
@@ -127,7 +127,7 @@ fn declare_dip(
         load,
         record_attempt: false,
     };
-    validate_declaration(rules, &attempts, declaration)
+    validate_declaration(&[], &attempts, rules, declaration)
 }
 
 #[test]
@@ -199,7 +199,7 @@ fn record_micro_jump() {
             load: Mass::from_grams(grams),
             record_attempt,
         };
-        validate_declaration(&rules, &attempts, declaration)
+        validate_declaration(&[], &attempts, &rules, declaration)
     };
     let too_small = Err(RuleViolation::JumpTooSmall {
         minimum: Mass::from_grams(1_250),
@@ -232,10 +232,72 @@ fn attempt_already_judged() {
     };
 
     let pending = AttemptTable::from_events(&events[..1]);
-    assert_eq!(validate_declaration(&rules, &pending, heavier), Ok(()));
+    assert_eq!(validate_declaration(&[], &pending, &rules, heavier), Ok(()));
     let judged = AttemptTable::from_events(&events);
     assert_eq!(
-        validate_declaration(&rules, &judged, heavier),
+        validate_declaration(&[], &judged, &rules, heavier),
         Err(RuleViolation::AlreadyJudged)
     );
+}
+
+/// Declares a third squat after another athlete lifted 180 kg in that round.
+fn change_third_squat(rules: &Rules, other_flight: char, grams: i32) -> Result<(), RuleViolation> {
+    let entry = |id, letter| Entry {
+        id: EntryId(id),
+        name: format!("Athlete {id}"),
+        sex: Sex::M,
+        weight_class: WeightClass::UpTo(Mass::from_grams(73_000)),
+        division: "Open".to_owned(),
+        bodyweight: None,
+        flight: Some(Flight {
+            day: NonZeroU8::MIN,
+            platform: 1,
+            letter,
+        }),
+    };
+    let squat = attempt(Lift::Squat, 3);
+    let lifted = AttemptId {
+        entry: EntryId(2),
+        ..squat
+    };
+    let declaration = |attempt, grams| Declaration {
+        attempt,
+        load: Mass::from_grams(grams),
+        record_attempt: false,
+    };
+    let attempts = AttemptTable::from_events(&log([
+        EventKind::Declared(declaration(squat, 185_000)),
+        EventKind::Declared(declaration(lifted, 180_000)),
+        EventKind::Judged {
+            attempt: lifted,
+            judgment: Judgment::NoLift { reason: None },
+        },
+    ]));
+    validate_declaration(
+        &[entry(1, 'A'), entry(2, other_flight)],
+        &attempts,
+        rules,
+        declaration(squat, grams),
+    )
+}
+
+#[test]
+fn load_below_the_round() {
+    let mut rules = rules([Lift::Squat]);
+    assert_eq!(
+        change_third_squat(&rules, 'A', 175_000),
+        Err(RuleViolation::RoundDecrease {
+            heaviest: Mass::from_grams(180_000)
+        })
+    );
+    assert_eq!(change_third_squat(&rules, 'A', 180_000), Ok(()));
+
+    rules.round_decrease_allowed = true;
+    assert_eq!(change_third_squat(&rules, 'A', 175_000), Ok(()));
+}
+
+#[test]
+fn round_of_another_flight() {
+    let rules = rules([Lift::Squat]);
+    assert_eq!(change_third_squat(&rules, 'B', 175_000), Ok(()));
 }

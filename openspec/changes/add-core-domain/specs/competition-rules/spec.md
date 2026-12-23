@@ -22,7 +22,8 @@ attempts, ordering lifters or ranking.
 ### Requirement: Rules contents
 
 The rules SHALL contain: the format, the attempts per lift, per-lift minimum
-opener, minimum jump and record micro-jumps, whether the load may go down, the
+opener, minimum jump and record micro-jumps, whether the load may go down
+between an athlete's attempts and within a round, the
 declaration change limits, the weigh-in upper tolerance and optional lower
 tolerance, the weight classes, the divisions and their age ranges, how age is
 computed, the appeals per athlete, the ranking modes, the lifting-order
@@ -98,7 +99,7 @@ use the FinalRep 2027.1 preset for a new competition.
 The FinalRep 2027.1 preset SHALL hold: 3 attempts (FR §1e); minimum load
 1.25 kg for muscle-up, pull and dip (FR §1o); minimum jump 1.25 kg upper body
 and 2.5 kg squat (FR §1p); record micro-jumps (FR §1r); at most 2 changes on
-the 3rd squat (FR §5f); 0.1 kg upper weigh-in tolerance (FR §2h) and a 0 kg
+the 3rd squat (FR §5f); no load decrease within a round (FR §5b); 0.1 kg upper weigh-in tolerance (FR §2h) and a 0 kg
 lower tolerance (FR §2j); the classes of FR §2k; one division with no age
 range; 1 appeal per athlete (FR §4.1e); ranking ties broken by bodyweight then
 first to reach the total (FR §1h-i).
@@ -129,7 +130,8 @@ bodyweight then first to reach the total (§7).
 Where neither rulebook decides, both presets SHALL break lifting-order ties by
 the order of the previous attempt, then by bodyweight, then by name, and SHALL
 compute age on the meet date. The FinalRep preset SHALL not allow a load decrease; this is a
-choice of the preset, not a FinalRep rule.
+choice of the preset, not a FinalRep rule. The FNSL preset SHALL allow the load
+to go down within a round.
 
 #### Scenario: Choices beyond the rulebooks
 

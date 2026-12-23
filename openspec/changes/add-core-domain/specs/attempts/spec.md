@@ -91,6 +91,25 @@ declaration once accepted SHALL stay valid.
 - **WHEN** decreases are not allowed and attempt 2 is declared below attempt 1
 - **THEN** the declaration is refused
 
+### Requirement: Load within a round
+
+The rules SHALL set whether the load may go down within a round. When it may
+not, the system SHALL refuse a declaration below the heaviest load already
+judged in the same round, for the same flight and lift.
+
+#### Scenario: Load below the round
+
+- **WHEN** the load may not go down within a round, 180 kg was judged in round 3
+  of the squat, and another athlete of the flight changes their 3rd squat from
+  185 kg to 175 kg
+- **THEN** the declaration is refused
+
+#### Scenario: Round of another flight
+
+- **WHEN** 180 kg was judged in round 3 of the squat in flight B, and an athlete
+  of flight A declares 175 kg for their 3rd squat
+- **THEN** the declaration is accepted
+
 ### Requirement: Head judge override
 
 The head judge SHALL be able to force a refused declaration. The override SHALL

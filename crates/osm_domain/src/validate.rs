@@ -3,7 +3,7 @@ use std::num::NonZeroU8;
 
 use thiserror::Error;
 
-use crate::{AttemptId, AttemptTable, Declaration, Mass, Rules};
+use crate::{AttemptId, AttemptTable, Declaration, Entry, Mass, Rules};
 
 /// The rule a refused declaration breaks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
@@ -17,6 +17,9 @@ pub enum RuleViolation {
     /// The load is below the minimum opener of the lift.
     #[error("the minimum opener is {} kg", .minimum.kg())]
     BelowMinimumOpener { minimum: Mass },
+    /// The load is below one already lifted in the round, and the rules forbid it.
+    #[error("the round has already reached {} kg", .heaviest.kg())]
+    RoundDecrease { heaviest: Mass },
     /// The load is below the previous one, and the rules forbid it.
     #[error("the load cannot go below the previous {} kg", .previous.kg())]
     LoadDecrease { previous: Mass },
@@ -31,12 +34,16 @@ pub enum RuleViolation {
 /// the same lift. Repeating that load is always allowed. A record attempt may
 /// also use one of the [`record_micro_jumps`](crate::LiftRules::record_micro_jumps).
 ///
+/// Unless [`Rules::round_decrease_allowed`] is set, the load cannot go below one
+/// already judged for the same attempt number and lift in the athlete's flight.
+///
 /// # Errors
 ///
 /// Returns the first rule the declaration breaks.
 pub fn validate_declaration(
-    rules: &Rules,
+    entries: &[Entry],
     attempts: &AttemptTable,
+    rules: &Rules,
     declaration: Declaration,
 ) -> Result<(), RuleViolation> {
     let Declaration { attempt, load, .. } = declaration;
@@ -54,6 +61,13 @@ pub fn validate_declaration(
         return Err(RuleViolation::BelowMinimumOpener {
             minimum: lift_rules.minimum_opener,
         });
+    }
+
+    if !rules.round_decrease_allowed
+        && let Some(heaviest) = heaviest_in_round(entries, attempts, attempt)
+        && load < heaviest
+    {
+        return Err(RuleViolation::RoundDecrease { heaviest });
     }
 
     let Some(previous) = previous_load(attempts, attempt) else {
@@ -82,4 +96,25 @@ fn previous_load(attempts: &AttemptTable, attempt: AttemptId) -> Option<Mass> {
         .rev()
         .filter_map(NonZeroU8::new)
         .find_map(|number| attempts.get(AttemptId { number, ..attempt }).load)
+}
+
+fn heaviest_in_round(
+    entries: &[Entry],
+    attempts: &AttemptTable,
+    attempt: AttemptId,
+) -> Option<Mass> {
+    let athlete = entries.iter().find(|entry| entry.id == attempt.entry)?;
+    let flight = athlete.flight?;
+    entries
+        .iter()
+        .filter(|entry| entry.flight == Some(flight))
+        .map(|entry| {
+            attempts.get(AttemptId {
+                entry: entry.id,
+                ..attempt
+            })
+        })
+        .filter(|attempt| attempt.judgment.is_some())
+        .filter_map(|attempt| attempt.load)
+        .max()
 }

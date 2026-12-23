@@ -103,7 +103,7 @@ fn per_lift_values() {
             load: Mass::from_grams(101_250),
             record_attempt: false,
         };
-        validate_declaration(&rules, &attempts, declaration)
+        validate_declaration(&[], &attempts, &rules, declaration)
     };
 
     assert_eq!(second_attempt(Lift::Dip), Ok(()));
@@ -128,7 +128,7 @@ fn two_meets_with_different_rules() {
             load: Mass::from_grams(40_000),
             record_attempt: false,
         };
-        validate_declaration(rules, &AttemptTable::default(), declaration)
+        validate_declaration(&[], &AttemptTable::default(), rules, declaration)
     };
 
     assert_eq!(third_dip(&three_attempts), Ok(()));
