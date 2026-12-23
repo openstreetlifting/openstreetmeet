@@ -14,6 +14,9 @@ pub enum RuleViolation {
     /// The attempt already has a result.
     #[error("the attempt is already judged")]
     AlreadyJudged,
+    /// The athlete has no change left for the attempt.
+    #[error("the attempt can be changed only {maximum} times")]
+    TooManyChanges { maximum: usize },
     /// The load is below the minimum opener of the lift.
     #[error("the minimum opener is {} kg", .minimum.kg())]
     BelowMinimumOpener { minimum: Mass },
@@ -37,6 +40,9 @@ pub enum RuleViolation {
 /// Unless [`Rules::round_decrease_allowed`] is set, the load cannot go below one
 /// already judged for the same attempt number and lift in the athlete's flight.
 ///
+/// The first declaration of an attempt does not count as a change, and neither do
+/// load corrections.
+///
 /// # Errors
 ///
 /// Returns the first rule the declaration breaks.
@@ -52,11 +58,17 @@ pub fn validate_declaration(
             maximum: rules.attempts_per_lift,
         });
     }
-    if attempts.get(attempt).judgment.is_some() {
+    let current = attempts.get(attempt);
+    if current.judgment.is_some() {
         return Err(RuleViolation::AlreadyJudged);
     }
 
     let lift_rules = &rules.lifts[attempt.lift];
+    if let Some(&maximum) = lift_rules.change_limits.get(&attempt.number)
+        && current.declarations > maximum
+    {
+        return Err(RuleViolation::TooManyChanges { maximum });
+    }
     if load < lift_rules.minimum_opener {
         return Err(RuleViolation::BelowMinimumOpener {
             minimum: lift_rules.minimum_opener,

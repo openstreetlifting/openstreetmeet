@@ -1,5 +1,6 @@
 mod common;
 
+use std::collections::HashMap;
 use std::num::NonZeroU8;
 
 use common::rules;
@@ -51,6 +52,7 @@ fn undo_a_judgment() {
         AttemptTable::from_events(&events).get(dip),
         Attempt {
             load: Some(load),
+            declarations: 1,
             judgment: Some(Judgment::NoLift { reason: None }),
             judged_at: Some(EventId {
                 platform: 1,
@@ -300,4 +302,52 @@ fn load_below_the_round() {
 fn round_of_another_flight() {
     let rules = rules([Lift::Squat]);
     assert_eq!(change_third_squat(&rules, 'B', 175_000), Ok(()));
+}
+
+/// Changes a third squat, limited to two changes, after the given events.
+fn change_limited_squat(kinds: impl IntoIterator<Item = EventKind>) -> Result<(), RuleViolation> {
+    let mut rules = rules([Lift::Squat]);
+    rules.lifts.squat.change_limits = HashMap::from([(NonZeroU8::new(3).unwrap(), 2)]);
+    let attempts = AttemptTable::from_events(&log(kinds));
+    validate_declaration(&[], &attempts, &rules, third_squat(200_000))
+}
+
+const fn third_squat(grams: i32) -> Declaration {
+    Declaration {
+        attempt: attempt(Lift::Squat, 3),
+        load: Mass::from_grams(grams),
+        record_attempt: false,
+    }
+}
+
+#[test]
+fn third_squat_changed_three_times() {
+    let declared = [180_000, 185_000, 190_000].map(|grams| EventKind::Declared(third_squat(grams)));
+    assert_eq!(
+        change_limited_squat(declared),
+        Err(RuleViolation::TooManyChanges { maximum: 2 })
+    );
+}
+
+#[test]
+fn proposed_attempt_confirmed() {
+    let first = EventKind::Declared(third_squat(180_000));
+    let first_change = EventKind::Declared(third_squat(185_000));
+
+    assert_eq!(change_limited_squat([]), Ok(()));
+    assert_eq!(change_limited_squat([first.clone()]), Ok(()));
+    assert_eq!(change_limited_squat([first, first_change]), Ok(()));
+}
+
+#[test]
+fn load_correction_is_not_a_change() {
+    let result = change_limited_squat([
+        EventKind::Declared(third_squat(180_000)),
+        EventKind::Declared(third_squat(195_000)),
+        EventKind::LoadCorrected {
+            attempt: attempt(Lift::Squat, 3),
+            load: Mass::from_grams(185_000),
+        },
+    ]);
+    assert_eq!(result, Ok(()));
 }

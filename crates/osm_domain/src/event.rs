@@ -72,6 +72,8 @@ pub enum EventKind {
 pub struct Attempt {
     /// The added load, or `None` if not declared.
     pub load: Option<Mass>,
+    /// How many times the athlete declared a load.
+    pub declarations: usize,
     /// The result, or `None` if not judged.
     pub judgment: Option<Judgment>,
     /// The event that first judged the attempt. Corrections do not change it.
@@ -92,8 +94,12 @@ impl AttemptTable {
         let mut attempts: HashMap<AttemptId, Attempt> = HashMap::new();
         for event in events {
             match &event.kind {
-                EventKind::Declared(Declaration { attempt, load, .. })
-                | EventKind::LoadCorrected { attempt, load } => {
+                EventKind::Declared(Declaration { attempt, load, .. }) => {
+                    let attempt = attempts.entry(*attempt).or_default();
+                    attempt.load = Some(*load);
+                    attempt.declarations += 1;
+                }
+                EventKind::LoadCorrected { attempt, load } => {
                     attempts.entry(*attempt).or_default().load = Some(*load);
                 }
                 EventKind::Judged { attempt, judgment } => {
