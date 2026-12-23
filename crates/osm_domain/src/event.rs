@@ -39,11 +39,20 @@ pub struct Event {
     pub kind: EventKind,
 }
 
+/// A load an athlete asks for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Declaration {
+    pub attempt: AttemptId,
+    pub load: Mass,
+    /// Whether the athlete attempts a record.
+    pub record_attempt: bool,
+}
+
 /// What happened in an [`Event`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EventKind {
     /// The athlete declared or changed a load.
-    Declared { attempt: AttemptId, load: Mass },
+    Declared(Declaration),
     /// The table fixed a mistyped load.
     LoadCorrected { attempt: AttemptId, load: Mass },
     /// The referees judged the attempt.
@@ -83,7 +92,7 @@ impl AttemptTable {
         let mut attempts: HashMap<AttemptId, Attempt> = HashMap::new();
         for event in events {
             match &event.kind {
-                EventKind::Declared { attempt, load }
+                EventKind::Declared(Declaration { attempt, load, .. })
                 | EventKind::LoadCorrected { attempt, load } => {
                     attempts.entry(*attempt).or_default().load = Some(*load);
                 }

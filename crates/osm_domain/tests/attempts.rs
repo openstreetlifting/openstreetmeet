@@ -4,8 +4,8 @@ use std::num::NonZeroU8;
 
 use common::rules;
 use osm_domain::{
-    Attempt, AttemptId, AttemptTable, EntryId, Event, EventId, EventKind, Judgment, Lift, Mass,
-    RuleViolation, Rules, validate_declaration,
+    Attempt, AttemptId, AttemptTable, Declaration, EntryId, Event, EventId, EventKind, Judgment,
+    Lift, Mass, RuleViolation, Rules, validate_declaration,
 };
 
 const fn attempt(lift: Lift, number: u8) -> AttemptId {
@@ -32,7 +32,11 @@ fn undo_a_judgment() {
     let dip = attempt(Lift::Dip, 1);
     let load = Mass::from_grams(40_000);
     let events = log([
-        EventKind::Declared { attempt: dip, load },
+        EventKind::Declared(Declaration {
+            attempt: dip,
+            load,
+            record_attempt: false,
+        }),
         EventKind::Judged {
             attempt: dip,
             judgment: Judgment::GoodLift,
@@ -58,10 +62,11 @@ fn undo_a_judgment() {
 
 #[test]
 fn undeclared_attempt() {
-    let events = log([EventKind::Declared {
+    let events = log([EventKind::Declared(Declaration {
         attempt: attempt(Lift::Pull, 1),
         load: Mass::from_grams(50_000),
-    }]);
+        record_attempt: false,
+    })]);
 
     let second_pull = AttemptTable::from_events(&events).get(attempt(Lift::Pull, 2));
     assert_eq!(second_pull.load, None);
@@ -71,10 +76,11 @@ fn undeclared_attempt() {
 fn mistyped_load() {
     let squat = attempt(Lift::Squat, 3);
     let events = log([
-        EventKind::Declared {
+        EventKind::Declared(Declaration {
             attempt: squat,
             load: Mass::from_grams(190_000),
-        },
+            record_attempt: false,
+        }),
         EventKind::LoadCorrected {
             attempt: squat,
             load: Mass::from_grams(180_000),
@@ -107,13 +113,21 @@ fn declare_dip(
     number: u8,
     grams: i32,
 ) -> Result<(), RuleViolation> {
-    let events = log(earlier.iter().map(|&(number, grams)| EventKind::Declared {
-        attempt: attempt(Lift::Dip, number),
-        load: Mass::from_grams(grams),
+    let events = log(earlier.iter().map(|&(number, grams)| {
+        EventKind::Declared(Declaration {
+            attempt: attempt(Lift::Dip, number),
+            load: Mass::from_grams(grams),
+            record_attempt: false,
+        })
     }));
     let attempts = AttemptTable::from_events(&events);
     let load = Mass::from_grams(grams);
-    validate_declaration(rules, &attempts, attempt(Lift::Dip, number), load)
+    let declaration = Declaration {
+        attempt: attempt(Lift::Dip, number),
+        load,
+        record_attempt: false,
+    };
+    validate_declaration(rules, &attempts, declaration)
 }
 
 #[test]
@@ -169,4 +183,30 @@ fn jump_after_a_skipped_attempt() {
             minimum: Mass::from_grams(1_250)
         })
     );
+}
+
+#[test]
+fn record_micro_jump() {
+    let rules = rules([Lift::Pull]);
+    let attempts = AttemptTable::from_events(&log([EventKind::Declared(Declaration {
+        attempt: attempt(Lift::Pull, 2),
+        load: Mass::from_grams(50_000),
+        record_attempt: false,
+    })]));
+    let third_pull = |grams, record_attempt| {
+        let declaration = Declaration {
+            attempt: attempt(Lift::Pull, 3),
+            load: Mass::from_grams(grams),
+            record_attempt,
+        };
+        validate_declaration(&rules, &attempts, declaration)
+    };
+    let too_small = Err(RuleViolation::JumpTooSmall {
+        minimum: Mass::from_grams(1_250),
+    });
+
+    assert_eq!(third_pull(50_500, true), Ok(()));
+    assert_eq!(third_pull(50_500, false), too_small);
+    assert_eq!(third_pull(50_600, true), too_small);
+    assert_eq!(third_pull(55_000, true), Ok(()));
 }

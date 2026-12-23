@@ -5,8 +5,8 @@ use std::num::NonZeroU8;
 
 use common::rules;
 use osm_domain::{
-    AttemptId, AttemptTable, EntryId, Event, EventId, EventKind, Format, Judgment, Lift, Mass,
-    RuleViolation, Rules, validate_declaration,
+    AttemptId, AttemptTable, Declaration, EntryId, Event, EventId, EventKind, Format, Judgment,
+    Lift, Mass, RuleViolation, Rules, validate_declaration,
 };
 
 #[test]
@@ -77,7 +77,11 @@ fn declared(attempt: AttemptId, load: Mass) -> AttemptTable {
             seq: 1,
         },
         timestamp_ms: 0,
-        kind: EventKind::Declared { attempt, load },
+        kind: EventKind::Declared(Declaration {
+            attempt,
+            load,
+            record_attempt: false,
+        }),
     }])
 }
 
@@ -94,8 +98,12 @@ fn per_lift_values() {
     let rules = rules([Lift::Dip, Lift::Squat]);
     let second_attempt = |lift| {
         let attempts = declared(attempt(lift, 1), Mass::from_grams(100_000));
-        let load = Mass::from_grams(101_250);
-        validate_declaration(&rules, &attempts, attempt(lift, 2), load)
+        let declaration = Declaration {
+            attempt: attempt(lift, 2),
+            load: Mass::from_grams(101_250),
+            record_attempt: false,
+        };
+        validate_declaration(&rules, &attempts, declaration)
     };
 
     assert_eq!(second_attempt(Lift::Dip), Ok(()));
@@ -115,8 +123,12 @@ fn two_meets_with_different_rules() {
         ..three_attempts.clone()
     };
     let third_dip = |rules| {
-        let load = Mass::from_grams(40_000);
-        validate_declaration(rules, &AttemptTable::default(), attempt(Lift::Dip, 3), load)
+        let declaration = Declaration {
+            attempt: attempt(Lift::Dip, 3),
+            load: Mass::from_grams(40_000),
+            record_attempt: false,
+        };
+        validate_declaration(rules, &AttemptTable::default(), declaration)
     };
 
     assert_eq!(third_dip(&three_attempts), Ok(()));

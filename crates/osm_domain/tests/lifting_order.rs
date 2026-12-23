@@ -4,8 +4,8 @@ use std::num::NonZeroU8;
 
 use common::rules;
 use osm_domain::{
-    AttemptId, AttemptTable, Entry, EntryId, Event, EventId, EventKind, Flight, Judgment, Lift,
-    Mass, OrderTieBreak, Rules, Sex, WeightClass, current_attempt, lifting_order,
+    AttemptId, AttemptTable, Declaration, Entry, EntryId, Event, EventId, EventKind, Flight,
+    Judgment, Lift, Mass, OrderTieBreak, Rules, Sex, WeightClass, current_attempt, lifting_order,
 };
 
 const A: EntryId = EntryId(1);
@@ -31,10 +31,11 @@ const fn dip(entry: EntryId, number: u8) -> AttemptId {
 }
 
 fn declared(attempt: AttemptId, kg: f64) -> EventKind {
-    EventKind::Declared {
+    EventKind::Declared(Declaration {
         attempt,
         load: Mass::from_kg(kg).unwrap(),
-    }
+        record_attempt: false,
+    })
 }
 
 const fn judged(attempt: AttemptId, judgment: Judgment) -> EventKind {

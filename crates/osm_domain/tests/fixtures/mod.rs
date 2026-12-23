@@ -1,8 +1,8 @@
 use std::num::NonZeroU8;
 
 use osm_domain::{
-    AttemptId, Entry, EntryId, Event, EventId, EventKind, Flight, Judgment, Lift, Mass,
-    OrderTieBreak, Rules, Sex, WeightClass,
+    AttemptId, Declaration, Entry, EntryId, Event, EventId, EventKind, Flight, Judgment, Lift,
+    Mass, OrderTieBreak, Rules, Sex, WeightClass,
 };
 
 use crate::common::rules;
@@ -33,7 +33,7 @@ const RESULTS: [(Lift, EntryId, [f64; 3], usize); 20] = [
     (Lift::MuscleUp, DUPONT, [10.0, 15.0, 17.5], 2),
     (Lift::MuscleUp, EVANS, [5.0, 10.0, 12.5], 2),
     (Lift::Pull, ALVES, [55.0, 60.0, 62.5], 2),
-    (Lift::Pull, BAUER, [60.0, 65.0, 70.0], 2),
+    (Lift::Pull, BAUER, [60.0, 65.0, 65.5], 2),
     (Lift::Pull, COSTA, [45.0, 50.0, 52.5], 2),
     (Lift::Pull, DUPONT, [50.0, 55.0, 57.5], 2),
     (Lift::Pull, EVANS, [55.0, 57.5, 60.0], 2),
@@ -116,15 +116,20 @@ pub fn kg(value: f64) -> Mass {
 fn attempt_events(attempt: AttemptId, load: Mass, judgment: Judgment) -> Vec<EventKind> {
     match (attempt.entry, attempt.lift, attempt.number.get()) {
         (EVANS, Lift::Pull, 2) => vec![
-            EventKind::Declared {
+            EventKind::Declared(Declaration {
                 attempt,
                 load: kg(75.5),
-            },
+                record_attempt: false,
+            }),
             EventKind::LoadCorrected { attempt, load },
             EventKind::Judged { attempt, judgment },
         ],
         (BAUER, Lift::Pull, 3) => vec![
-            EventKind::Declared { attempt, load },
+            EventKind::Declared(Declaration {
+                attempt,
+                load,
+                record_attempt: true,
+            }),
             EventKind::Judged {
                 attempt,
                 judgment: Judgment::GoodLift,
@@ -132,7 +137,11 @@ fn attempt_events(attempt: AttemptId, load: Mass, judgment: Judgment) -> Vec<Eve
             EventKind::JudgmentCorrected { attempt, judgment },
         ],
         _ => vec![
-            EventKind::Declared { attempt, load },
+            EventKind::Declared(Declaration {
+                attempt,
+                load,
+                record_attempt: false,
+            }),
             EventKind::Judged { attempt, judgment },
         ],
     }
