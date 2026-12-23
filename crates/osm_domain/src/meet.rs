@@ -1,3 +1,5 @@
+use std::num::NonZeroU8;
+
 use crate::Mass;
 
 /// Identifies an athlete's entry in a meet.
@@ -21,6 +23,15 @@ pub enum WeightClass {
     Over(Mass),
 }
 
+/// A group of athletes who lift together.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct Flight {
+    /// The day of the meet, starting at 1.
+    pub day: NonZeroU8,
+    pub platform: u16,
+    pub letter: char,
+}
+
 /// An athlete's entry in a meet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entry {
@@ -31,4 +42,6 @@ pub struct Entry {
     pub division: String,
     /// The weigh-in result, or `None` if not weighed yet.
     pub bodyweight: Option<Mass>,
+    /// The flight the athlete lifts in, or `None` if not assigned yet.
+    pub flight: Option<Flight>,
 }

@@ -2,12 +2,17 @@ use std::collections::HashMap;
 use std::num::NonZeroU8;
 
 use osm_domain::{
-    AttemptId, AttemptTable, Entry, EntryId, Event, EventId, EventKind, Format, Judgment, Lift,
-    Mass, OrderTieBreak, Rules, Sex, WeightClass, lifting_order,
+    AttemptId, AttemptTable, Entry, EntryId, Event, EventId, EventKind, Flight, Format, Judgment,
+    Lift, Mass, OrderTieBreak, Rules, Sex, WeightClass, lifting_order,
 };
 
 const A: EntryId = EntryId(1);
 const B: EntryId = EntryId(2);
+const FLIGHT: Flight = Flight {
+    day: NonZeroU8::MIN,
+    platform: 1,
+    letter: 'A',
+};
 const GOOD: Judgment = Judgment::GoodLift;
 const NO_LIFT: Judgment = Judgment::NoLift { reason: None };
 
@@ -42,6 +47,7 @@ fn entry(id: EntryId, name: &str, bodyweight: f64) -> Entry {
         weight_class: WeightClass::UpTo(Mass::from_grams(73_000)),
         division: "Open".to_owned(),
         bodyweight: Some(Mass::from_kg(bodyweight).unwrap()),
+        flight: Some(FLIGHT),
     }
 }
 
@@ -79,7 +85,8 @@ fn order_entries(
         no_lift_reasons: HashMap::new(),
         lifting_order_tie_breaks: tie_breaks.to_vec(),
     };
-    lifting_order(entries, &AttemptTable::from_events(&events), &rules, lift)
+    let attempts = AttemptTable::from_events(&events);
+    lifting_order(entries, &attempts, &rules, FLIGHT, lift)
 }
 
 #[test]
@@ -238,4 +245,28 @@ fn previous_attempt_skipped() {
         ],
     );
     assert_eq!(order, [dip(B, 2), dip(A, 2)]);
+}
+
+#[test]
+fn two_categories_in_one_flight() {
+    let c = EntryId(3);
+    let lighter_class = Entry {
+        weight_class: WeightClass::UpTo(Mass::from_grams(66_000)),
+        ..entry(B, "Bauer", 65.0)
+    };
+    let order = order_entries(
+        &[
+            entry(A, "Alves", 72.0),
+            lighter_class,
+            entry(c, "Costa", 71.0),
+        ],
+        &[],
+        Lift::Dip,
+        [
+            declared(dip(A, 1), 80.0),
+            declared(dip(B, 1), 85.0),
+            declared(dip(c, 1), 90.0),
+        ],
+    );
+    assert_eq!(order, [dip(A, 1), dip(B, 1), dip(c, 1)]);
 }

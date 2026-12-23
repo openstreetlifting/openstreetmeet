@@ -21,12 +21,18 @@ for one day, platform, flight and lift.
 
 Within a flight and lift, every athlete SHALL finish attempt N before anyone
 takes attempt N+1. Within a round, athletes SHALL lift in ascending declared
-load.
+load, whatever their sex, weight class or division.
 
 #### Scenario: Round order
 
 - **WHEN** A declares 40 kg and B declares 30 kg for attempt 1
 - **THEN** B lifts before A
+
+#### Scenario: Two categories in one flight
+
+- **WHEN** A (-73) declares 80 kg, B (-66) 85 kg and C (-73) 90 kg in the same
+  flight
+- **THEN** they lift in the order A, B, C
 
 #### Scenario: Next round waits
 

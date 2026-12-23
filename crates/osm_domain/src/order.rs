@@ -1,9 +1,9 @@
 use std::cmp::Ordering;
 use std::num::NonZeroU8;
 
-use crate::{Attempt, AttemptId, AttemptTable, Entry, EntryId, Lift, OrderTieBreak, Rules};
+use crate::{Attempt, AttemptId, AttemptTable, Entry, EntryId, Flight, Lift, OrderTieBreak, Rules};
 
-/// Returns the pending attempts of a lift, in lifting order.
+/// Returns the pending attempts of a flight in a lift, in lifting order.
 ///
 /// Attempts are sorted by number, then load. Equal loads are separated by
 /// [`Rules::lifting_order_tie_breaks`], then by athlete name and entry id.
@@ -14,6 +14,7 @@ pub fn lifting_order(
     entries: &[Entry],
     attempts: &AttemptTable,
     rules: &Rules,
+    flight: Flight,
     lift: Lift,
 ) -> Vec<AttemptId> {
     let mut order = Vec::new();
@@ -26,6 +27,7 @@ pub fn lifting_order(
         };
         let round: Vec<_> = entries
             .iter()
+            .filter(|entry| entry.flight == Some(flight))
             .map(|entry| (entry, attempts.get(attempt_id(entry.id))))
             .collect();
 

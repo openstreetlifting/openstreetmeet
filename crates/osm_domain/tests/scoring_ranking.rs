@@ -48,6 +48,7 @@ fn men_73(id: u32) -> Entry {
         weight_class: WeightClass::UpTo(Mass::from_grams(73_000)),
         division: "Open".to_owned(),
         bodyweight: None,
+        flight: None,
     }
 }
 
