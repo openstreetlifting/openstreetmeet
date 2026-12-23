@@ -35,7 +35,7 @@ fn undo_a_judgment() {
         EventKind::Declared(Declaration {
             attempt: dip,
             load,
-            record: false,
+            record_attempt: false,
         }),
         EventKind::Judged {
             attempt: dip,
@@ -65,7 +65,7 @@ fn undeclared_attempt() {
     let events = log([EventKind::Declared(Declaration {
         attempt: attempt(Lift::Pull, 1),
         load: Mass::from_grams(50_000),
-        record: false,
+        record_attempt: false,
     })]);
 
     let second_pull = AttemptTable::from_events(&events).get(attempt(Lift::Pull, 2));
@@ -79,7 +79,7 @@ fn mistyped_load() {
         EventKind::Declared(Declaration {
             attempt: squat,
             load: Mass::from_grams(190_000),
-            record: false,
+            record_attempt: false,
         }),
         EventKind::LoadCorrected {
             attempt: squat,
@@ -117,7 +117,7 @@ fn declare_dip(
         EventKind::Declared(Declaration {
             attempt: attempt(Lift::Dip, number),
             load: Mass::from_grams(grams),
-            record: false,
+            record_attempt: false,
         })
     }));
     let attempts = AttemptTable::from_events(&events);
@@ -125,7 +125,7 @@ fn declare_dip(
     let declaration = Declaration {
         attempt: attempt(Lift::Dip, number),
         load,
-        record: false,
+        record_attempt: false,
     };
     validate_declaration(rules, &attempts, declaration)
 }
@@ -191,13 +191,13 @@ fn record_micro_jump() {
     let attempts = AttemptTable::from_events(&log([EventKind::Declared(Declaration {
         attempt: attempt(Lift::Pull, 2),
         load: Mass::from_grams(50_000),
-        record: false,
+        record_attempt: false,
     })]));
-    let third_pull = |grams, record| {
+    let third_pull = |grams, record_attempt| {
         let declaration = Declaration {
             attempt: attempt(Lift::Pull, 3),
             load: Mass::from_grams(grams),
-            record,
+            record_attempt,
         };
         validate_declaration(&rules, &attempts, declaration)
     };

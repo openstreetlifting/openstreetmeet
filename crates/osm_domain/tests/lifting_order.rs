@@ -34,7 +34,7 @@ fn declared(attempt: AttemptId, kg: f64) -> EventKind {
     EventKind::Declared(Declaration {
         attempt,
         load: Mass::from_kg(kg).unwrap(),
-        record: false,
+        record_attempt: false,
     })
 }
 

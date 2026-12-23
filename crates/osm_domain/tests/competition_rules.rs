@@ -80,7 +80,7 @@ fn declared(attempt: AttemptId, load: Mass) -> AttemptTable {
         kind: EventKind::Declared(Declaration {
             attempt,
             load,
-            record: false,
+            record_attempt: false,
         }),
     }])
 }
@@ -101,7 +101,7 @@ fn per_lift_values() {
         let declaration = Declaration {
             attempt: attempt(lift, 2),
             load: Mass::from_grams(101_250),
-            record: false,
+            record_attempt: false,
         };
         validate_declaration(&rules, &attempts, declaration)
     };
@@ -126,7 +126,7 @@ fn two_meets_with_different_rules() {
         let declaration = Declaration {
             attempt: attempt(Lift::Dip, 3),
             load: Mass::from_grams(40_000),
-            record: false,
+            record_attempt: false,
         };
         validate_declaration(rules, &AttemptTable::default(), declaration)
     };

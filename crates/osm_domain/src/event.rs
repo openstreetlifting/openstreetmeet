@@ -45,7 +45,7 @@ pub struct Declaration {
     pub attempt: AttemptId,
     pub load: Mass,
     /// Whether the athlete attempts a record.
-    pub record: bool,
+    pub record_attempt: bool,
 }
 
 /// What happened in an [`Event`].

@@ -40,7 +40,7 @@ fn order(assigned: Option<Flight>, flight: Flight) -> Vec<AttemptId> {
         kind: EventKind::Declared(Declaration {
             attempt: OPENER,
             load: Mass::from_grams(50_000),
-            record: false,
+            record_attempt: false,
         }),
     }]);
     lifting_order(
