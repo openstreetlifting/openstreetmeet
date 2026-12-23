@@ -3,7 +3,7 @@ use std::num::NonZeroU8;
 
 use osm_domain::{
     AttemptId, AttemptTable, Entry, EntryId, Event, EventId, EventKind, Flight, Format, Judgment,
-    Lift, Mass, OrderTieBreak, Rules, Sex, WeightClass, lifting_order,
+    Lift, Mass, OrderTieBreak, Rules, Sex, WeightClass, current_attempt, lifting_order,
 };
 
 const A: EntryId = EntryId(1);
@@ -269,4 +269,33 @@ fn two_categories_in_one_flight() {
         ],
     );
     assert_eq!(order, [dip(A, 1), dip(B, 1), dip(c, 1)]);
+}
+
+#[test]
+fn athlete_not_ready() {
+    let order = order(
+        Lift::Dip,
+        [declared(dip(A, 1), 40.0), declared(dip(B, 1), 45.0)],
+    );
+    assert_eq!(current_attempt(&order, None), Some(dip(A, 1)));
+    assert_eq!(current_attempt(&order, Some(dip(B, 1))), Some(dip(B, 1)));
+    assert_eq!(order, [dip(A, 1), dip(B, 1)]);
+}
+
+#[test]
+fn selection_ends_once_judged() {
+    let order = order(
+        Lift::Dip,
+        [
+            declared(dip(A, 1), 40.0),
+            declared(dip(B, 1), 45.0),
+            judged(dip(B, 1), GOOD),
+        ],
+    );
+    assert_eq!(current_attempt(&order, Some(dip(B, 1))), Some(dip(A, 1)));
+}
+
+#[test]
+fn no_current_attempt_without_pending_attempts() {
+    assert_eq!(current_attempt(&[], None), None);
 }
