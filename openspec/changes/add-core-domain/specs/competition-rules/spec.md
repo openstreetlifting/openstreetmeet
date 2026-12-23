@@ -99,10 +99,10 @@ use the FinalRep 2027.1 preset for a new competition.
 The FinalRep 2027.1 preset SHALL hold: 3 attempts (FR §1e); minimum load
 1.25 kg for muscle-up, pull and dip (FR §1o); minimum jump 1.25 kg upper body
 and 2.5 kg squat (FR §1p); record micro-jumps (FR §1r); at most 2 changes on
-the 3rd squat (FR §5f); no load decrease within a round (FR §5b); 0.1 kg upper weigh-in tolerance (FR §2h) and a 0 kg
-lower tolerance (FR §2j); the classes of FR §2k; one division with no age
-range; 1 appeal per athlete (FR §4.1e); ranking ties broken by bodyweight then
-first to reach the total (FR §1h-i).
+the 3rd squat (FR §5f); no load decrease within a round (FR §5b); 0.1 kg upper
+weigh-in tolerance (FR §2h) and a 0 kg lower tolerance (FR §2j); the classes of
+FR §2k; one division with no age range; 1 appeal per athlete (FR §4.1e);
+ranking ties broken by bodyweight then first to reach the total (FR §1h-i).
 
 #### Scenario: Apply FinalRep preset
 
@@ -129,15 +129,16 @@ bodyweight then first to reach the total (§7).
 
 Where neither rulebook decides, both presets SHALL break lifting-order ties by
 the order of the previous attempt, then by bodyweight, then by name, and SHALL
-compute age on the meet date. The FinalRep preset SHALL not allow a load decrease; this is a
-choice of the preset, not a FinalRep rule. The FNSL preset SHALL allow the load
-to go down within a round.
+compute age on the meet date. The FinalRep preset SHALL not allow a load
+decrease between an athlete's attempts, and the FNSL preset SHALL not allow one
+within a round; these are choices of the presets, not rules of the rulebooks.
 
 #### Scenario: Choices beyond the rulebooks
 
 - **WHEN** the organizer applies either preset
 - **THEN** lifting-order ties use the previous order, then bodyweight, then the
-  name, age is computed on the meet date, and a load decrease is refused
+  name, age is computed on the meet date, and a load decrease is refused both
+  between an athlete's attempts and within a round
 
 ### Requirement: Preset no lift reasons
 
