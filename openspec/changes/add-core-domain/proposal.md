@@ -37,9 +37,9 @@ way.
   value the organizer can edit; the core never checks which preset was applied.
   v1 ships a FinalRep 2027.1 preset (default) and an FNSL preset, because FNSL
   differs on values the rules hold.
-- Attempts are an append-only event log (declared, judged, corrected, retake
-  granted, appeal, jury override, rule change). The current state is computed from the
-  log.
+- Attempts are an append-only event log (declared, load corrected, judged,
+  judgment corrected, retake granted, appeal, jury override, rule change). The
+  current state is computed from the log.
 - Added load is `Option<kg>`; 0 kg is a valid bodyweight attempt.
 - Built in vertical slices, test-first: every spec scenario has an integration
   test, internals have unit tests, and a reference mock competition with
