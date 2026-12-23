@@ -9,6 +9,7 @@ pub fn rules(lifts: impl IntoIterator<Item = Lift>) -> Rules {
         minimum_opener: Mass::from_grams(0),
         minimum_jump: Mass::from_grams(1_250),
         record_micro_jumps: [250, 500, 750, 1_000].map(Mass::from_grams).to_vec(),
+        change_limits: HashMap::new(),
     };
     Rules {
         format: Format::new(lifts).unwrap(),
@@ -21,6 +22,7 @@ pub fn rules(lifts: impl IntoIterator<Item = Lift>) -> Rules {
                 minimum_opener: Mass::from_grams(25_000),
                 minimum_jump: Mass::from_grams(2_500),
                 record_micro_jumps: [500, 1_000, 1_500, 2_000].map(Mass::from_grams).to_vec(),
+                change_limits: HashMap::new(),
             },
         },
         decrease_allowed: false,

@@ -76,6 +76,10 @@ pub struct LiftRules {
     pub minimum_jump: Mass,
     /// The smaller increases allowed for a record attempt.
     pub record_micro_jumps: Vec<Mass>,
+    /// How many times an athlete may change an attempt, by attempt number.
+    ///
+    /// Attempts not listed can be changed freely.
+    pub change_limits: HashMap<NonZeroU8, usize>,
 }
 
 /// The rules of a meet.
