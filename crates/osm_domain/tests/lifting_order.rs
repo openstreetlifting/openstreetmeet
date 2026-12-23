@@ -3,7 +3,7 @@ use std::num::NonZeroU8;
 
 use osm_domain::{
     AttemptId, AttemptTable, Entry, EntryId, Event, EventId, EventKind, Format, Judgment, Lift,
-    Mass, Rules, Sex, WeightClass, lifting_order,
+    Mass, OrderTieBreak, Rules, Sex, WeightClass, lifting_order,
 };
 
 const A: EntryId = EntryId(1);
@@ -34,18 +34,37 @@ const fn judged(attempt: AttemptId, judgment: Judgment) -> EventKind {
     EventKind::Judged { attempt, judgment }
 }
 
-fn entry(id: EntryId, name: &str) -> Entry {
+fn entry(id: EntryId, name: &str, bodyweight: f64) -> Entry {
     Entry {
         id,
         name: name.to_owned(),
         sex: Sex::M,
         weight_class: WeightClass::UpTo(Mass::from_grams(73_000)),
         division: "Open".to_owned(),
+        bodyweight: Some(Mass::from_kg(bodyweight).unwrap()),
     }
 }
 
-/// Returns the order of a lift between Alves (A) and Bauer (B).
+/// Returns the order of a lift between Alves (A, 70 kg) and Bauer (B, 75 kg).
 fn order(lift: Lift, kinds: impl IntoIterator<Item = EventKind>) -> Vec<AttemptId> {
+    order_with(&[], lift, kinds)
+}
+
+fn order_with(
+    tie_breaks: &[OrderTieBreak],
+    lift: Lift,
+    kinds: impl IntoIterator<Item = EventKind>,
+) -> Vec<AttemptId> {
+    let entries = [entry(B, "Bauer", 75.0), entry(A, "Alves", 70.0)];
+    order_entries(&entries, tie_breaks, lift, kinds)
+}
+
+fn order_entries(
+    entries: &[Entry],
+    tie_breaks: &[OrderTieBreak],
+    lift: Lift,
+    kinds: impl IntoIterator<Item = EventKind>,
+) -> Vec<AttemptId> {
     let events: Vec<_> = (1..)
         .zip(kinds)
         .map(|(seq, kind)| Event {
@@ -58,9 +77,9 @@ fn order(lift: Lift, kinds: impl IntoIterator<Item = EventKind>) -> Vec<AttemptI
         format: Format::new([Lift::Dip, Lift::Squat]).unwrap(),
         attempts_per_lift: NonZeroU8::new(3).unwrap(),
         no_lift_reasons: HashMap::new(),
+        lifting_order_tie_breaks: tie_breaks.to_vec(),
     };
-    let entries = [entry(B, "Bauer"), entry(A, "Alves")];
-    lifting_order(&entries, &AttemptTable::from_events(&events), &rules, lift)
+    lifting_order(entries, &AttemptTable::from_events(&events), &rules, lift)
 }
 
 #[test]
@@ -146,4 +165,77 @@ fn three_failed_dips() {
     });
     let order = order(Lift::Squat, failed_dips.chain([declared(squat, 180.0)]));
     assert_eq!(order, [squat]);
+}
+
+#[test]
+fn bodyweight_decides() {
+    let order = order_entries(
+        &[entry(A, "Zimmer", 70.0), entry(B, "Bauer", 75.0)],
+        &[OrderTieBreak::Bodyweight],
+        Lift::Dip,
+        [declared(dip(A, 1), 40.0), declared(dip(B, 1), 40.0)],
+    );
+    assert_eq!(order, [dip(A, 1), dip(B, 1)]);
+}
+
+#[test]
+fn missing_bodyweight_comes_last() {
+    let unweighed = Entry {
+        bodyweight: None,
+        ..entry(A, "Alves", 70.0)
+    };
+    let order = order_entries(
+        &[unweighed, entry(B, "Bauer", 75.0)],
+        &[OrderTieBreak::Bodyweight],
+        Lift::Dip,
+        [declared(dip(A, 1), 40.0), declared(dip(B, 1), 40.0)],
+    );
+    assert_eq!(order, [dip(B, 1), dip(A, 1)]);
+}
+
+#[test]
+fn previous_order_decides() {
+    let order = order_with(
+        &[OrderTieBreak::PreviousOrder, OrderTieBreak::Bodyweight],
+        Lift::Dip,
+        [
+            declared(dip(A, 1), 40.0),
+            declared(dip(B, 1), 40.0),
+            judged(dip(B, 1), GOOD),
+            judged(dip(A, 1), GOOD),
+            declared(dip(A, 2), 45.0),
+            declared(dip(B, 2), 45.0),
+        ],
+    );
+    assert_eq!(order, [dip(B, 2), dip(A, 2)]);
+}
+
+#[test]
+fn previous_order_of_an_unfinished_round() {
+    let order = order_with(
+        &[OrderTieBreak::PreviousOrder],
+        Lift::Dip,
+        [
+            declared(dip(A, 1), 42.5),
+            declared(dip(B, 1), 40.0),
+            declared(dip(A, 2), 45.0),
+            declared(dip(B, 2), 45.0),
+        ],
+    );
+    assert_eq!(order, [dip(B, 1), dip(A, 1), dip(B, 2), dip(A, 2)]);
+}
+
+#[test]
+fn previous_attempt_skipped() {
+    let order = order_with(
+        &[OrderTieBreak::PreviousOrder],
+        Lift::Dip,
+        [
+            declared(dip(B, 1), 40.0),
+            judged(dip(B, 1), GOOD),
+            declared(dip(A, 2), 45.0),
+            declared(dip(B, 2), 45.0),
+        ],
+    );
+    assert_eq!(order, [dip(B, 2), dip(A, 2)]);
 }

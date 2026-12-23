@@ -65,6 +65,8 @@ pub struct Attempt {
     pub load: Option<Mass>,
     /// The result, or `None` if not judged.
     pub judgment: Option<Judgment>,
+    /// The event that first judged the attempt. Corrections do not change it.
+    pub judged_at: Option<EventId>,
 }
 
 /// The current state of every attempt of a meet.
@@ -85,8 +87,12 @@ impl AttemptTable {
                 | EventKind::LoadCorrected { attempt, load } => {
                     attempts.entry(*attempt).or_default().load = Some(*load);
                 }
-                EventKind::Judged { attempt, judgment }
-                | EventKind::JudgmentCorrected { attempt, judgment } => {
+                EventKind::Judged { attempt, judgment } => {
+                    let attempt = attempts.entry(*attempt).or_default();
+                    attempt.judgment = Some(judgment.clone());
+                    attempt.judged_at.get_or_insert(event.id);
+                }
+                EventKind::JudgmentCorrected { attempt, judgment } => {
                     attempts.entry(*attempt).or_default().judgment = Some(judgment.clone());
                 }
             }
