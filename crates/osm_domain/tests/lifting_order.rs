@@ -1,0 +1,149 @@
+use std::collections::HashMap;
+use std::num::NonZeroU8;
+
+use osm_domain::{
+    AttemptId, AttemptTable, Entry, EntryId, Event, EventId, EventKind, Format, Judgment, Lift,
+    Mass, Rules, Sex, WeightClass, lifting_order,
+};
+
+const A: EntryId = EntryId(1);
+const B: EntryId = EntryId(2);
+const GOOD: Judgment = Judgment::GoodLift;
+const NO_LIFT: Judgment = Judgment::NoLift { reason: None };
+
+const fn attempt(entry: EntryId, lift: Lift, number: u8) -> AttemptId {
+    AttemptId {
+        entry,
+        lift,
+        number: NonZeroU8::new(number).unwrap(),
+    }
+}
+
+const fn dip(entry: EntryId, number: u8) -> AttemptId {
+    attempt(entry, Lift::Dip, number)
+}
+
+fn declared(attempt: AttemptId, kg: f64) -> EventKind {
+    EventKind::Declared {
+        attempt,
+        load: Mass::from_kg(kg).unwrap(),
+    }
+}
+
+const fn judged(attempt: AttemptId, judgment: Judgment) -> EventKind {
+    EventKind::Judged { attempt, judgment }
+}
+
+fn entry(id: EntryId, name: &str) -> Entry {
+    Entry {
+        id,
+        name: name.to_owned(),
+        sex: Sex::M,
+        weight_class: WeightClass::UpTo(Mass::from_grams(73_000)),
+        division: "Open".to_owned(),
+    }
+}
+
+/// Returns the order of a lift between Alves (A) and Bauer (B).
+fn order(lift: Lift, kinds: impl IntoIterator<Item = EventKind>) -> Vec<AttemptId> {
+    let events: Vec<_> = (1..)
+        .zip(kinds)
+        .map(|(seq, kind)| Event {
+            id: EventId { platform: 1, seq },
+            timestamp_ms: i64::from(seq),
+            kind,
+        })
+        .collect();
+    let rules = Rules {
+        format: Format::new([Lift::Dip, Lift::Squat]).unwrap(),
+        attempts_per_lift: NonZeroU8::new(3).unwrap(),
+        no_lift_reasons: HashMap::new(),
+    };
+    let entries = [entry(B, "Bauer"), entry(A, "Alves")];
+    lifting_order(&entries, &AttemptTable::from_events(&events), &rules, lift)
+}
+
+#[test]
+fn round_order() {
+    let order = order(
+        Lift::Dip,
+        [declared(dip(A, 1), 40.0), declared(dip(B, 1), 30.0)],
+    );
+    assert_eq!(order, [dip(B, 1), dip(A, 1)]);
+}
+
+#[test]
+fn next_round_waits() {
+    let order = order(
+        Lift::Dip,
+        [
+            declared(dip(A, 1), 40.0),
+            declared(dip(B, 1), 50.0),
+            judged(dip(A, 1), GOOD),
+            declared(dip(A, 2), 45.0),
+        ],
+    );
+    assert_eq!(order, [dip(B, 1), dip(A, 2)]);
+}
+
+#[test]
+fn correction_reorders() {
+    let order = order(
+        Lift::Dip,
+        [
+            declared(dip(A, 1), 50.0),
+            declared(dip(B, 1), 45.0),
+            EventKind::LoadCorrected {
+                attempt: dip(A, 1),
+                load: Mass::from_grams(40_000),
+            },
+        ],
+    );
+    assert_eq!(order, [dip(A, 1), dip(B, 1)]);
+}
+
+#[test]
+fn name_as_last_resort() {
+    let order = order(
+        Lift::Dip,
+        [declared(dip(B, 1), 40.0), declared(dip(A, 1), 40.0)],
+    );
+    assert_eq!(order, [dip(A, 1), dip(B, 1)]);
+}
+
+#[test]
+fn skipped_attempt() {
+    let order = order(
+        Lift::Dip,
+        [
+            declared(dip(A, 2), 40.0),
+            judged(dip(A, 2), GOOD),
+            declared(dip(B, 2), 45.0),
+            judged(dip(B, 2), GOOD),
+            declared(dip(B, 3), 50.0),
+        ],
+    );
+    assert_eq!(order, [dip(B, 3)]);
+}
+
+#[test]
+fn undeclared_attempt() {
+    let order = order(
+        Lift::Dip,
+        [declared(dip(A, 1), 40.0), judged(dip(A, 1), GOOD)],
+    );
+    assert_eq!(order, []);
+}
+
+#[test]
+fn three_failed_dips() {
+    let squat = attempt(A, Lift::Squat, 1);
+    let failed_dips = (1..=3).flat_map(|number| {
+        [
+            declared(dip(A, number), 100.0),
+            judged(dip(A, number), NO_LIFT),
+        ]
+    });
+    let order = order(Lift::Squat, failed_dips.chain([declared(squat, 180.0)]));
+    assert_eq!(order, [squat]);
+}

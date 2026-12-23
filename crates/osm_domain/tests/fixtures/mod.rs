@@ -45,8 +45,16 @@ pub struct ReferenceMeet {
 }
 
 pub fn reference_meet() -> ReferenceMeet {
-    let entries = [ALVES, BAUER, COSTA, DUPONT, EVANS].map(|id| Entry {
+    let entries = [
+        (ALVES, "Alves"),
+        (BAUER, "Bauer"),
+        (COSTA, "Costa"),
+        (DUPONT, "Dupont"),
+        (EVANS, "Evans"),
+    ]
+    .map(|(id, name)| Entry {
         id,
+        name: name.to_owned(),
         sex: Sex::M,
         weight_class: WeightClass::UpTo(kg(73.0)),
         division: "Open".to_owned(),
