@@ -26,21 +26,6 @@ pub enum WeightClass {
 }
 
 /// The weight classes of a sex.
-///
-/// # Examples
-///
-/// ```
-/// use osm_domain::{Mass, WeightClass, WeightClasses};
-///
-/// let [light, heavy] = [66_000, 73_000].map(Mass::from_grams);
-/// let classes = WeightClasses::new([light, heavy]);
-///
-/// assert!(classes.iter().eq([
-///     WeightClass::UpTo(light),
-///     WeightClass::UpTo(heavy),
-///     WeightClass::Over(heavy),
-/// ]));
-/// ```
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct WeightClasses(Vec<Mass>);
 
@@ -49,6 +34,21 @@ impl WeightClasses {
     ///
     /// Limits are sorted and duplicates are removed. There are no classes if
     /// there are no limits.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use osm_domain::{Mass, WeightClass, WeightClasses};
+    ///
+    /// let [light, heavy] = [66_000, 73_000].map(Mass::from_grams);
+    /// let classes = WeightClasses::new([heavy, light]);
+    ///
+    /// assert!(classes.iter().eq([
+    ///     WeightClass::UpTo(light),
+    ///     WeightClass::UpTo(heavy),
+    ///     WeightClass::Over(heavy),
+    /// ]));
+    /// ```
     #[must_use]
     pub fn new(upper_limits: impl IntoIterator<Item = Mass>) -> Self {
         let mut limits: Vec<_> = upper_limits.into_iter().collect();
