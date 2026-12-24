@@ -84,7 +84,7 @@ Each slice delivers one behavior end to end through the public API of
 
 ## 6. Jury
 
-- [ ] 6.1 Grant retakes and place them in their round, record appeals and
+- [x] 6.1 Grant retakes and place them in their round, record appeals and
       jury overrides, count appeals left, and flag the next declaration after
       a reversed judgment. Scenarios: Loading error, Retake in its round,
       Successful appeal, Lost appeal, No appeal left, Jury reverses on its

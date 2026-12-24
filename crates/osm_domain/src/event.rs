@@ -148,6 +148,12 @@ pub enum EventKind {
         /// Whether the attempt becomes a good lift.
         granted: bool,
     },
+    /// The jury changed a judgment without an appeal.
+    JudgmentOverridden {
+        attempt: AttemptId,
+        judgment: Judgment,
+        decision: Override,
+    },
 }
 
 /// The current state of an attempt.
@@ -165,6 +171,10 @@ pub struct Attempt {
     pub judged_at: Option<EventId>,
     /// The number of appeals the jury rejected.
     pub rejected_appeals: usize,
+    /// Whether the jury reversed an earlier attempt since the last declaration.
+    ///
+    /// The load stays valid, but the athlete may want to change it.
+    pub needs_review: bool,
 }
 
 /// The current state of every attempt of a meet.
@@ -197,6 +207,7 @@ impl AttemptTable {
                 attempt.load = Some(declaration.load);
                 attempt.targets_record = declaration.targets_record;
                 attempt.declarations += 1;
+                attempt.needs_review = false;
             }
             EventKind::LoadCorrected { attempt, load } => {
                 self.0.entry(*attempt).or_default().load = Some(*load);
@@ -209,6 +220,7 @@ impl AttemptTable {
                 }
                 attempt.judgment = Some(judgment.clone());
                 attempt.judged_at.get_or_insert(event.id);
+                attempt.needs_review = false;
             }
             EventKind::JudgmentCorrected { attempt, judgment } => {
                 self.0.entry(*attempt).or_default().judgment = Some(judgment.clone());
@@ -219,14 +231,43 @@ impl AttemptTable {
                 attempt.judged_at = None;
             }
             EventKind::Appealed { attempt, granted } => {
-                let attempt = self.0.entry(*attempt).or_default();
                 if *granted {
-                    attempt.judgment = Some(Judgment::GoodLift);
+                    self.apply_ruling(*attempt, Judgment::GoodLift);
                 } else {
-                    attempt.rejected_appeals += 1;
+                    self.0.entry(*attempt).or_default().rejected_appeals += 1;
                 }
             }
+            EventKind::JudgmentOverridden {
+                attempt, judgment, ..
+            } => self.apply_ruling(*attempt, judgment.clone()),
         }
+    }
+
+    fn apply_ruling(&mut self, id: AttemptId, ruling: Judgment) {
+        let attempt = self.0.entry(id).or_default();
+        let was_good = attempt.judgment == Some(Judgment::GoodLift);
+        let is_good = ruling == Judgment::GoodLift;
+        attempt.judgment = Some(ruling);
+
+        if was_good != is_good
+            && let Some(next) = self.next_declared(id)
+            && next.judgment.is_none()
+        {
+            next.needs_review = true;
+        }
+    }
+
+    fn next_declared(&mut self, id: AttemptId) -> Option<&mut Attempt> {
+        self.0
+            .iter_mut()
+            .filter(|(other, attempt)| {
+                other.entry == id.entry
+                    && other.lift == id.lift
+                    && other.number > id.number
+                    && attempt.load.is_some()
+            })
+            .min_by_key(|(other, _)| other.number)
+            .map(|(_, attempt)| attempt)
     }
 
     fn raise_pending_records(&mut self, entries: &[Entry], rules: &Rules) {

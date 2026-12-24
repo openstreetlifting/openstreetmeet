@@ -66,6 +66,7 @@ fn applies_judgment_correction() {
                 seq: 2,
             }),
             rejected_appeals: 0,
+            needs_review: false,
         }
     );
 }
@@ -659,6 +660,7 @@ fn keeps_load_and_changes_after_granting_retake() {
             judgment: None,
             judged_at: None,
             rejected_appeals: 0,
+            needs_review: false,
         }
     );
 }
@@ -751,4 +753,77 @@ fn accepts_appeal_only_against_no_lift() {
     assert_eq!(appeal(1), Ok(()));
     assert_eq!(appeal(2), Err(AppealError::NothingToAppeal));
     assert_eq!(appeal(3), Err(AppealError::NothingToAppeal));
+}
+
+const fn declared_dip(number: u8, grams: i32) -> EventKind {
+    EventKind::Declared(Declaration {
+        attempt: attempt(Lift::Dip, number),
+        load: Mass::from_grams(grams),
+        targets_record: false,
+    })
+}
+
+fn overridden_dip(number: u8, judgment: Judgment) -> EventKind {
+    EventKind::JudgmentOverridden {
+        attempt: attempt(Lift::Dip, number),
+        judgment,
+        decision: Override::new("Martin", "Shoulders clearly below the elbows").unwrap(),
+    }
+}
+
+#[test]
+fn applies_jury_override_without_using_appeal() {
+    for (judged, overridden) in [(REFUSED, Judgment::GoodLift), (Judgment::GoodLift, REFUSED)] {
+        let attempts = table(&log([
+            judged_dip(1, judged),
+            overridden_dip(1, overridden.clone()),
+        ]));
+
+        let dip = attempts.get(attempt(Lift::Dip, 1));
+        assert_eq!(dip.judgment, Some(overridden));
+        assert_eq!(attempts.appeals_left(EntryId(1), &rules([Lift::Dip])), 1);
+    }
+}
+
+/// Returns the second dip, declared before `kinds` and after a failed first dip.
+fn second_dip_after(kinds: impl IntoIterator<Item = EventKind>) -> Attempt {
+    let declared = [
+        declared_dip(1, 40_000),
+        judged_dip(1, REFUSED),
+        declared_dip(2, 40_000),
+    ];
+    table(&log(declared.into_iter().chain(kinds))).get(attempt(Lift::Dip, 2))
+}
+
+#[test]
+fn flags_next_declaration_after_reversal() {
+    for reversal in [appealed_dip(1, true), overridden_dip(1, Judgment::GoodLift)] {
+        let second_dip = second_dip_after([reversal]);
+        assert!(second_dip.needs_review);
+        assert_eq!(second_dip.load, Some(Mass::from_grams(40_000)));
+    }
+}
+
+#[test]
+fn keeps_next_declaration_unflagged_without_reversal() {
+    let other_reason = Judgment::NoLift {
+        reason: Some("Lockout".to_owned()),
+    };
+    for ruling in [appealed_dip(1, false), overridden_dip(1, other_reason)] {
+        assert!(!second_dip_after([ruling]).needs_review);
+    }
+}
+
+#[test]
+fn clears_flag_once_redeclared_or_judged() {
+    for next in [declared_dip(2, 41_250), judged_dip(2, Judgment::GoodLift)] {
+        let second_dip = second_dip_after([appealed_dip(1, true), next]);
+        assert!(!second_dip.needs_review);
+    }
+}
+
+#[test]
+fn flags_only_pending_declaration() {
+    let second_dip = second_dip_after([judged_dip(2, REFUSED), appealed_dip(1, true)]);
+    assert!(!second_dip.needs_review);
 }
