@@ -97,7 +97,7 @@ pub fn validate_declaration(
         return Ok(());
     };
     let is_record_jump = || {
-        declaration.record_attempt
+        declaration.targets_record
             && lift_rules
                 .record_micro_jumps
                 .iter()

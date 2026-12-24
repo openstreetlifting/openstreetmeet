@@ -41,7 +41,7 @@ fn applies_judgment_correction() {
         EventKind::Declared(Declaration {
             attempt: dip,
             load,
-            record_attempt: false,
+            targets_record: false,
         }),
         EventKind::Judged {
             attempt: dip,
@@ -57,7 +57,7 @@ fn applies_judgment_correction() {
         table(&events).get(dip),
         Attempt {
             load: Some(load),
-            record_attempt: false,
+            targets_record: false,
             declarations: 1,
             judgment: Some(Judgment::NoLift { reason: None }),
             judged_at: Some(EventId {
@@ -73,7 +73,7 @@ fn leaves_undeclared_attempt_without_load() {
     let events = log([EventKind::Declared(Declaration {
         attempt: attempt(Lift::Pull, 1),
         load: Mass::from_grams(50_000),
-        record_attempt: false,
+        targets_record: false,
     })]);
 
     let second_pull = table(&events).get(attempt(Lift::Pull, 2));
@@ -87,7 +87,7 @@ fn applies_load_correction() {
         EventKind::Declared(Declaration {
             attempt: squat,
             load: Mass::from_grams(190_000),
-            record_attempt: false,
+            targets_record: false,
         }),
         EventKind::LoadCorrected {
             attempt: squat,
@@ -125,7 +125,7 @@ fn declare_dip(
         EventKind::Declared(Declaration {
             attempt: attempt(Lift::Dip, number),
             load: Mass::from_grams(grams),
-            record_attempt: false,
+            targets_record: false,
         })
     }));
     let attempts = table(&events);
@@ -133,7 +133,7 @@ fn declare_dip(
     let declaration = Declaration {
         attempt: attempt(Lift::Dip, number),
         load,
-        record_attempt: false,
+        targets_record: false,
     };
     validate_declaration(&[], &attempts, rules, declaration)
 }
@@ -199,13 +199,13 @@ fn accepts_micro_jumps_only_for_record_attempts() {
     let attempts = table(&log([EventKind::Declared(Declaration {
         attempt: attempt(Lift::Pull, 2),
         load: Mass::from_grams(50_000),
-        record_attempt: false,
+        targets_record: false,
     })]));
-    let third_pull = |grams, record_attempt| {
+    let third_pull = |grams, targets_record| {
         let declaration = Declaration {
             attempt: attempt(Lift::Pull, 3),
             load: Mass::from_grams(grams),
-            record_attempt,
+            targets_record,
         };
         validate_declaration(&[], &attempts, &rules, declaration)
     };
@@ -225,7 +225,7 @@ fn rejects_declaration_when_attempt_is_judged() {
     let declaration = Declaration {
         attempt: attempt(Lift::Dip, 1),
         load: Mass::from_grams(40_000),
-        record_attempt: false,
+        targets_record: false,
     };
     let events = log([
         EventKind::Declared(declaration),
@@ -271,7 +271,7 @@ fn change_third_squat(rules: &Rules, other_flight: char, grams: i32) -> Result<(
     let declaration = |attempt, grams| Declaration {
         attempt,
         load: Mass::from_grams(grams),
-        record_attempt: false,
+        targets_record: false,
     };
     let attempts = table(&log([
         EventKind::Declared(declaration(squat, 185_000)),
@@ -322,7 +322,7 @@ const fn third_squat(grams: i32) -> Declaration {
     Declaration {
         attempt: attempt(Lift::Squat, 3),
         load: Mass::from_grams(grams),
-        record_attempt: false,
+        targets_record: false,
     }
 }
 
@@ -364,7 +364,7 @@ fn records_forced_declaration() {
     let dip = |number, grams| Declaration {
         attempt: attempt(Lift::Dip, number),
         load: Mass::from_grams(grams),
-        record_attempt: false,
+        targets_record: false,
     };
     let first = EventKind::Declared(dip(1, 40_000));
     let second = dip(2, 40_500);
@@ -419,7 +419,7 @@ fn proposed_dip(earlier: &[(u8, i32, Option<Judgment>)], number: u8) -> Option<M
         let declared = EventKind::Declared(Declaration {
             attempt,
             load: Mass::from_grams(*grams),
-            record_attempt: false,
+            targets_record: false,
         });
         let judged = judgment
             .clone()
@@ -508,7 +508,7 @@ const fn record_pull(id: u32) -> EventKind {
     EventKind::Declared(Declaration {
         attempt: third_pull(id),
         load: Mass::from_grams(60_000),
-        record_attempt: true,
+        targets_record: true,
     })
 }
 

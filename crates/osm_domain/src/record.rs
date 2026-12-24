@@ -10,7 +10,7 @@ pub fn raised_load(
 ) -> Option<Mass> {
     let attempt = attempts.get(&id)?;
     let declared = attempt.load?;
-    if !attempt.record_attempt {
+    if !attempt.targets_record {
         return Some(declared);
     }
 
@@ -18,7 +18,7 @@ pub fn raised_load(
         .iter()
         .filter(|(other, attempt)| {
             other.lift == id.lift
-                && attempt.record_attempt
+                && attempt.targets_record
                 && attempt.judgment == Some(Judgment::GoodLift)
                 && compete_for_same_record(entries, other.entry, id.entry)
         })

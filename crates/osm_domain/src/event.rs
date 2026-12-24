@@ -47,8 +47,8 @@ pub struct Event {
 pub struct Declaration {
     pub attempt: AttemptId,
     pub load: Mass,
-    /// Whether the athlete attempts a record.
-    pub record_attempt: bool,
+    /// Whether the athlete goes for a record.
+    pub targets_record: bool,
 }
 
 /// The head judge's decision to accept a refused declaration.
@@ -143,8 +143,8 @@ pub enum EventKind {
 pub struct Attempt {
     /// The added load, or `None` if not declared.
     pub load: Option<Mass>,
-    /// Whether the athlete attempts a record.
-    pub record_attempt: bool,
+    /// Whether the athlete goes for a record.
+    pub targets_record: bool,
     /// How many times the athlete declared a load.
     pub declarations: usize,
     /// The result, or `None` if not judged.
@@ -181,7 +181,7 @@ impl AttemptTable {
             EventKind::Declared(declaration) | EventKind::DeclarationForced { declaration, .. } => {
                 let attempt = self.0.entry(declaration.attempt).or_default();
                 attempt.load = Some(declaration.load);
-                attempt.record_attempt = declaration.record_attempt;
+                attempt.targets_record = declaration.targets_record;
                 attempt.declarations += 1;
             }
             EventKind::LoadCorrected { attempt, load } => {

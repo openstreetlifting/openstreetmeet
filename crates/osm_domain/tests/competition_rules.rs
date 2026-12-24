@@ -85,7 +85,7 @@ fn declared(attempt: AttemptId, load: Mass) -> AttemptTable {
             kind: EventKind::Declared(Declaration {
                 attempt,
                 load,
-                record_attempt: false,
+                targets_record: false,
             }),
         }],
     )
@@ -107,7 +107,7 @@ fn checks_jump_against_rules_of_the_lift() {
         let declaration = Declaration {
             attempt: attempt(lift, 2),
             load: Mass::from_grams(101_250),
-            record_attempt: false,
+            targets_record: false,
         };
         validate_declaration(&[], &attempts, &rules, declaration)
     };
@@ -132,7 +132,7 @@ fn checks_attempt_count_against_rules_of_the_meet() {
         let declaration = Declaration {
             attempt: attempt(Lift::Dip, 3),
             load: Mass::from_grams(40_000),
-            record_attempt: false,
+            targets_record: false,
         };
         validate_declaration(&[], &AttemptTable::default(), rules, declaration)
     };

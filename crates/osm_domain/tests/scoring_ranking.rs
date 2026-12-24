@@ -27,7 +27,7 @@ fn table(attempts: impl IntoIterator<Item = (Lift, u8, i32, Judgment)>) -> Attem
                 EventKind::Declared(Declaration {
                     attempt,
                     load,
-                    record_attempt: false,
+                    targets_record: false,
                 }),
                 EventKind::Judged { attempt, judgment },
             ]
@@ -72,7 +72,7 @@ fn pull_places(results: &[(Entry, i32)]) -> HashMap<EntryId, usize> {
             EventKind::Declared(Declaration {
                 attempt,
                 load,
-                record_attempt: false,
+                targets_record: false,
             }),
             EventKind::Judged {
                 attempt,
