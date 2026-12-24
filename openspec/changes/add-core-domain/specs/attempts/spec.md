@@ -169,12 +169,19 @@ as a change of the second declaration.
 ### Requirement: Default next attempt
 
 The system SHALL propose a next attempt when none is declared: the previous load
-plus the minimum jump after a good lift, or the same load after a no lift.
+plus the minimum jump after a good lift, or the same load after a no lift. When
+the previous attempt was skipped, the last one declared before it SHALL be used.
 
 #### Scenario: After a no lift
 
 - **WHEN** attempt 1 at 30 kg is judged no lift and attempt 2 is not declared
 - **THEN** the proposed attempt 2 is 30 kg
+
+#### Scenario: After a good lift
+
+- **WHEN** the dip minimum jump is 1.25 kg, attempt 1 at 30 kg is judged good and
+  attempt 2 is not declared
+- **THEN** the proposed attempt 2 is 31.25 kg
 
 ### Requirement: Declaration change limit
 

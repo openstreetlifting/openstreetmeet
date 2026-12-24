@@ -4,6 +4,7 @@ mod event;
 mod mass;
 mod meet;
 mod order;
+mod proposal;
 mod ranking;
 mod rules;
 mod validate;
@@ -15,6 +16,7 @@ pub use event::{
 pub use mass::{Mass, MassError};
 pub use meet::{Entry, EntryId, Flight, Sex, WeightClass};
 pub use order::{current_attempt, lifting_order};
+pub use proposal::proposed_load;
 pub use ranking::class_places;
 pub use rules::{Format, Lift, LiftRules, OrderTieBreak, PerLift, Rules};
 pub use validate::{RuleViolation, validate_declaration};
