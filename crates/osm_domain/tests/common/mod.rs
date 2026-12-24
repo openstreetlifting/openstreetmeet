@@ -41,6 +41,7 @@ pub fn rules(lifts: impl IntoIterator<Item = Lift>) -> Rules {
         lower_tolerance: None,
         no_lift_reasons: HashMap::new(),
         lifting_order_tie_breaks: Vec::new(),
+        ranking_tie_breaks: Vec::new(),
     }
 }
 

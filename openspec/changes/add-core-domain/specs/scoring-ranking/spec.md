@@ -82,12 +82,19 @@ score.
 At equal total, the system SHALL separate athletes by the rules' ranking
 tie-break criteria, applied in the order the rules list them. The criteria
 SHALL be chosen from: bodyweight (lighter first) and first to reach the total.
+On bodyweight, an athlete who is not weighed SHALL come after those who are.
 Athletes still tied SHALL share the place.
 
 #### Scenario: Lighter wins
 
 - **WHEN** the criteria are bodyweight then first to reach the total, A and B
   both total 400 kg, and A weighs 72.4 kg and B 72.9 kg
+- **THEN** A places above B
+
+#### Scenario: Bodyweight missing
+
+- **WHEN** the criterion is bodyweight, A and B both total 400 kg, and only A is
+  weighed
 - **THEN** A places above B
 
 #### Scenario: Shared place

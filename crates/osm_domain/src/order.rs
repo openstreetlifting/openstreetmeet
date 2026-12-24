@@ -99,6 +99,6 @@ fn break_tie(
         .unwrap_or(Ordering::Equal)
 }
 
-fn compare_missing_last<T: Ord + Copy>(a: Option<T>, b: Option<T>) -> Ordering {
+pub fn compare_missing_last<T: Ord + Copy>(a: Option<T>, b: Option<T>) -> Ordering {
     a.is_none().cmp(&b.is_none()).then_with(|| a.cmp(&b))
 }
