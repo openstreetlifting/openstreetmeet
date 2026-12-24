@@ -77,7 +77,7 @@ impl WeightClasses {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Division {
     pub name: String,
-    /// The ages allowed in the division, or `None` if any age is.
+    /// The ages allowed in the division, or `None` if it has no age restriction.
     pub age: Option<AgeRange>,
 }
 
