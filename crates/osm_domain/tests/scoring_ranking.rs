@@ -7,7 +7,7 @@ use chrono::NaiveDate;
 use common::rules;
 use osm_domain::{
     AttemptId, AttemptTable, Declaration, Entry, EntryId, Event, EventId, EventKind, Format,
-    Judgment, Lift, Mass, RankTieBreak, Rules, Sex, WeightClass, class_places,
+    Judgment, Lift, Mass, Override, RankTieBreak, Rules, Sex, WeightClass, class_places,
 };
 
 const ATHLETE: EntryId = EntryId(1);
@@ -391,5 +391,32 @@ fn shares_place_across_platforms() {
     assert_eq!(
         rank_by_first_to_reach([Lift::Pull], &replay_events(&events)),
         HashMap::from([(EntryId(1), 1), (EntryId(2), 1)])
+    );
+}
+
+#[test]
+fn dates_total_from_retake() {
+    let mut kinds = [
+        good_lift(1, Lift::Pull, 1, 60_000),
+        good_lift(2, Lift::Pull, 1, 60_000),
+    ]
+    .concat();
+    let attempt = AttemptId {
+        entry: EntryId(1),
+        lift: Lift::Pull,
+        number: NonZeroU8::MIN,
+    };
+    kinds.push(EventKind::RetakeGranted {
+        attempt,
+        decision: Override::new("Martin", "Belt loaded with 55 kg").unwrap(),
+    });
+    kinds.push(EventKind::Judged {
+        attempt,
+        judgment: GOOD,
+    });
+
+    assert_eq!(
+        rank_by_first_to_reach([Lift::Pull], &replay(kinds)),
+        HashMap::from([(EntryId(2), 1), (EntryId(1), 2)])
     );
 }

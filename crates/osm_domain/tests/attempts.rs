@@ -617,3 +617,62 @@ fn ignores_records_of_other_categories_and_platforms() {
         assert_eq!(pull_load(&entries, kinds, 2), 60_000, "{:?}", entries[1]);
     }
 }
+
+fn dips_with_retake() -> [EventKind; 5] {
+    let dip = attempt(Lift::Dip, 2);
+    [
+        EventKind::Declared(Declaration {
+            attempt: attempt(Lift::Dip, 1),
+            load: Mass::from_grams(40_000),
+            targets_record: false,
+        }),
+        EventKind::Judged {
+            attempt: attempt(Lift::Dip, 1),
+            judgment: Judgment::GoodLift,
+        },
+        EventKind::Declared(Declaration {
+            attempt: dip,
+            load: Mass::from_grams(45_000),
+            targets_record: false,
+        }),
+        EventKind::Judged {
+            attempt: dip,
+            judgment: Judgment::NoLift { reason: None },
+        },
+        EventKind::RetakeGranted {
+            attempt: dip,
+            decision: Override::new("Martin", "Bar loaded with 50 kg").unwrap(),
+        },
+    ]
+}
+
+#[test]
+fn keeps_load_and_changes_after_granting_retake() {
+    let retaken = table(&log(dips_with_retake())).get(attempt(Lift::Dip, 2));
+    assert_eq!(
+        retaken,
+        Attempt {
+            load: Some(Mass::from_grams(45_000)),
+            targets_record: false,
+            declarations: 1,
+            judgment: None,
+            judged_at: None,
+        }
+    );
+}
+
+#[test]
+fn replaces_result_with_retake() {
+    let dip = attempt(Lift::Dip, 2);
+    let best_dip = |events: &[Event]| table(events).best_lift(EntryId(1), Lift::Dip);
+    let events = log(dips_with_retake());
+    assert_eq!(best_dip(&events), Some(Mass::from_grams(40_000)));
+
+    let judged = EventKind::Judged {
+        attempt: dip,
+        judgment: Judgment::GoodLift,
+    };
+    let events = log(dips_with_retake().into_iter().chain([judged]));
+    assert_eq!(table(&events).get(dip).judgment, Some(Judgment::GoodLift));
+    assert_eq!(best_dip(&events), Some(Mass::from_grams(45_000)));
+}

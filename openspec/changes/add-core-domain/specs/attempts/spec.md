@@ -222,14 +222,20 @@ SHALL count. The system SHALL refuse a change beyond the limit.
 ### Requirement: Jury-granted retake
 
 The head judge or jury SHALL be able to grant a retake of a judged attempt after
-an organizer error. The retake SHALL replace that attempt's result and count
-toward the total.
+an organizer error, giving the official's name and a reason. The retake SHALL
+replace that attempt's result and count toward the total. The attempt SHALL keep
+its load and the changes already used.
 
 #### Scenario: Loading error
 
 - **WHEN** attempt 2 failed after a loading error and the jury grants a retake
   that is judged good
 - **THEN** attempt 2 reads good lift and counts toward the total
+
+#### Scenario: Retake waiting to be lifted
+
+- **WHEN** the jury grants a retake of attempt 2 at 45 kg
+- **THEN** attempt 2 has no result and is still declared at 45 kg
 
 ### Requirement: Appeals
 

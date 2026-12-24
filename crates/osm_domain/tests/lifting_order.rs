@@ -6,7 +6,8 @@ use chrono::NaiveDate;
 use common::rules;
 use osm_domain::{
     AttemptId, AttemptTable, Declaration, Entry, EntryId, Event, EventId, EventKind, Flight,
-    Judgment, Lift, Mass, OrderTieBreak, Rules, Sex, WeightClass, current_attempt, lifting_order,
+    Judgment, Lift, Mass, OrderTieBreak, Override, Rules, Sex, WeightClass, current_attempt,
+    lifting_order,
 };
 
 const A: EntryId = EntryId(1);
@@ -302,4 +303,31 @@ fn selection_ends_once_judged() {
 #[test]
 fn no_current_attempt_without_pending_attempts() {
     assert_eq!(current_attempt(&[], None), None);
+}
+
+#[test]
+fn orders_retake_in_its_round() {
+    const C: EntryId = EntryId(3);
+    let entries = [
+        entry(A, "Alves", 70.0),
+        entry(B, "Bauer", 75.0),
+        entry(C, "Costa", 72.0),
+    ];
+    let order = order_entries(
+        &entries,
+        &[],
+        Lift::Dip,
+        [
+            declared(dip(A, 2), 45.0),
+            declared(dip(B, 2), 50.0),
+            declared(dip(C, 2), 42.5),
+            judged(dip(A, 2), NO_LIFT),
+            declared(dip(A, 3), 45.0),
+            EventKind::RetakeGranted {
+                attempt: dip(A, 2),
+                decision: Override::new("Martin", "Bar loaded with 50 kg").unwrap(),
+            },
+        ],
+    );
+    assert_eq!(order, [dip(C, 2), dip(A, 2), dip(B, 2), dip(A, 3)]);
 }

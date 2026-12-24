@@ -51,7 +51,7 @@ pub struct Declaration {
     pub targets_record: bool,
 }
 
-/// The head judge's decision to accept a refused declaration.
+/// An official's decision, with the reason for it.
 ///
 /// # Examples
 ///
@@ -136,6 +136,12 @@ pub enum EventKind {
         attempt: AttemptId,
         judgment: Judgment,
     },
+    /// The officials let the athlete take the attempt again, for example after
+    /// a loading error. The attempt keeps its load and waits for a new judgment.
+    RetakeGranted {
+        attempt: AttemptId,
+        decision: Override,
+    },
 }
 
 /// The current state of an attempt.
@@ -198,6 +204,11 @@ impl AttemptTable {
             }
             EventKind::JudgmentCorrected { attempt, judgment } => {
                 self.0.entry(*attempt).or_default().judgment = Some(judgment.clone());
+            }
+            EventKind::RetakeGranted { attempt, .. } => {
+                let attempt = self.0.entry(*attempt).or_default();
+                attempt.judgment = None;
+                attempt.judged_at = None;
             }
         }
     }
