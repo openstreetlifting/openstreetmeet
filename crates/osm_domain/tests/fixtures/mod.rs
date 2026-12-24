@@ -72,6 +72,7 @@ pub fn reference_meet() -> ReferenceMeet {
         weight_class: WeightClass::UpTo(kg(73.0)),
         date_of_birth: NaiveDate::from_ymd_opt(1995, 6, 15).unwrap(),
         division: "Open".to_owned(),
+        guest: false,
         bodyweight: Some(kg(bodyweight)),
         flight: Some(flight),
     });

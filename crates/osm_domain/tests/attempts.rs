@@ -258,6 +258,7 @@ fn change_third_squat(rules: &Rules, other_flight: char, grams: i32) -> Result<(
         weight_class: WeightClass::UpTo(Mass::from_grams(73_000)),
         date_of_birth: NaiveDate::default(),
         division: "Open".to_owned(),
+        guest: false,
         bodyweight: None,
         flight: Some(Flight {
             day: NonZeroU8::MIN,
@@ -491,6 +492,7 @@ fn contender(id: u32) -> Entry {
         weight_class: WeightClass::UpTo(Mass::from_grams(73_000)),
         date_of_birth: NaiveDate::default(),
         division: "Open".to_owned(),
+        guest: false,
         bodyweight: None,
         flight: Some(Flight {
             day: NonZeroU8::MIN,

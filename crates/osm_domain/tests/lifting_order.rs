@@ -51,6 +51,7 @@ fn entry(id: EntryId, name: &str, bodyweight: f64) -> Entry {
         weight_class: WeightClass::UpTo(Mass::from_grams(73_000)),
         date_of_birth: NaiveDate::default(),
         division: "Open".to_owned(),
+        guest: false,
         bodyweight: Some(Mass::from_kg(bodyweight).unwrap()),
         flight: Some(FLIGHT),
     }
