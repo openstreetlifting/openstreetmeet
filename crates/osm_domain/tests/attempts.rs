@@ -7,7 +7,7 @@ use common::rules;
 use osm_domain::{
     Attempt, AttemptId, AttemptTable, Declaration, Entry, EntryId, Event, EventId, EventKind,
     Flight, Judgment, Lift, Mass, Override, OverrideError, RuleViolation, Rules, Sex, WeightClass,
-    validate_declaration,
+    proposed_load, validate_declaration,
 };
 
 const fn attempt(lift: Lift, number: u8) -> AttemptId {
@@ -405,4 +405,54 @@ fn judged_attempt_forced() {
     assert!(!RuleViolation::AlreadyJudged.can_be_forced());
     let maximum = NonZeroU8::new(3).unwrap();
     assert!(!RuleViolation::TooManyAttempts { maximum }.can_be_forced());
+}
+
+/// Returns the load suggested for a dip after the given dips.
+fn proposed_dip(earlier: &[(u8, i32, Option<Judgment>)], number: u8) -> Option<Mass> {
+    let kinds = earlier.iter().flat_map(|(number, grams, judgment)| {
+        let attempt = attempt(Lift::Dip, *number);
+        let declared = EventKind::Declared(Declaration {
+            attempt,
+            load: Mass::from_grams(*grams),
+            record_attempt: false,
+        });
+        let judged = judgment
+            .clone()
+            .map(|judgment| EventKind::Judged { attempt, judgment });
+        [Some(declared), judged].into_iter().flatten()
+    });
+    let attempts = AttemptTable::from_events(&log(kinds));
+    proposed_load(&attempts, &rules([Lift::Dip]), attempt(Lift::Dip, number))
+}
+
+const GOOD: Option<Judgment> = Some(Judgment::GoodLift);
+const NO_LIFT: Option<Judgment> = Some(Judgment::NoLift { reason: None });
+
+#[test]
+fn after_a_no_lift() {
+    let proposed = proposed_dip(&[(1, 30_000, NO_LIFT)], 2);
+    assert_eq!(proposed, Some(Mass::from_grams(30_000)));
+}
+
+#[test]
+fn after_a_good_lift() {
+    let proposed = proposed_dip(&[(1, 30_000, GOOD)], 2);
+    assert_eq!(proposed, Some(Mass::from_grams(31_250)));
+}
+
+#[test]
+fn proposal_after_a_skipped_attempt() {
+    let proposed = proposed_dip(&[(1, 30_000, GOOD)], 3);
+    assert_eq!(proposed, Some(Mass::from_grams(31_250)));
+}
+
+#[test]
+fn nothing_to_propose() {
+    assert_eq!(proposed_dip(&[], 1), None);
+    assert_eq!(proposed_dip(&[(1, 30_000, None)], 2), None);
+    assert_eq!(
+        proposed_dip(&[(1, 30_000, GOOD), (2, 35_000, None)], 2),
+        None
+    );
+    assert_eq!(proposed_dip(&[(3, 30_000, GOOD)], 4), None);
 }

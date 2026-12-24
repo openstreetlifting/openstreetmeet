@@ -90,7 +90,10 @@ pub fn validate_declaration(
         return Err(RuleViolation::RoundDecrease { heaviest });
     }
 
-    let Some(previous) = previous_load(attempts, attempt) else {
+    let Some(previous) = attempts
+        .last_declared_before(attempt)
+        .and_then(|previous| previous.load)
+    else {
         return Ok(());
     };
     let is_record_jump = || {
@@ -109,13 +112,6 @@ pub fn validate_declaration(
         }
         _ => Ok(()),
     }
-}
-
-fn previous_load(attempts: &AttemptTable, attempt: AttemptId) -> Option<Mass> {
-    (1..attempt.number.get())
-        .rev()
-        .filter_map(NonZeroU8::new)
-        .find_map(|number| attempts.get(AttemptId { number, ..attempt }).load)
 }
 
 fn heaviest_in_round(

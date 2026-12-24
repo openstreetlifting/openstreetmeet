@@ -192,6 +192,14 @@ impl AttemptTable {
         self.0.get(&id).cloned().unwrap_or_default()
     }
 
+    pub(crate) fn last_declared_before(&self, attempt: AttemptId) -> Option<Attempt> {
+        (1..attempt.number.get())
+            .rev()
+            .filter_map(NonZeroU8::new)
+            .map(|number| self.get(AttemptId { number, ..attempt }))
+            .find(|attempt| attempt.load.is_some())
+    }
+
     /// Returns the heaviest good attempt of an athlete in a lift.
     #[must_use]
     pub fn best_lift(&self, entry: EntryId, lift: Lift) -> Option<Mass> {
