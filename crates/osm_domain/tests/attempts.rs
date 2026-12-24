@@ -29,6 +29,10 @@ fn log(kinds: impl IntoIterator<Item = EventKind>) -> Vec<Event> {
         .collect()
 }
 
+fn table(events: &[Event]) -> AttemptTable {
+    AttemptTable::from_events(&[], &rules([Lift::Dip]), events)
+}
+
 #[test]
 fn applies_judgment_correction() {
     let dip = attempt(Lift::Dip, 1);
@@ -37,7 +41,7 @@ fn applies_judgment_correction() {
         EventKind::Declared(Declaration {
             attempt: dip,
             load,
-            record_attempt: false,
+            targets_record: false,
         }),
         EventKind::Judged {
             attempt: dip,
@@ -50,9 +54,10 @@ fn applies_judgment_correction() {
     ]);
 
     assert_eq!(
-        AttemptTable::from_events(&events).get(dip),
+        table(&events).get(dip),
         Attempt {
             load: Some(load),
+            targets_record: false,
             declarations: 1,
             judgment: Some(Judgment::NoLift { reason: None }),
             judged_at: Some(EventId {
@@ -68,10 +73,10 @@ fn leaves_undeclared_attempt_without_load() {
     let events = log([EventKind::Declared(Declaration {
         attempt: attempt(Lift::Pull, 1),
         load: Mass::from_grams(50_000),
-        record_attempt: false,
+        targets_record: false,
     })]);
 
-    let second_pull = AttemptTable::from_events(&events).get(attempt(Lift::Pull, 2));
+    let second_pull = table(&events).get(attempt(Lift::Pull, 2));
     assert_eq!(second_pull.load, None);
 }
 
@@ -82,7 +87,7 @@ fn applies_load_correction() {
         EventKind::Declared(Declaration {
             attempt: squat,
             load: Mass::from_grams(190_000),
-            record_attempt: false,
+            targets_record: false,
         }),
         EventKind::LoadCorrected {
             attempt: squat,
@@ -90,7 +95,7 @@ fn applies_load_correction() {
         },
     ]);
 
-    let squat = AttemptTable::from_events(&events).get(squat);
+    let squat = table(&events).get(squat);
     assert_eq!(squat.load, Some(Mass::from_grams(180_000)));
 }
 
@@ -105,7 +110,7 @@ fn keeps_no_lift_reason() {
         judgment: no_lift.clone(),
     }]);
 
-    let dip = AttemptTable::from_events(&events).get(dip);
+    let dip = table(&events).get(dip);
     assert_eq!(dip.judgment, Some(no_lift));
 }
 
@@ -120,15 +125,15 @@ fn declare_dip(
         EventKind::Declared(Declaration {
             attempt: attempt(Lift::Dip, number),
             load: Mass::from_grams(grams),
-            record_attempt: false,
+            targets_record: false,
         })
     }));
-    let attempts = AttemptTable::from_events(&events);
+    let attempts = table(&events);
     let load = Mass::from_grams(grams);
     let declaration = Declaration {
         attempt: attempt(Lift::Dip, number),
         load,
-        record_attempt: false,
+        targets_record: false,
     };
     validate_declaration(&[], &attempts, rules, declaration)
 }
@@ -191,16 +196,16 @@ fn compares_jump_with_last_declared_attempt() {
 #[test]
 fn accepts_micro_jumps_only_for_record_attempts() {
     let rules = rules([Lift::Pull]);
-    let attempts = AttemptTable::from_events(&log([EventKind::Declared(Declaration {
+    let attempts = table(&log([EventKind::Declared(Declaration {
         attempt: attempt(Lift::Pull, 2),
         load: Mass::from_grams(50_000),
-        record_attempt: false,
+        targets_record: false,
     })]));
-    let third_pull = |grams, record_attempt| {
+    let third_pull = |grams, targets_record| {
         let declaration = Declaration {
             attempt: attempt(Lift::Pull, 3),
             load: Mass::from_grams(grams),
-            record_attempt,
+            targets_record,
         };
         validate_declaration(&[], &attempts, &rules, declaration)
     };
@@ -220,7 +225,7 @@ fn rejects_declaration_when_attempt_is_judged() {
     let declaration = Declaration {
         attempt: attempt(Lift::Dip, 1),
         load: Mass::from_grams(40_000),
-        record_attempt: false,
+        targets_record: false,
     };
     let events = log([
         EventKind::Declared(declaration),
@@ -234,9 +239,9 @@ fn rejects_declaration_when_attempt_is_judged() {
         ..declaration
     };
 
-    let pending = AttemptTable::from_events(&events[..1]);
+    let pending = table(&events[..1]);
     assert_eq!(validate_declaration(&[], &pending, &rules, heavier), Ok(()));
-    let judged = AttemptTable::from_events(&events);
+    let judged = table(&events);
     assert_eq!(
         validate_declaration(&[], &judged, &rules, heavier),
         Err(RuleViolation::AlreadyJudged)
@@ -266,9 +271,9 @@ fn change_third_squat(rules: &Rules, other_flight: char, grams: i32) -> Result<(
     let declaration = |attempt, grams| Declaration {
         attempt,
         load: Mass::from_grams(grams),
-        record_attempt: false,
+        targets_record: false,
     };
-    let attempts = AttemptTable::from_events(&log([
+    let attempts = table(&log([
         EventKind::Declared(declaration(squat, 185_000)),
         EventKind::Declared(declaration(lifted, 180_000)),
         EventKind::Judged {
@@ -309,7 +314,7 @@ fn ignores_rounds_of_other_flights() {
 fn change_limited_squat(kinds: impl IntoIterator<Item = EventKind>) -> Result<(), RuleViolation> {
     let mut rules = rules([Lift::Squat]);
     rules.lifts.squat.change_limits = HashMap::from([(NonZeroU8::new(3).unwrap(), 2)]);
-    let attempts = AttemptTable::from_events(&log(kinds));
+    let attempts = table(&log(kinds));
     validate_declaration(&[], &attempts, &rules, third_squat(200_000))
 }
 
@@ -317,7 +322,7 @@ const fn third_squat(grams: i32) -> Declaration {
     Declaration {
         attempt: attempt(Lift::Squat, 3),
         load: Mass::from_grams(grams),
-        record_attempt: false,
+        targets_record: false,
     }
 }
 
@@ -359,11 +364,11 @@ fn records_forced_declaration() {
     let dip = |number, grams| Declaration {
         attempt: attempt(Lift::Dip, number),
         load: Mass::from_grams(grams),
-        record_attempt: false,
+        targets_record: false,
     };
     let first = EventKind::Declared(dip(1, 40_000));
     let second = dip(2, 40_500);
-    let attempts = AttemptTable::from_events(&log([first.clone()]));
+    let attempts = table(&log([first.clone()]));
     let violation = validate_declaration(&[], &attempts, &rules, second).unwrap_err();
     assert!(violation.can_be_forced());
 
@@ -377,7 +382,7 @@ fn records_forced_declaration() {
             decision,
         },
     ]);
-    let second_dip = AttemptTable::from_events(&events).get(second.attempt);
+    let second_dip = table(&events).get(second.attempt);
     assert_eq!(second_dip.load, Some(second.load));
     assert_eq!(second_dip.declarations, 1);
 }
@@ -414,14 +419,14 @@ fn proposed_dip(earlier: &[(u8, i32, Option<Judgment>)], number: u8) -> Option<M
         let declared = EventKind::Declared(Declaration {
             attempt,
             load: Mass::from_grams(*grams),
-            record_attempt: false,
+            targets_record: false,
         });
         let judged = judgment
             .clone()
             .map(|judgment| EventKind::Judged { attempt, judgment });
         [Some(declared), judged].into_iter().flatten()
     });
-    let attempts = AttemptTable::from_events(&log(kinds));
+    let attempts = table(&log(kinds));
     proposed_load(&attempts, &rules([Lift::Dip]), attempt(Lift::Dip, number))
 }
 
@@ -455,4 +460,155 @@ fn proposes_nothing_when_not_applicable() {
         None
     );
     assert_eq!(proposed_dip(&[(3, 30_000, GOOD)], 4), None);
+}
+
+#[test]
+fn replays_events_in_id_order() {
+    let dip = attempt(Lift::Dip, 1);
+    let mut events = log([
+        EventKind::Judged {
+            attempt: dip,
+            judgment: Judgment::GoodLift,
+        },
+        EventKind::JudgmentCorrected {
+            attempt: dip,
+            judgment: Judgment::NoLift { reason: None },
+        },
+    ]);
+    events.reverse();
+    events[0].timestamp_ms = 0;
+
+    assert_eq!(table(&events).get(dip).judgment, NO_LIFT);
+}
+
+fn contender(id: u32) -> Entry {
+    Entry {
+        id: EntryId(id),
+        name: format!("Athlete {id}"),
+        sex: Sex::M,
+        weight_class: WeightClass::UpTo(Mass::from_grams(73_000)),
+        division: "Open".to_owned(),
+        bodyweight: None,
+        flight: Some(Flight {
+            day: NonZeroU8::MIN,
+            platform: 1,
+            letter: 'A',
+        }),
+    }
+}
+
+const fn third_pull(id: u32) -> AttemptId {
+    AttemptId {
+        entry: EntryId(id),
+        ..attempt(Lift::Pull, 3)
+    }
+}
+
+const fn record_pull(id: u32) -> EventKind {
+    EventKind::Declared(Declaration {
+        attempt: third_pull(id),
+        load: Mass::from_grams(60_000),
+        targets_record: true,
+    })
+}
+
+const fn good_pull(id: u32) -> EventKind {
+    EventKind::Judged {
+        attempt: third_pull(id),
+        judgment: Judgment::GoodLift,
+    }
+}
+
+const fn corrected_to_no_lift(id: u32) -> EventKind {
+    EventKind::JudgmentCorrected {
+        attempt: third_pull(id),
+        judgment: Judgment::NoLift { reason: None },
+    }
+}
+
+/// Returns the third pull of an athlete, in grams.
+fn pull_load(entries: &[Entry], kinds: impl IntoIterator<Item = EventKind>, id: u32) -> i32 {
+    let attempts = AttemptTable::from_events(entries, &rules([Lift::Pull]), &log(kinds));
+    attempts.get(third_pull(id)).load.unwrap().grams()
+}
+
+#[test]
+fn raises_identical_record_attempt() {
+    let entries = [contender(1), contender(2)];
+    let declared = [record_pull(1), record_pull(2)];
+    assert_eq!(pull_load(&entries, declared.clone(), 2), 60_000);
+
+    let lifted = declared.into_iter().chain([good_pull(1)]);
+    assert_eq!(pull_load(&entries, lifted.clone(), 2), 61_250);
+    assert_eq!(pull_load(&entries, lifted, 1), 60_000);
+}
+
+#[test]
+fn raises_past_every_identical_record() {
+    let entries = [contender(1), contender(2), contender(3)];
+    let kinds = [
+        record_pull(1),
+        record_pull(2),
+        record_pull(3),
+        good_pull(1),
+        good_pull(2),
+    ];
+    assert_eq!(pull_load(&entries, kinds.clone(), 2), 61_250);
+    assert_eq!(pull_load(&entries, kinds, 3), 62_500);
+}
+
+#[test]
+fn restores_declared_load_when_record_is_corrected() {
+    let entries = [contender(1), contender(2)];
+    let kinds = [
+        record_pull(1),
+        record_pull(2),
+        good_pull(1),
+        corrected_to_no_lift(1),
+    ];
+    assert_eq!(pull_load(&entries, kinds, 2), 60_000);
+}
+
+#[test]
+fn keeps_raised_load_once_lifted() {
+    let entries = [contender(1), contender(2)];
+    let kinds = [
+        record_pull(1),
+        record_pull(2),
+        good_pull(1),
+        good_pull(2),
+        corrected_to_no_lift(1),
+    ];
+    assert_eq!(pull_load(&entries, kinds, 2), 61_250);
+}
+
+#[test]
+fn ignores_records_of_other_categories_and_platforms() {
+    let other = contender(2);
+    let other_platform = other.flight.map(|flight| Flight {
+        platform: 2,
+        ..flight
+    });
+    for other in [
+        Entry {
+            sex: Sex::F,
+            ..other.clone()
+        },
+        Entry {
+            weight_class: WeightClass::UpTo(Mass::from_grams(80_000)),
+            ..other.clone()
+        },
+        Entry {
+            division: "Master".to_owned(),
+            ..other.clone()
+        },
+        Entry {
+            flight: other_platform,
+            ..other
+        },
+    ] {
+        let kinds = [record_pull(1), record_pull(2), good_pull(1)];
+        let entries = [contender(1), other];
+        assert_eq!(pull_load(&entries, kinds, 2), 60_000, "{:?}", entries[1]);
+    }
 }

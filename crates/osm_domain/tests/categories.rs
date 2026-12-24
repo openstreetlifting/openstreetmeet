@@ -31,18 +31,22 @@ fn order(assigned: Option<Flight>, flight: Flight) -> Vec<AttemptId> {
         bodyweight: None,
         flight: assigned,
     };
-    let attempts = AttemptTable::from_events(&[Event {
-        id: EventId {
-            platform: 2,
-            seq: 1,
-        },
-        timestamp_ms: 0,
-        kind: EventKind::Declared(Declaration {
-            attempt: OPENER,
-            load: Mass::from_grams(50_000),
-            record_attempt: false,
-        }),
-    }]);
+    let attempts = AttemptTable::from_events(
+        &[],
+        &rules([Lift::Pull]),
+        &[Event {
+            id: EventId {
+                platform: 2,
+                seq: 1,
+            },
+            timestamp_ms: 0,
+            kind: EventKind::Declared(Declaration {
+                attempt: OPENER,
+                load: Mass::from_grams(50_000),
+                targets_record: false,
+            }),
+        }],
+    );
     lifting_order(
         &[entry],
         &attempts,

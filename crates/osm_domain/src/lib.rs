@@ -6,6 +6,7 @@ mod meet;
 mod order;
 mod proposal;
 mod ranking;
+mod record;
 mod rules;
 mod validate;
 

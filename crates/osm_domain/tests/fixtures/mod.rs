@@ -129,7 +129,7 @@ fn attempt_events(attempt: AttemptId, load: Mass, judgment: Judgment) -> Vec<Eve
             EventKind::Declared(Declaration {
                 attempt,
                 load: kg(75.5),
-                record_attempt: false,
+                targets_record: false,
             }),
             EventKind::LoadCorrected { attempt, load },
             EventKind::Judged { attempt, judgment },
@@ -138,7 +138,7 @@ fn attempt_events(attempt: AttemptId, load: Mass, judgment: Judgment) -> Vec<Eve
             EventKind::Declared(Declaration {
                 attempt,
                 load,
-                record_attempt: true,
+                targets_record: true,
             }),
             EventKind::Judged {
                 attempt,
@@ -151,7 +151,7 @@ fn attempt_events(attempt: AttemptId, load: Mass, judgment: Judgment) -> Vec<Eve
                 declaration: Declaration {
                     attempt,
                     load,
-                    record_attempt: false,
+                    targets_record: false,
                 },
                 decision: Override::new("Martin", "Wrong load announced").unwrap(),
             },
@@ -161,7 +161,7 @@ fn attempt_events(attempt: AttemptId, load: Mass, judgment: Judgment) -> Vec<Eve
             EventKind::Declared(Declaration {
                 attempt,
                 load,
-                record_attempt: false,
+                targets_record: false,
             }),
             EventKind::Judged { attempt, judgment },
         ],

@@ -63,7 +63,9 @@ fn keeps_recorded_reason_when_rules_change() {
         .insert(Lift::Dip, vec!["Shoulder depth".to_owned()]);
 
     assert_eq!(
-        AttemptTable::from_events(&events).get(attempt).judgment,
+        AttemptTable::from_events(&[], &rules, &events)
+            .get(attempt)
+            .judgment,
         Some(Judgment::NoLift {
             reason: Some("Depth".to_owned())
         })
@@ -71,18 +73,22 @@ fn keeps_recorded_reason_when_rules_change() {
 }
 
 fn declared(attempt: AttemptId, load: Mass) -> AttemptTable {
-    AttemptTable::from_events(&[Event {
-        id: EventId {
-            platform: 1,
-            seq: 1,
-        },
-        timestamp_ms: 0,
-        kind: EventKind::Declared(Declaration {
-            attempt,
-            load,
-            record_attempt: false,
-        }),
-    }])
+    AttemptTable::from_events(
+        &[],
+        &rules([Lift::Dip]),
+        &[Event {
+            id: EventId {
+                platform: 1,
+                seq: 1,
+            },
+            timestamp_ms: 0,
+            kind: EventKind::Declared(Declaration {
+                attempt,
+                load,
+                targets_record: false,
+            }),
+        }],
+    )
 }
 
 const fn attempt(lift: Lift, number: u8) -> AttemptId {
@@ -101,7 +107,7 @@ fn checks_jump_against_rules_of_the_lift() {
         let declaration = Declaration {
             attempt: attempt(lift, 2),
             load: Mass::from_grams(101_250),
-            record_attempt: false,
+            targets_record: false,
         };
         validate_declaration(&[], &attempts, &rules, declaration)
     };
@@ -126,7 +132,7 @@ fn checks_attempt_count_against_rules_of_the_meet() {
         let declaration = Declaration {
             attempt: attempt(Lift::Dip, 3),
             load: Mass::from_grams(40_000),
-            record_attempt: false,
+            targets_record: false,
         };
         validate_declaration(&[], &AttemptTable::default(), rules, declaration)
     };

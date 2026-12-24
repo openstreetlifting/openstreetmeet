@@ -3,7 +3,8 @@ use std::num::NonZeroU8;
 
 use thiserror::Error;
 
-use crate::{EntryId, Format, Lift, Mass};
+use crate::record::raised_load;
+use crate::{Entry, EntryId, Format, Lift, Mass, Rules};
 
 /// Identifies one attempt of an athlete.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -46,8 +47,8 @@ pub struct Event {
 pub struct Declaration {
     pub attempt: AttemptId,
     pub load: Mass,
-    /// Whether the athlete attempts a record.
-    pub record_attempt: bool,
+    /// Whether the athlete goes for a record.
+    pub targets_record: bool,
 }
 
 /// The head judge's decision to accept a refused declaration.
@@ -142,6 +143,8 @@ pub enum EventKind {
 pub struct Attempt {
     /// The added load, or `None` if not declared.
     pub load: Option<Mass>,
+    /// Whether the athlete goes for a record.
+    pub targets_record: bool,
     /// How many times the athlete declared a load.
     pub declarations: usize,
     /// The result, or `None` if not judged.
@@ -156,34 +159,59 @@ pub struct AttemptTable(HashMap<AttemptId, Attempt>);
 
 impl AttemptTable {
     /// Builds the table by replaying the events in id order.
+    ///
+    /// A pending record attempt is raised by the minimum jump when another
+    /// athlete of the same platform, sex, weight class and division has already
+    /// lifted its load for a record. It keeps the raised load once judged.
     #[must_use]
-    pub fn from_events(events: &[Event]) -> Self {
+    pub fn from_events(entries: &[Entry], rules: &Rules, events: &[Event]) -> Self {
         let mut events: Vec<_> = events.iter().collect();
         events.sort_unstable_by_key(|event| event.id);
 
-        let mut attempts: HashMap<AttemptId, Attempt> = HashMap::new();
+        let mut table = Self::default();
         for event in events {
-            match &event.kind {
-                EventKind::Declared(declaration)
-                | EventKind::DeclarationForced { declaration, .. } => {
-                    let attempt = attempts.entry(declaration.attempt).or_default();
-                    attempt.load = Some(declaration.load);
-                    attempt.declarations += 1;
+            table.apply(entries, rules, event);
+        }
+        table.raise_pending_records(entries, rules);
+        table
+    }
+
+    fn apply(&mut self, entries: &[Entry], rules: &Rules, event: &Event) {
+        match &event.kind {
+            EventKind::Declared(declaration) | EventKind::DeclarationForced { declaration, .. } => {
+                let attempt = self.0.entry(declaration.attempt).or_default();
+                attempt.load = Some(declaration.load);
+                attempt.targets_record = declaration.targets_record;
+                attempt.declarations += 1;
+            }
+            EventKind::LoadCorrected { attempt, load } => {
+                self.0.entry(*attempt).or_default().load = Some(*load);
+            }
+            EventKind::Judged { attempt, judgment } => {
+                let load = raised_load(entries, rules, &self.0, *attempt);
+                let attempt = self.0.entry(*attempt).or_default();
+                if attempt.judgment.is_none() {
+                    attempt.load = load;
                 }
-                EventKind::LoadCorrected { attempt, load } => {
-                    attempts.entry(*attempt).or_default().load = Some(*load);
-                }
-                EventKind::Judged { attempt, judgment } => {
-                    let attempt = attempts.entry(*attempt).or_default();
-                    attempt.judgment = Some(judgment.clone());
-                    attempt.judged_at.get_or_insert(event.id);
-                }
-                EventKind::JudgmentCorrected { attempt, judgment } => {
-                    attempts.entry(*attempt).or_default().judgment = Some(judgment.clone());
-                }
+                attempt.judgment = Some(judgment.clone());
+                attempt.judged_at.get_or_insert(event.id);
+            }
+            EventKind::JudgmentCorrected { attempt, judgment } => {
+                self.0.entry(*attempt).or_default().judgment = Some(judgment.clone());
             }
         }
-        Self(attempts)
+    }
+
+    fn raise_pending_records(&mut self, entries: &[Entry], rules: &Rules) {
+        let raised: Vec<_> = self
+            .0
+            .iter()
+            .filter(|(_, attempt)| attempt.judgment.is_none())
+            .map(|(&id, _)| (id, raised_load(entries, rules, &self.0, id)))
+            .collect();
+        for (id, load) in raised {
+            self.0.entry(id).or_default().load = load;
+        }
     }
 
     /// Returns the state of an attempt.
@@ -220,47 +248,5 @@ impl AttemptTable {
             .iter()
             .map(|&lift| self.best_lift(entry, lift))
             .sum()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn events_replay_in_id_order() {
-        let attempt = AttemptId {
-            entry: EntryId(1),
-            lift: Lift::Dip,
-            number: NonZeroU8::MIN,
-        };
-        let judged = Event {
-            id: EventId {
-                platform: 1,
-                seq: 1,
-            },
-            timestamp_ms: 2_000,
-            kind: EventKind::Judged {
-                attempt,
-                judgment: Judgment::GoodLift,
-            },
-        };
-        let corrected = Event {
-            id: EventId {
-                platform: 1,
-                seq: 2,
-            },
-            timestamp_ms: 1_000,
-            kind: EventKind::JudgmentCorrected {
-                attempt,
-                judgment: Judgment::NoLift { reason: None },
-            },
-        };
-
-        let table = AttemptTable::from_events(&[corrected, judged]);
-        assert_eq!(
-            table.get(attempt).judgment,
-            Some(Judgment::NoLift { reason: None })
-        );
     }
 }

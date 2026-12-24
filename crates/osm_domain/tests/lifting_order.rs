@@ -34,7 +34,7 @@ fn declared(attempt: AttemptId, kg: f64) -> EventKind {
     EventKind::Declared(Declaration {
         attempt,
         load: Mass::from_kg(kg).unwrap(),
-        record_attempt: false,
+        targets_record: false,
     })
 }
 
@@ -86,7 +86,7 @@ fn order_entries(
         lifting_order_tie_breaks: tie_breaks.to_vec(),
         ..rules([Lift::Dip, Lift::Squat])
     };
-    let attempts = AttemptTable::from_events(&events);
+    let attempts = AttemptTable::from_events(entries, &rules, &events);
     lifting_order(entries, &attempts, &rules, FLIGHT, lift)
 }
 
