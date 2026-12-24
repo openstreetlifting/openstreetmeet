@@ -52,7 +52,7 @@ fn computes_reference_meet_results() {
     }
 
     assert_eq!(
-        class_places(&meet.entries, &attempts, &meet.rules.format),
+        class_places(&meet.entries, &attempts, &meet.rules),
         HashMap::from([(BAUER, 1), (ALVES, 2), (EVANS, 3), (COSTA, 4)])
     );
 }

@@ -11,6 +11,7 @@ use osm_domain::{
 };
 
 const ATHLETE: EntryId = EntryId(1);
+const FULL_TOTAL: [Lift; 4] = [Lift::MuscleUp, Lift::Pull, Lift::Dip, Lift::Squat];
 const GOOD: Judgment = Judgment::GoodLift;
 const NO_LIFT: Judgment = Judgment::NoLift { reason: None };
 
@@ -45,7 +46,7 @@ fn replay(kinds: impl IntoIterator<Item = EventKind>) -> AttemptTable {
             kind,
         })
         .collect();
-    AttemptTable::from_events(&[], &rules(full_total().lifts().iter().copied()), &events)
+    AttemptTable::from_events(&[], &rules(FULL_TOTAL), &events)
 }
 
 fn men_73(id: u32) -> Entry {
@@ -56,6 +57,7 @@ fn men_73(id: u32) -> Entry {
         weight_class: WeightClass::UpTo(Mass::from_grams(73_000)),
         date_of_birth: NaiveDate::default(),
         division: "Open".to_owned(),
+        guest: false,
         bodyweight: None,
         flight: None,
     }
@@ -83,11 +85,11 @@ fn pull_places(results: &[(Entry, i32)]) -> HashMap<EntryId, usize> {
         ]
     }));
     let entries: Vec<_> = results.iter().map(|(entry, _)| entry.clone()).collect();
-    class_places(&entries, &table, &Format::new([Lift::Pull]).unwrap())
+    class_places(&entries, &table, &rules([Lift::Pull]))
 }
 
 fn full_total() -> Format {
-    Format::new([Lift::MuscleUp, Lift::Pull, Lift::Dip, Lift::Squat]).unwrap()
+    Format::new(FULL_TOTAL).unwrap()
 }
 
 #[test]
@@ -135,7 +137,7 @@ fn gives_no_total_or_place_after_three_failed_dips() {
 
     assert_eq!(table.best_lift(ATHLETE, Lift::Dip), None);
     assert_eq!(table.total(ATHLETE, &full_total()), None);
-    let places = class_places(&[men_73(1)], &table, &full_total());
+    let places = class_places(&[men_73(1)], &table, &rules(FULL_TOTAL));
     assert_eq!(places.get(&ATHLETE), None);
 }
 
@@ -207,4 +209,26 @@ fn equal_totals_share_a_place() {
         places,
         HashMap::from([(EntryId(1), 1), (EntryId(2), 1), (EntryId(3), 3)])
     );
+}
+
+#[test]
+fn leaves_guest_unranked() {
+    let guest = Entry {
+        guest: true,
+        ..men_73(1)
+    };
+    let places = pull_places(&[(guest, 60_000), (men_73(2), 55_000)]);
+
+    assert_eq!(places, HashMap::from([(EntryId(2), 1)]));
+}
+
+#[test]
+fn leaves_out_of_class_athlete_unranked() {
+    let too_heavy = Entry {
+        bodyweight: Some(Mass::from_grams(73_200)),
+        ..men_73(1)
+    };
+    let places = pull_places(&[(too_heavy, 60_000), (men_73(2), 55_000)]);
+
+    assert_eq!(places, HashMap::from([(EntryId(2), 1)]));
 }

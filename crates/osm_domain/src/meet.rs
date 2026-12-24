@@ -118,6 +118,8 @@ pub struct Entry {
     pub weight_class: WeightClass,
     /// The name of the athlete's division.
     pub division: String,
+    /// Whether the athlete is a guest, which leaves them unranked in the meet.
+    pub guest: bool,
     /// The weigh-in result, or `None` if not weighed yet.
     pub bodyweight: Option<Mass>,
     /// The flight the athlete lifts in, or `None` if not assigned yet.

@@ -44,6 +44,7 @@ fn athlete(sex: Sex, weight_class: WeightClass) -> Entry {
         weight_class,
         date_of_birth: NaiveDate::default(),
         division: "Open".to_owned(),
+        guest: false,
         bodyweight: None,
         flight: None,
     }

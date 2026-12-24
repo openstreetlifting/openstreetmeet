@@ -70,7 +70,7 @@ Each slice delivers one behavior end to end through the public API of
 
 ## 4. Weigh-in and categories
 
-- [ ] 4.1 Define entries, classes and divisions with optional age ranges, check
+- [x] 4.1 Define entries, classes and divisions with optional age ranges, check
       bodyweight with the upper and optional lower tolerance, and leave
       out-of-class athletes and guests unranked. Scenarios: every scenario in
       `specs/categories`, Guest with best total
