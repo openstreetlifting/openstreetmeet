@@ -30,10 +30,11 @@ pub enum WeightClass {
 pub struct WeightClasses(Vec<Mass>);
 
 impl WeightClasses {
-    /// Creates a class for each upper limit, and an open class above the last.
+    /// Creates the classes separated by the given limits.
     ///
-    /// Limits are sorted and duplicates are removed. There are no classes if
-    /// there are no limits.
+    /// Limits of 66 and 73 kg give the classes -66, -73 and +73. They can be in
+    /// any order, and duplicates are ignored. Without limits, there are no
+    /// classes.
     ///
     /// # Examples
     ///
@@ -50,8 +51,8 @@ impl WeightClasses {
     /// ]));
     /// ```
     #[must_use]
-    pub fn new(upper_limits: impl IntoIterator<Item = Mass>) -> Self {
-        let mut limits: Vec<_> = upper_limits.into_iter().collect();
+    pub fn new(limits: impl IntoIterator<Item = Mass>) -> Self {
+        let mut limits: Vec<_> = limits.into_iter().collect();
         limits.sort_unstable();
         limits.dedup();
         Self(limits)
@@ -63,10 +64,7 @@ impl WeightClasses {
         self.0.iter().copied().map(WeightClass::UpTo).chain(open)
     }
 
-    /// Returns the bodyweight an athlete of the class must exceed, or `None` if
-    /// the class has no lower limit.
-    #[must_use]
-    pub fn lower_limit(&self, class: WeightClass) -> Option<Mass> {
+    fn lower_limit(&self, class: WeightClass) -> Option<Mass> {
         match class {
             WeightClass::UpTo(limit) => self.0.iter().copied().rfind(|&below| below < limit),
             WeightClass::Over(limit) => Some(limit),

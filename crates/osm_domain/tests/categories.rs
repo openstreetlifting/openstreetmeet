@@ -114,16 +114,6 @@ fn rejects_weight_class_unknown_for_sex() {
 }
 
 #[test]
-fn starts_each_class_at_limit_of_class_below() {
-    let classes = &rules([Lift::Pull]).weight_classes[&Sex::M];
-    let kg = |kg: i32| Some(Mass::from_grams(kg * 1_000));
-
-    assert_eq!(classes.lower_limit(up_to(66)), None);
-    assert_eq!(classes.lower_limit(up_to(73)), kg(66));
-    assert_eq!(classes.lower_limit(over(101)), kg(101));
-}
-
-#[test]
 fn sorts_weight_classes_and_adds_open_class() {
     let classes = WeightClasses::new([73, 66, 73].map(|kg| Mass::from_grams(kg * 1_000)));
     assert!(classes.iter().eq([up_to(66), up_to(73), over(73)]));
