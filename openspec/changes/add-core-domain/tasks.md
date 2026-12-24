@@ -77,7 +77,7 @@ Each slice delivers one behavior end to end through the public API of
 
 ## 5. Tie-breaks
 
-- [ ] 5.1 Break ranking ties with the rules' criteria (bodyweight, first to
+- [x] 5.1 Break ranking ties with the rules' criteria (bodyweight, first to
       reach the total from the original judgment, within one platform).
       Scenarios: Lighter wins, First to reach the total, Correction keeps the
       original moment, Different platforms, Shared place

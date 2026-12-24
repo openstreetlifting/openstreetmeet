@@ -50,6 +50,9 @@ pub enum OrderTieBreak {
 pub enum RankTieBreak {
     /// The lighter athlete places first.
     Bodyweight,
+    /// The first athlete to reach the total places first. Athletes on different
+    /// platforms stay tied.
+    FirstToReachTotal,
 }
 
 /// A value for each competition lift, indexed by [`Lift`].

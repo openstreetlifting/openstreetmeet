@@ -231,12 +231,8 @@ impl AttemptTable {
     /// Returns the heaviest good attempt of an athlete in a lift.
     #[must_use]
     pub fn best_lift(&self, entry: EntryId, lift: Lift) -> Option<Mass> {
-        self.0
-            .iter()
-            .filter(|(id, attempt)| {
-                id.entry == entry && id.lift == lift && attempt.judgment == Some(Judgment::GoodLift)
-            })
-            .filter_map(|(_, attempt)| attempt.load)
+        self.good_lifts(entry, lift)
+            .filter_map(|attempt| attempt.load)
             .max()
     }
 
@@ -248,5 +244,30 @@ impl AttemptTable {
             .iter()
             .map(|&lift| self.best_lift(entry, lift))
             .sum()
+    }
+
+    pub(crate) fn total_reached_at(&self, entry: EntryId, format: &Format) -> Option<EventId> {
+        format
+            .lifts()
+            .iter()
+            .filter_map(|&lift| self.best_lift_reached_at(entry, lift))
+            .max()
+    }
+
+    fn best_lift_reached_at(&self, entry: EntryId, lift: Lift) -> Option<EventId> {
+        let best = self.best_lift(entry, lift)?;
+        self.good_lifts(entry, lift)
+            .filter(|attempt| attempt.load == Some(best))
+            .filter_map(|attempt| attempt.judged_at)
+            .min()
+    }
+
+    fn good_lifts(&self, entry: EntryId, lift: Lift) -> impl Iterator<Item = &Attempt> {
+        self.0
+            .iter()
+            .filter(move |(id, attempt)| {
+                id.entry == entry && id.lift == lift && attempt.judgment == Some(Judgment::GoodLift)
+            })
+            .map(|(_, attempt)| attempt)
     }
 }

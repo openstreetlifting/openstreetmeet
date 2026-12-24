@@ -38,15 +38,22 @@ fn table(attempts: impl IntoIterator<Item = (Lift, u8, i32, Judgment)>) -> Attem
 }
 
 fn replay(kinds: impl IntoIterator<Item = EventKind>) -> AttemptTable {
-    let events: Vec<_> = (1..)
+    replay_events(&log(1, kinds))
+}
+
+fn replay_events(events: &[Event]) -> AttemptTable {
+    AttemptTable::from_events(&[], &rules(FULL_TOTAL), events)
+}
+
+fn log(platform: u16, kinds: impl IntoIterator<Item = EventKind>) -> Vec<Event> {
+    (1..)
         .zip(kinds)
         .map(|(seq, kind)| Event {
-            id: EventId { platform: 1, seq },
+            id: EventId { platform, seq },
             timestamp_ms: i64::from(seq),
             kind,
         })
-        .collect();
-    AttemptTable::from_events(&[], &rules(FULL_TOTAL), &events)
+        .collect()
 }
 
 fn men_73(id: u32) -> Entry {
@@ -281,4 +288,108 @@ fn leaves_out_of_class_athlete_unranked() {
     let places = pull_places(&[(too_heavy, 60_000), (men_73(2), 55_000)]);
 
     assert_eq!(places, HashMap::from([(EntryId(2), 1)]));
+}
+
+const fn good_lift(entry: u32, lift: Lift, number: u8, grams: i32) -> [EventKind; 2] {
+    let attempt = AttemptId {
+        entry: EntryId(entry),
+        lift,
+        number: NonZeroU8::new(number).unwrap(),
+    };
+    [
+        EventKind::Declared(Declaration {
+            attempt,
+            load: Mass::from_grams(grams),
+            targets_record: false,
+        }),
+        EventKind::Judged {
+            attempt,
+            judgment: GOOD,
+        },
+    ]
+}
+
+/// Ranks athletes 1 and 2, who weigh the same.
+fn rank_by_first_to_reach<const N: usize>(
+    lifts: [Lift; N],
+    attempts: &AttemptTable,
+) -> HashMap<EntryId, usize> {
+    let rules = Rules {
+        ranking_tie_breaks: vec![RankTieBreak::Bodyweight, RankTieBreak::FirstToReachTotal],
+        ..rules(lifts)
+    };
+    class_places(&[weighed(1, 72_400), weighed(2, 72_400)], attempts, &rules)
+}
+
+#[test]
+fn ranks_first_athlete_to_reach_total_first() {
+    let attempts = replay(
+        [
+            good_lift(1, Lift::Pull, 1, 60_000),
+            good_lift(2, Lift::Pull, 1, 60_000),
+            good_lift(2, Lift::Dip, 1, 100_000),
+            good_lift(1, Lift::Dip, 1, 100_000),
+        ]
+        .concat(),
+    );
+
+    assert_eq!(
+        rank_by_first_to_reach([Lift::Pull, Lift::Dip], &attempts),
+        HashMap::from([(EntryId(2), 1), (EntryId(1), 2)])
+    );
+}
+
+#[test]
+fn ignores_later_attempts_that_do_not_raise_total() {
+    let attempts = replay(
+        [
+            good_lift(1, Lift::Pull, 1, 60_000),
+            good_lift(2, Lift::Pull, 1, 60_000),
+            good_lift(1, Lift::Pull, 2, 60_000),
+        ]
+        .concat(),
+    );
+
+    assert_eq!(
+        rank_by_first_to_reach([Lift::Pull], &attempts),
+        HashMap::from([(EntryId(1), 1), (EntryId(2), 2)])
+    );
+}
+
+#[test]
+fn keeps_moment_total_was_reached_after_correction() {
+    let mut kinds = [
+        good_lift(1, Lift::Pull, 1, 60_000),
+        good_lift(2, Lift::Pull, 1, 60_000),
+    ]
+    .concat();
+    for judgment in [NO_LIFT, GOOD] {
+        kinds.push(EventKind::JudgmentCorrected {
+            attempt: AttemptId {
+                entry: EntryId(1),
+                lift: Lift::Pull,
+                number: NonZeroU8::MIN,
+            },
+            judgment,
+        });
+    }
+
+    assert_eq!(
+        rank_by_first_to_reach([Lift::Pull], &replay(kinds)),
+        HashMap::from([(EntryId(1), 1), (EntryId(2), 2)])
+    );
+}
+
+#[test]
+fn shares_place_across_platforms() {
+    let events = [
+        log(1, good_lift(1, Lift::Pull, 1, 60_000)),
+        log(2, good_lift(2, Lift::Pull, 1, 60_000)),
+    ]
+    .concat();
+
+    assert_eq!(
+        rank_by_first_to_reach([Lift::Pull], &replay_events(&events)),
+        HashMap::from([(EntryId(1), 1), (EntryId(2), 1)])
+    );
 }
