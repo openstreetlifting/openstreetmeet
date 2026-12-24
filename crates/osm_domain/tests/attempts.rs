@@ -65,7 +65,7 @@ fn applies_judgment_correction() {
                 platform: 1,
                 seq: 2,
             }),
-            lost_appeals: 0,
+            rejected_appeals: 0,
         }
     );
 }
@@ -658,7 +658,7 @@ fn keeps_load_and_changes_after_granting_retake() {
             declarations: 1,
             judgment: None,
             judged_at: None,
-            lost_appeals: 0,
+            rejected_appeals: 0,
         }
     );
 }
@@ -749,6 +749,6 @@ fn accepts_appeal_only_against_no_lift() {
         |number| validate_appeal(&attempts, &rules([Lift::Dip]), attempt(Lift::Dip, number));
 
     assert_eq!(appeal(1), Ok(()));
-    assert_eq!(appeal(2), Err(AppealError::NotNoLift));
-    assert_eq!(appeal(3), Err(AppealError::NotNoLift));
+    assert_eq!(appeal(2), Err(AppealError::NothingToAppeal));
+    assert_eq!(appeal(3), Err(AppealError::NothingToAppeal));
 }

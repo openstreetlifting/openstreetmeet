@@ -135,23 +135,26 @@ fn heaviest_in_round(
         .max()
 }
 
-/// The reason an appeal is refused.
+/// An error returned when an athlete cannot appeal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
 pub enum AppealError {
-    /// The attempt is not judged yet, or is already a good lift.
+    /// The attempt is a good lift or is not judged yet.
     #[error("only a no lift can be appealed")]
-    NotNoLift,
-    /// The athlete has already lost all their appeals.
+    NothingToAppeal,
+    /// The athlete has used all their appeals.
     #[error("the athlete has no appeal left")]
     NoAppealLeft,
 }
 
-/// Checks that an athlete may appeal the judgment of an attempt.
+/// Checks that an athlete can appeal the judgment of an attempt.
+///
+/// The referees' votes and the deadline are not checked: the officials decide
+/// whether the appeal is admissible.
 ///
 /// # Errors
 ///
-/// Returns an error if the attempt is not a no lift, or if the athlete has no
-/// appeal left.
+/// Returns [`AppealError::NothingToAppeal`] if the attempt is not a no lift, and
+/// [`AppealError::NoAppealLeft`] if the athlete has used all their appeals.
 pub fn validate_appeal(
     attempts: &AttemptTable,
     rules: &Rules,
@@ -161,7 +164,7 @@ pub fn validate_appeal(
         attempts.get(attempt).judgment,
         Some(Judgment::NoLift { .. })
     ) {
-        return Err(AppealError::NotNoLift);
+        return Err(AppealError::NothingToAppeal);
     }
     if attempts.appeals_left(attempt.entry, rules) == 0 {
         return Err(AppealError::NoAppealLeft);

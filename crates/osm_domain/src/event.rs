@@ -142,10 +142,10 @@ pub enum EventKind {
         attempt: AttemptId,
         decision: Override,
     },
-    /// The athlete appealed against a no lift, and the jury ruled on it.
+    /// The jury ruled on an athlete's appeal against a no lift.
     Appealed {
         attempt: AttemptId,
-        /// Whether the jury turned the no lift into a good lift.
+        /// Whether the attempt becomes a good lift.
         granted: bool,
     },
 }
@@ -163,8 +163,8 @@ pub struct Attempt {
     pub judgment: Option<Judgment>,
     /// The event that first judged the attempt. Corrections do not change it.
     pub judged_at: Option<EventId>,
-    /// How many appeals the athlete lost on the attempt.
-    pub lost_appeals: usize,
+    /// The number of appeals the jury rejected.
+    pub rejected_appeals: usize,
 }
 
 /// The current state of every attempt of a meet.
@@ -223,7 +223,7 @@ impl AttemptTable {
                 if *granted {
                     attempt.judgment = Some(Judgment::GoodLift);
                 } else {
-                    attempt.lost_appeals += 1;
+                    attempt.rejected_appeals += 1;
                 }
             }
         }
@@ -273,16 +273,18 @@ impl AttemptTable {
             .sum()
     }
 
-    /// Returns how many appeals an athlete can still lose in the meet.
+    /// Returns the number of appeals an athlete has left.
+    ///
+    /// Only rejected appeals are used up.
     #[must_use]
     pub fn appeals_left(&self, entry: EntryId, rules: &Rules) -> usize {
-        let lost: usize = self
+        let rejected: usize = self
             .0
             .iter()
             .filter(|(id, _)| id.entry == entry)
-            .map(|(_, attempt)| attempt.lost_appeals)
+            .map(|(_, attempt)| attempt.rejected_appeals)
             .sum();
-        rules.appeals_per_athlete.saturating_sub(lost)
+        rules.appeals_per_athlete.saturating_sub(rejected)
     }
 
     pub(crate) fn total_reached_at(&self, entry: EntryId, format: &Format) -> Option<EventId> {

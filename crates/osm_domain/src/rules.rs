@@ -114,7 +114,8 @@ pub struct Rules {
     /// How far below the lower limit of their class an athlete may weigh, or
     /// `None` if the lower limit is not checked.
     pub lower_tolerance: Option<Mass>,
-    /// How many appeals an athlete can lose in the meet.
+    /// The number of appeals each athlete has for the meet. A granted appeal is
+    /// given back.
     pub appeals_per_athlete: usize,
     /// The reasons offered for a no lift, per lift.
     pub no_lift_reasons: HashMap<Lift, Vec<String>>,
