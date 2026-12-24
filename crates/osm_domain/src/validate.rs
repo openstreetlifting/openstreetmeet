@@ -91,7 +91,7 @@ pub fn validate_declaration(
     }
 
     let Some(previous) = attempts
-        .last_declared_before(attempt)
+        .previous_attempt(attempt)
         .and_then(|previous| previous.load)
     else {
         return Ok(());

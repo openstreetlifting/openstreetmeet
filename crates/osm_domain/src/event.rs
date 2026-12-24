@@ -192,7 +192,7 @@ impl AttemptTable {
         self.0.get(&id).cloned().unwrap_or_default()
     }
 
-    pub(crate) fn last_declared_before(&self, attempt: AttemptId) -> Option<Attempt> {
+    pub(crate) fn previous_attempt(&self, attempt: AttemptId) -> Option<Attempt> {
         (1..attempt.number.get())
             .rev()
             .filter_map(NonZeroU8::new)
