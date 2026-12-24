@@ -6,7 +6,8 @@ use std::num::NonZeroU8;
 use common::rules;
 use osm_domain::{
     Attempt, AttemptId, AttemptTable, Declaration, Entry, EntryId, Event, EventId, EventKind,
-    Flight, Judgment, Lift, Mass, RuleViolation, Rules, Sex, WeightClass, validate_declaration,
+    Flight, Judgment, Lift, Mass, Override, OverrideError, RuleViolation, Rules, Sex, WeightClass,
+    validate_declaration,
 };
 
 const fn attempt(lift: Lift, number: u8) -> AttemptId {
@@ -350,4 +351,58 @@ fn load_correction_is_not_a_change() {
         },
     ]);
     assert_eq!(result, Ok(()));
+}
+
+#[test]
+fn forced_declaration() {
+    let rules = rules([Lift::Dip]);
+    let dip = |number, grams| Declaration {
+        attempt: attempt(Lift::Dip, number),
+        load: Mass::from_grams(grams),
+        record_attempt: false,
+    };
+    let first = EventKind::Declared(dip(1, 40_000));
+    let second = dip(2, 40_500);
+    let attempts = AttemptTable::from_events(&log([first.clone()]));
+    let violation = validate_declaration(&[], &attempts, &rules, second).unwrap_err();
+    assert!(violation.can_be_forced());
+
+    let decision = Override::new("Dupont", "Wrong load announced").unwrap();
+    assert_eq!(decision.official(), "Dupont");
+    assert_eq!(decision.reason(), "Wrong load announced");
+    let events = log([
+        first,
+        EventKind::DeclarationForced {
+            declaration: second,
+            decision,
+        },
+    ]);
+    let second_dip = AttemptTable::from_events(&events).get(second.attempt);
+    assert_eq!(second_dip.load, Some(second.load));
+    assert_eq!(second_dip.declarations, 1);
+}
+
+#[test]
+fn override_without_a_name() {
+    for name in ["", "  "] {
+        assert_eq!(
+            Override::new(name, "Wrong load announced"),
+            Err(OverrideError::MissingOfficial)
+        );
+    }
+}
+
+#[test]
+fn override_without_a_reason() {
+    assert_eq!(
+        Override::new("Dupont", " "),
+        Err(OverrideError::MissingReason)
+    );
+}
+
+#[test]
+fn judged_attempt_forced() {
+    assert!(!RuleViolation::AlreadyJudged.can_be_forced());
+    let maximum = NonZeroU8::new(3).unwrap();
+    assert!(!RuleViolation::TooManyAttempts { maximum }.can_be_forced());
 }

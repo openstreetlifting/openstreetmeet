@@ -9,7 +9,8 @@ mod rules;
 mod validate;
 
 pub use event::{
-    Attempt, AttemptId, AttemptTable, Declaration, Event, EventId, EventKind, Judgment,
+    Attempt, AttemptId, AttemptTable, Declaration, Event, EventId, EventKind, Judgment, Override,
+    OverrideError,
 };
 pub use mass::{Mass, MassError};
 pub use meet::{Entry, EntryId, Flight, Sex, WeightClass};

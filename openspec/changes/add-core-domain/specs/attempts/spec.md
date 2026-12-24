@@ -11,9 +11,9 @@ overrides.
 ### Requirement: Event log is the source of truth
 
 The system SHALL record attempts as an append-only log of events: declared,
-load corrected, judged, judgment corrected, retake granted, appeal, jury
-override, and rule change. Each event SHALL carry an id, a timestamp and the
-platform. The state of every attempt SHALL be computed from the log; no event
+declaration forced, load corrected, judged, judgment corrected, retake granted,
+appeal, jury override, and rule change. Each event SHALL carry an id, a
+timestamp and the platform. The state of every attempt SHALL be computed from the log; no event
 SHALL be edited or deleted.
 
 #### Scenario: Undo a judgment
@@ -114,6 +114,8 @@ judged in the same round, for the same flight and lift.
 
 The head judge SHALL be able to force a refused declaration. The override SHALL
 record the official's name, as free text, and a reason; both SHALL be required.
+A declaration for an attempt already judged, or beyond the attempts per lift,
+SHALL not be forced.
 
 #### Scenario: Forced declaration
 
@@ -126,6 +128,11 @@ record the official's name, as free text, and a reason; both SHALL be required.
 
 - **WHEN** the head judge forces a refused declaration with a reason but no name
 - **THEN** the override is refused
+
+#### Scenario: Judged attempt forced
+
+- **WHEN** a declaration is refused because its attempt is already judged
+- **THEN** the head judge cannot force it
 
 ### Requirement: Record attempts allow micro-jumps
 
