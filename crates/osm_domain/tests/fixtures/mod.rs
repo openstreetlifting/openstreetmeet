@@ -2,7 +2,7 @@ use std::num::NonZeroU8;
 
 use osm_domain::{
     AttemptId, Declaration, Entry, EntryId, Event, EventId, EventKind, Flight, Judgment, Lift,
-    Mass, OrderTieBreak, Rules, Sex, WeightClass,
+    Mass, OrderTieBreak, Override, Rules, Sex, WeightClass,
 };
 
 use crate::common::rules;
@@ -39,7 +39,7 @@ const RESULTS: [(Lift, EntryId, [f64; 3], usize); 20] = [
     (Lift::Pull, EVANS, [55.0, 57.5, 60.0], 2),
     (Lift::Dip, ALVES, [95.0, 100.0, 105.0], 2),
     (Lift::Dip, BAUER, [90.0, 95.0, 97.5], 2),
-    (Lift::Dip, COSTA, [75.0, 80.0, 82.5], 2),
+    (Lift::Dip, COSTA, [75.0, 80.0, 80.5], 2),
     (Lift::Dip, DUPONT, [85.0, 85.0, 85.0], 0),
     (Lift::Dip, EVANS, [85.0, 90.0, 92.5], 2),
     (Lift::Squat, ALVES, [170.0, 180.0, 187.5], 2),
@@ -145,6 +145,17 @@ fn attempt_events(attempt: AttemptId, load: Mass, judgment: Judgment) -> Vec<Eve
                 judgment: Judgment::GoodLift,
             },
             EventKind::JudgmentCorrected { attempt, judgment },
+        ],
+        (COSTA, Lift::Dip, 3) => vec![
+            EventKind::DeclarationForced {
+                declaration: Declaration {
+                    attempt,
+                    load,
+                    record_attempt: false,
+                },
+                decision: Override::new("Martin", "Wrong load announced").unwrap(),
+            },
+            EventKind::Judged { attempt, judgment },
         ],
         _ => vec![
             EventKind::Declared(Declaration {

@@ -1,6 +1,8 @@
 use std::collections::HashMap;
 use std::num::NonZeroU8;
 
+use thiserror::Error;
+
 use crate::{EntryId, Format, Lift, Mass};
 
 /// Identifies one attempt of an athlete.
@@ -48,11 +50,79 @@ pub struct Declaration {
     pub record_attempt: bool,
 }
 
+/// The head judge's decision to accept a refused declaration.
+///
+/// # Examples
+///
+/// ```
+/// use osm_domain::{Override, OverrideError};
+///
+/// let decision = Override::new("Dupont", "Loaders announced the wrong load")?;
+/// assert_eq!(decision.official(), "Dupont");
+///
+/// assert_eq!(Override::new("Dupont", ""), Err(OverrideError::MissingReason));
+/// # Ok::<(), OverrideError>(())
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Override {
+    official: String,
+    reason: String,
+}
+
+/// An error returned when an [`Override`] is incomplete.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
+pub enum OverrideError {
+    /// The name of the official is blank.
+    #[error("the name of the official is missing")]
+    MissingOfficial,
+    /// The reason is blank.
+    #[error("the reason is missing")]
+    MissingReason,
+}
+
+impl Override {
+    /// Creates an override from the official's name and their reason.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the name or the reason is blank.
+    pub fn new(
+        official: impl Into<String>,
+        reason: impl Into<String>,
+    ) -> Result<Self, OverrideError> {
+        let (official, reason) = (official.into(), reason.into());
+        if official.trim().is_empty() {
+            return Err(OverrideError::MissingOfficial);
+        }
+        if reason.trim().is_empty() {
+            return Err(OverrideError::MissingReason);
+        }
+        Ok(Self { official, reason })
+    }
+
+    /// Returns the name of the official.
+    #[must_use]
+    pub fn official(&self) -> &str {
+        &self.official
+    }
+
+    /// Returns the reason given by the official.
+    #[must_use]
+    pub fn reason(&self) -> &str {
+        &self.reason
+    }
+}
+
 /// What happened in an [`Event`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EventKind {
     /// The athlete declared or changed a load.
     Declared(Declaration),
+    /// The head judge accepted a declaration that breaks the rules.
+    DeclarationForced {
+        declaration: Declaration,
+        decision: Override,
+    },
     /// The table fixed a mistyped load.
     LoadCorrected { attempt: AttemptId, load: Mass },
     /// The referees judged the attempt.
@@ -94,9 +164,10 @@ impl AttemptTable {
         let mut attempts: HashMap<AttemptId, Attempt> = HashMap::new();
         for event in events {
             match &event.kind {
-                EventKind::Declared(Declaration { attempt, load, .. }) => {
-                    let attempt = attempts.entry(*attempt).or_default();
-                    attempt.load = Some(*load);
+                EventKind::Declared(declaration)
+                | EventKind::DeclarationForced { declaration, .. } => {
+                    let attempt = attempts.entry(declaration.attempt).or_default();
+                    attempt.load = Some(declaration.load);
                     attempt.declarations += 1;
                 }
                 EventKind::LoadCorrected { attempt, load } => {

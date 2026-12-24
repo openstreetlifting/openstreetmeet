@@ -31,6 +31,14 @@ pub enum RuleViolation {
     JumpTooSmall { minimum: Mass },
 }
 
+impl RuleViolation {
+    /// Returns whether the head judge may accept the declaration anyway.
+    #[must_use]
+    pub const fn can_be_forced(&self) -> bool {
+        !matches!(self, Self::TooManyAttempts { .. } | Self::AlreadyJudged)
+    }
+}
+
 /// Checks that an athlete may declare a load for an attempt.
 ///
 /// The load is compared with the last load declared for an earlier attempt of

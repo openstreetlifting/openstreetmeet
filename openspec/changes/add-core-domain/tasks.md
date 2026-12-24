@@ -56,13 +56,13 @@ Each slice delivers one behavior end to end through the public API of
 
 ## 3. Declaration checks
 
-- [ ] 3.1 Validate declarations with typed `RuleViolation` (per-lift opener,
+- [x] 3.1 Validate declarations with typed `RuleViolation` (per-lift opener,
       minimum jump, no decrease, record micro-jumps, change limit) and the
       head-judge override with the official's name and reason. Scenarios:
       Per-lift values, Jump too small, Load going down, Record micro-jump,
       Third squat changed three times, Proposed attempt confirmed, Forced
-      declaration, Override without a name, Two meets with different rules, Load below the
-      round, Round of another flight
+      declaration, Override without a name, Two meets with different rules, Load
+      below the round, Round of another flight, Judged attempt forced
 - [ ] 3.2 Propose the next attempt and raise identical record attempts from
       the log. Scenarios: After a no lift, Second record attempt bumped, Bump
       undone by a correction
