@@ -84,9 +84,12 @@ pub struct Division {
 /// A range of ages, in years.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AgeRange {
-    /// The youngest age in the range.
+    /// The minimum age, inclusive.
     pub min: u8,
-    /// The first age above the range, or `None` if it has no upper bound.
+    /// The maximum age, exclusive, or `None` if there is no maximum.
+    ///
+    /// With a maximum of 35, an athlete aged 34 is in the range and one aged 35
+    /// is not.
     pub max: Option<u8>,
 }
 
