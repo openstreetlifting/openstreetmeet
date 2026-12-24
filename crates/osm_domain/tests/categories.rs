@@ -5,9 +5,9 @@ use std::num::NonZeroU8;
 use chrono::NaiveDate;
 use common::rules;
 use osm_domain::{
-    AgeRange, AgeReference, AttemptId, AttemptTable, Declaration, Division, Entry, EntryError,
-    EntryId, Event, EventId, EventKind, Flight, Lift, Mass, Rules, Sex, WeightClass, WeightClasses,
-    lifting_order, validate_entry,
+    AgeRange, AttemptId, AttemptTable, Declaration, Division, Entry, EntryError, EntryId, Event,
+    EventId, EventKind, Flight, Lift, Mass, Rules, Sex, WeightClass, WeightClasses, lifting_order,
+    validate_entry,
 };
 
 const FLIGHT: Flight = Flight {
@@ -182,11 +182,7 @@ fn keeps_athlete_in_class_until_weighed() {
 }
 
 /// Enters an athlete in a meet with Open (18 to 35) and Master (35 and up).
-fn enter(
-    division: &str,
-    date_of_birth: NaiveDate,
-    age_reference: AgeReference,
-) -> Result<(), EntryError> {
+fn enter(division: &str, date_of_birth: NaiveDate) -> Result<(), EntryError> {
     let rules = Rules {
         divisions: [("Open", 18, Some(35)), ("Master", 35, None)]
             .map(|(name, min, max)| Division {
@@ -194,7 +190,6 @@ fn enter(
                 age: Some(AgeRange { min, max }),
             })
             .to_vec(),
-        age_reference,
         ..rules([Lift::Pull])
     };
     let entry = Entry {
@@ -208,15 +203,11 @@ fn enter(
 #[test]
 fn rejects_unknown_division() {
     let born = date(2000, 1, 1);
-    assert_eq!(
-        enter("Junior", born, AgeReference::MeetDate),
-        Err(EntryError::UnknownDivision)
-    );
+    assert_eq!(enter("Junior", born), Err(EntryError::UnknownDivision));
 }
 
 #[test]
 fn moves_athlete_to_next_division_on_birthday() {
-    let enter = |division, born| enter(division, born, AgeReference::MeetDate);
     let outside = Err(EntryError::OutsideAgeRange);
 
     let turns_35_on_meet_date = date(1992, 3, 1);
@@ -230,24 +221,15 @@ fn moves_athlete_to_next_division_on_birthday() {
 
 #[test]
 fn rejects_athlete_younger_than_division() {
-    let enter = |born| enter("Open", born, AgeReference::MeetDate);
+    let enter = |born| enter("Open", born);
     assert_eq!(enter(date(2009, 3, 1)), Ok(()));
     assert_eq!(enter(date(2009, 3, 2)), Err(EntryError::OutsideAgeRange));
 }
 
 #[test]
-fn computes_age_from_birth_year() {
-    let enter = |division| enter(division, date(1992, 12, 31), AgeReference::BirthYear);
-    assert_eq!(enter("Master"), Ok(()));
-    assert_eq!(enter("Open"), Err(EntryError::OutsideAgeRange));
-}
-
-#[test]
 fn rejects_birth_after_meet() {
-    for age_reference in [AgeReference::MeetDate, AgeReference::BirthYear] {
-        assert_eq!(
-            enter("Open", date(2028, 1, 1), age_reference),
-            Err(EntryError::OutsideAgeRange)
-        );
-    }
+    assert_eq!(
+        enter("Open", date(2028, 1, 1)),
+        Err(EntryError::OutsideAgeRange)
+    );
 }

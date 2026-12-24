@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::num::NonZeroU8;
 use std::ops::Index;
 
-use crate::{AgeReference, Division, Mass, Sex, WeightClasses};
+use crate::{Division, Mass, Sex, WeightClasses};
 
 /// A competition lift.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -99,8 +99,6 @@ pub struct Rules {
     pub weight_classes: HashMap<Sex, WeightClasses>,
     /// The divisions athletes can enter.
     pub divisions: Vec<Division>,
-    /// How ages are computed for the divisions.
-    pub age_reference: AgeReference,
     /// How far above the upper limit of their class an athlete may weigh.
     pub upper_tolerance: Mass,
     /// How far below the lower limit of their class an athlete may weigh, or

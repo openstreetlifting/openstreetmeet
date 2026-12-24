@@ -16,8 +16,8 @@ pub use event::{
 };
 pub use mass::{Mass, MassError};
 pub use meet::{
-    AgeRange, AgeReference, Division, Entry, EntryError, EntryId, Flight, Sex, WeightClass,
-    WeightClasses, validate_entry,
+    AgeRange, Division, Entry, EntryError, EntryId, Flight, Sex, WeightClass, WeightClasses,
+    validate_entry,
 };
 pub use order::{current_attempt, lifting_order};
 pub use proposal::proposed_load;

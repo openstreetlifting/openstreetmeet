@@ -97,13 +97,13 @@ is what was on the belt or bar. Validation runs at declaration time against the
 rules in force then; a rule change never re-validates accepted declarations.
 
 **Weigh-in and divisions as data.** `Rules` holds `upper_tolerance: Mass` and
-`lower_tolerance: Option<Mass>` (`None` = lower bound not checked), and
-`age_reference: AgeReference { MeetDate, BirthYear }`. A division is
-`{ name, age: Option<AgeRange> }` with `AgeRange { min, max: Option<u8> }`,
-min included and max excluded. Dates are `chrono::NaiveDate`, as in
-OpenStreetLifting. There is no separate age-group axis: "Elite
-Open" and "Elite Master" are two divisions. OpenStreetLifting would need the
-same model to import these results; that is a change in that repository.
+`lower_tolerance: Option<Mass>` (`None` = lower bound not checked). A division
+is `{ name, age: Option<AgeRange> }` with `AgeRange { min, max: Option<u8> }`,
+min included and max excluded. Age is counted on the meet date. Dates are
+`chrono::NaiveDate`, as in OpenStreetLifting. There is no separate age-group
+axis: "Elite Open" and "Elite Master" are two divisions. OpenStreetLifting would
+need the same model to import these results; that is a change in that
+repository.
 
 **Appeals and jury overrides are two events.** `Appeal` (athlete-initiated,
 uses one of `rules.appeals_per_athlete`, given back when the jury reverses) and
@@ -208,7 +208,7 @@ crates/osm_domain/tests/
 ## Open Questions
 
 None. The preset values were checked against both rulebooks. Neither defines
-lots, a lifting-order tie-break, the age reference or the age at a shared
+lots, a lifting-order tie-break, how to count age or the age at a shared
 bound; FinalRep does not forbid a lighter next attempt (§5b covers the bar
 within a round) and has no age groups; FNSL's "± 0,1 kg" (§6) is read as
 applying to the lower bound too. The presets fill these gaps by choice, as the

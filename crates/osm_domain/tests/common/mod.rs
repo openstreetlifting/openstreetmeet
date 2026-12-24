@@ -1,9 +1,7 @@
 use std::collections::HashMap;
 use std::num::NonZeroU8;
 
-use osm_domain::{
-    AgeReference, Division, Format, Lift, LiftRules, Mass, PerLift, Rules, Sex, WeightClasses,
-};
+use osm_domain::{Division, Format, Lift, LiftRules, Mass, PerLift, Rules, Sex, WeightClasses};
 
 /// Returns rules with three attempts per lift, no tie-breaks and no decrease.
 pub fn rules(lifts: impl IntoIterator<Item = Lift>) -> Rules {
@@ -39,7 +37,6 @@ pub fn rules(lifts: impl IntoIterator<Item = Lift>) -> Rules {
                 age: None,
             })
             .to_vec(),
-        age_reference: AgeReference::MeetDate,
         upper_tolerance: Mass::from_grams(100),
         lower_tolerance: None,
         no_lift_reasons: HashMap::new(),

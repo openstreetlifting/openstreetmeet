@@ -1,6 +1,6 @@
 use std::num::NonZeroU8;
 
-use chrono::{Datelike, NaiveDate};
+use chrono::NaiveDate;
 use thiserror::Error;
 
 use crate::{Mass, Rules};
@@ -99,24 +99,6 @@ impl AgeRange {
     }
 }
 
-/// How the age of an athlete is computed.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum AgeReference {
-    /// The age on the day of the meet.
-    MeetDate,
-    /// The year of the meet minus the year of birth.
-    BirthYear,
-}
-
-impl AgeReference {
-    fn age(self, date_of_birth: NaiveDate, meet_date: NaiveDate) -> Option<u32> {
-        match self {
-            Self::MeetDate => meet_date.years_since(date_of_birth),
-            Self::BirthYear => u32::try_from(meet_date.year() - date_of_birth.year()).ok(),
-        }
-    }
-}
-
 /// A group of athletes who lift together.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Flight {
@@ -211,7 +193,7 @@ pub fn validate_entry(
         .iter()
         .find(|division| division.name == entry.division)
         .ok_or(EntryError::UnknownDivision)?;
-    let age = rules.age_reference.age(entry.date_of_birth, meet_date);
+    let age = meet_date.years_since(entry.date_of_birth);
     let accepts_age = division
         .age
         .is_none_or(|range| age.is_some_and(|age| range.contains(age)));
