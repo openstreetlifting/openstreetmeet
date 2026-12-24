@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use fixtures::{ALVES, BAUER, COSTA, DUPONT, EVANS, FLIGHT_A, FLIGHT_B, kg, reference_meet};
 use osm_domain::{
     AttemptTable, EventKind, Lift, class_places, lifting_order, validate_declaration,
+    validate_entry,
 };
 
 #[test]
@@ -85,5 +86,13 @@ fn validates_reference_meet_declarations() {
         let attempts = AttemptTable::from_events(&meet.entries, &meet.rules, &meet.events[..index]);
         let result = validate_declaration(&meet.entries, &attempts, &meet.rules, declaration);
         assert_eq!(result.is_err(), forced, "{declaration:?}: {result:?}");
+    }
+}
+
+#[test]
+fn validates_reference_meet_entries() {
+    let meet = reference_meet();
+    for entry in &meet.entries {
+        assert_eq!(validate_entry(entry, &meet.rules), Ok(()), "{}", entry.name);
     }
 }
