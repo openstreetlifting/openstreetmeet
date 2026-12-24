@@ -3,6 +3,7 @@ mod common;
 use std::collections::HashMap;
 use std::num::NonZeroU8;
 
+use chrono::NaiveDate;
 use common::rules;
 use osm_domain::{
     Attempt, AttemptId, AttemptTable, Declaration, Entry, EntryId, Event, EventId, EventKind,
@@ -255,6 +256,7 @@ fn change_third_squat(rules: &Rules, other_flight: char, grams: i32) -> Result<(
         name: format!("Athlete {id}"),
         sex: Sex::M,
         weight_class: WeightClass::UpTo(Mass::from_grams(73_000)),
+        date_of_birth: NaiveDate::default(),
         division: "Open".to_owned(),
         bodyweight: None,
         flight: Some(Flight {
@@ -487,6 +489,7 @@ fn contender(id: u32) -> Entry {
         name: format!("Athlete {id}"),
         sex: Sex::M,
         weight_class: WeightClass::UpTo(Mass::from_grams(73_000)),
+        date_of_birth: NaiveDate::default(),
         division: "Open".to_owned(),
         bodyweight: None,
         flight: Some(Flight {

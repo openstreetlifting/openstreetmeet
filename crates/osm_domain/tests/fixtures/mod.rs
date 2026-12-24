@@ -1,5 +1,6 @@
 use std::num::NonZeroU8;
 
+use chrono::NaiveDate;
 use osm_domain::{
     AttemptId, Declaration, Entry, EntryId, Event, EventId, EventKind, Flight, Judgment, Lift,
     Mass, OrderTieBreak, Override, Rules, Sex, WeightClass,
@@ -69,6 +70,7 @@ pub fn reference_meet() -> ReferenceMeet {
         name: name.to_owned(),
         sex: Sex::M,
         weight_class: WeightClass::UpTo(kg(73.0)),
+        date_of_birth: NaiveDate::from_ymd_opt(1995, 6, 15).unwrap(),
         division: "Open".to_owned(),
         bodyweight: Some(kg(bodyweight)),
         flight: Some(flight),

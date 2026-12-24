@@ -3,6 +3,7 @@ mod common;
 use std::collections::HashMap;
 use std::num::NonZeroU8;
 
+use chrono::NaiveDate;
 use common::rules;
 use osm_domain::{
     AttemptId, AttemptTable, Declaration, Entry, EntryId, Event, EventId, EventKind, Format,
@@ -53,6 +54,7 @@ fn men_73(id: u32) -> Entry {
         name: format!("Athlete {id}"),
         sex: Sex::M,
         weight_class: WeightClass::UpTo(Mass::from_grams(73_000)),
+        date_of_birth: NaiveDate::default(),
         division: "Open".to_owned(),
         bodyweight: None,
         flight: None,

@@ -31,6 +31,11 @@ from those definitions.
   their sex
 - **THEN** the assignment is refused
 
+#### Scenario: Unknown division
+
+- **WHEN** an athlete is assigned a division the meet does not define
+- **THEN** the assignment is refused
+
 ### Requirement: Weight class bounds
 
 A weight class SHALL have an upper limit, except the open top class ("+x kg"),

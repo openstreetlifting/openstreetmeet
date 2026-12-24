@@ -17,4 +17,5 @@ missing_errors_doc = "allow"
 multiple_crate_versions = "allow"
 
 [workspace.dependencies]
+chrono = { version = "0.4.45", default-features = false }
 thiserror = "2.0.17"

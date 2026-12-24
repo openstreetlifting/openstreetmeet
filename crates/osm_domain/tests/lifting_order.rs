@@ -2,6 +2,7 @@ mod common;
 
 use std::num::NonZeroU8;
 
+use chrono::NaiveDate;
 use common::rules;
 use osm_domain::{
     AttemptId, AttemptTable, Declaration, Entry, EntryId, Event, EventId, EventKind, Flight,
@@ -48,6 +49,7 @@ fn entry(id: EntryId, name: &str, bodyweight: f64) -> Entry {
         name: name.to_owned(),
         sex: Sex::M,
         weight_class: WeightClass::UpTo(Mass::from_grams(73_000)),
+        date_of_birth: NaiveDate::default(),
         division: "Open".to_owned(),
         bodyweight: Some(Mass::from_kg(bodyweight).unwrap()),
         flight: Some(FLIGHT),
