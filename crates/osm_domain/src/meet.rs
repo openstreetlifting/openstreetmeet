@@ -30,10 +30,11 @@ pub enum WeightClass {
 pub struct WeightClasses(Vec<Mass>);
 
 impl WeightClasses {
-    /// Creates a class for each upper limit, and an open class above the last.
+    /// Creates the classes separated by the given limits.
     ///
-    /// Limits are sorted and duplicates are removed. There are no classes if
-    /// there are no limits.
+    /// Limits of 66 and 73 kg give the classes -66, -73 and +73. They can be in
+    /// any order, and duplicates are ignored. Without limits, there are no
+    /// classes.
     ///
     /// # Examples
     ///
@@ -50,8 +51,8 @@ impl WeightClasses {
     /// ]));
     /// ```
     #[must_use]
-    pub fn new(upper_limits: impl IntoIterator<Item = Mass>) -> Self {
-        let mut limits: Vec<_> = upper_limits.into_iter().collect();
+    pub fn new(limits: impl IntoIterator<Item = Mass>) -> Self {
+        let mut limits: Vec<_> = limits.into_iter().collect();
         limits.sort_unstable();
         limits.dedup();
         Self(limits)
@@ -63,10 +64,7 @@ impl WeightClasses {
         self.0.iter().copied().map(WeightClass::UpTo).chain(open)
     }
 
-    /// Returns the bodyweight an athlete of the class must exceed, or `None` if
-    /// the class has no lower limit.
-    #[must_use]
-    pub fn lower_limit(&self, class: WeightClass) -> Option<Mass> {
+    fn lower_limit(&self, class: WeightClass) -> Option<Mass> {
         match class {
             WeightClass::UpTo(limit) => self.0.iter().copied().rfind(|&below| below < limit),
             WeightClass::Over(limit) => Some(limit),
@@ -95,6 +93,37 @@ pub struct Entry {
     pub bodyweight: Option<Mass>,
     /// The flight the athlete lifts in, or `None` if not assigned yet.
     pub flight: Option<Flight>,
+}
+
+impl Entry {
+    /// Returns whether the athlete was weighed outside their weight class,
+    /// tolerances included.
+    ///
+    /// An athlete who is not weighed yet is not out of class.
+    #[must_use]
+    pub fn is_out_of_class(&self, rules: &Rules) -> bool {
+        self.bodyweight.is_some_and(|bodyweight| {
+            self.is_too_heavy(bodyweight, rules) || self.is_too_light(bodyweight, rules)
+        })
+    }
+
+    fn is_too_heavy(&self, bodyweight: Mass, rules: &Rules) -> bool {
+        match self.weight_class {
+            WeightClass::UpTo(limit) => bodyweight > limit + rules.upper_tolerance,
+            WeightClass::Over(_) => false,
+        }
+    }
+
+    fn is_too_light(&self, bodyweight: Mass, rules: &Rules) -> bool {
+        let lower_limit = rules
+            .weight_classes
+            .get(&self.sex)
+            .and_then(|classes| classes.lower_limit(self.weight_class));
+        match (lower_limit, rules.lower_tolerance) {
+            (Some(limit), Some(tolerance)) => bodyweight <= limit - tolerance,
+            _ => false,
+        }
+    }
 }
 
 /// The reason an entry does not fit the meet.

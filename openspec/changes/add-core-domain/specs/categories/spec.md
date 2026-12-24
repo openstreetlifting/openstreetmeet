@@ -35,8 +35,8 @@ from those definitions.
 
 A weight class SHALL have an upper limit, except the open top class ("+x kg"),
 which has only a lower limit. The lower limit of a class SHALL be the upper
-limit of the class below it. The organizer SHALL enter the upper limits of a
-sex; the system SHALL add the open class above the highest one.
+limit of the class below it. The organizer SHALL enter the limits between the
+classes of a sex; the system SHALL add the open class above the highest one.
 
 #### Scenario: Class limits
 
@@ -70,6 +70,11 @@ tolerance, the lower limit SHALL not be checked.
 
 - **WHEN** the lower tolerance is 0.1 kg and an athlete in -73 weighs 66 kg
 - **THEN** the athlete is in class
+
+#### Scenario: Lower limit without tolerance
+
+- **WHEN** the lower tolerance is 0 kg and an athlete in -73 weighs 66 kg
+- **THEN** the athlete is out of class
 
 #### Scenario: Lower bound not checked
 

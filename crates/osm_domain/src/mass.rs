@@ -1,5 +1,5 @@
 use std::iter::Sum;
-use std::ops::Add;
+use std::ops::{Add, Sub};
 
 use thiserror::Error;
 
@@ -74,6 +74,14 @@ impl Add for Mass {
 
     fn add(self, other: Self) -> Self {
         Self(self.0 + other.0)
+    }
+}
+
+impl Sub for Mass {
+    type Output = Self;
+
+    fn sub(self, other: Self) -> Self {
+        Self(self.0 - other.0)
     }
 }
 
