@@ -1,6 +1,6 @@
 use crate::{AttemptId, AttemptTable, Judgment, Mass, Rules};
 
-/// Returns the load to suggest for an attempt the athlete has not declared.
+/// Returns a suggested load for an undeclared attempt.
 ///
 /// This is the load of the last attempt declared before it, plus the minimum
 /// jump if that attempt was a good lift. Returns `None` if the attempt is
