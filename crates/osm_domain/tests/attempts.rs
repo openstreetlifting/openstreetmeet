@@ -30,7 +30,7 @@ fn log(kinds: impl IntoIterator<Item = EventKind>) -> Vec<Event> {
 }
 
 #[test]
-fn undo_a_judgment() {
+fn applies_judgment_correction() {
     let dip = attempt(Lift::Dip, 1);
     let load = Mass::from_grams(40_000);
     let events = log([
@@ -64,7 +64,7 @@ fn undo_a_judgment() {
 }
 
 #[test]
-fn undeclared_attempt() {
+fn leaves_undeclared_attempt_without_load() {
     let events = log([EventKind::Declared(Declaration {
         attempt: attempt(Lift::Pull, 1),
         load: Mass::from_grams(50_000),
@@ -76,7 +76,7 @@ fn undeclared_attempt() {
 }
 
 #[test]
-fn mistyped_load() {
+fn applies_load_correction() {
     let squat = attempt(Lift::Squat, 3);
     let events = log([
         EventKind::Declared(Declaration {
@@ -95,7 +95,7 @@ fn mistyped_load() {
 }
 
 #[test]
-fn no_lift_with_reason() {
+fn keeps_no_lift_reason() {
     let dip = attempt(Lift::Dip, 1);
     let no_lift = Judgment::NoLift {
         reason: Some("Shoulder depth".to_owned()),
@@ -134,7 +134,7 @@ fn declare_dip(
 }
 
 #[test]
-fn jump_too_small() {
+fn rejects_jump_below_minimum() {
     let violation = declare_dip(&rules([Lift::Dip]), &[(1, 40_000)], 2, 40_500).unwrap_err();
     assert_eq!(
         violation,
@@ -146,7 +146,7 @@ fn jump_too_small() {
 }
 
 #[test]
-fn load_going_down() {
+fn rejects_load_decrease_unless_allowed() {
     let mut rules = rules([Lift::Dip]);
     assert_eq!(
         declare_dip(&rules, &[(1, 40_000)], 2, 37_500),
@@ -160,13 +160,13 @@ fn load_going_down() {
 }
 
 #[test]
-fn same_load_again() {
+fn accepts_repeated_load() {
     let result = declare_dip(&rules([Lift::Dip]), &[(1, 40_000)], 2, 40_000);
     assert_eq!(result, Ok(()));
 }
 
 #[test]
-fn opener_too_light() {
+fn rejects_load_below_minimum_opener() {
     let mut rules = rules([Lift::Dip]);
     rules.lifts.dip.minimum_opener = Mass::from_grams(1_250);
     assert_eq!(
@@ -179,7 +179,7 @@ fn opener_too_light() {
 }
 
 #[test]
-fn jump_after_a_skipped_attempt() {
+fn compares_jump_with_last_declared_attempt() {
     assert_eq!(
         declare_dip(&rules([Lift::Dip]), &[(1, 40_000)], 3, 40_500),
         Err(RuleViolation::JumpTooSmall {
@@ -189,7 +189,7 @@ fn jump_after_a_skipped_attempt() {
 }
 
 #[test]
-fn record_micro_jump() {
+fn accepts_micro_jumps_only_for_record_attempts() {
     let rules = rules([Lift::Pull]);
     let attempts = AttemptTable::from_events(&log([EventKind::Declared(Declaration {
         attempt: attempt(Lift::Pull, 2),
@@ -215,7 +215,7 @@ fn record_micro_jump() {
 }
 
 #[test]
-fn attempt_already_judged() {
+fn rejects_declaration_when_attempt_is_judged() {
     let rules = rules([Lift::Dip]);
     let declaration = Declaration {
         attempt: attempt(Lift::Dip, 1),
@@ -285,7 +285,7 @@ fn change_third_squat(rules: &Rules, other_flight: char, grams: i32) -> Result<(
 }
 
 #[test]
-fn load_below_the_round() {
+fn rejects_load_below_round_unless_allowed() {
     let mut rules = rules([Lift::Squat]);
     assert_eq!(
         change_third_squat(&rules, 'A', 175_000),
@@ -300,7 +300,7 @@ fn load_below_the_round() {
 }
 
 #[test]
-fn round_of_another_flight() {
+fn ignores_rounds_of_other_flights() {
     let rules = rules([Lift::Squat]);
     assert_eq!(change_third_squat(&rules, 'B', 175_000), Ok(()));
 }
@@ -322,7 +322,7 @@ const fn third_squat(grams: i32) -> Declaration {
 }
 
 #[test]
-fn third_squat_changed_three_times() {
+fn rejects_changes_beyond_limit() {
     let declared = [180_000, 185_000, 190_000].map(|grams| EventKind::Declared(third_squat(grams)));
     assert_eq!(
         change_limited_squat(declared),
@@ -331,7 +331,7 @@ fn third_squat_changed_three_times() {
 }
 
 #[test]
-fn proposed_attempt_confirmed() {
+fn first_declaration_is_not_a_change() {
     let first = EventKind::Declared(third_squat(180_000));
     let first_change = EventKind::Declared(third_squat(185_000));
 
@@ -354,7 +354,7 @@ fn load_correction_is_not_a_change() {
 }
 
 #[test]
-fn forced_declaration() {
+fn records_forced_declaration() {
     let rules = rules([Lift::Dip]);
     let dip = |number, grams| Declaration {
         attempt: attempt(Lift::Dip, number),
@@ -383,7 +383,7 @@ fn forced_declaration() {
 }
 
 #[test]
-fn override_without_a_name() {
+fn rejects_override_without_official() {
     for name in ["", "  "] {
         assert_eq!(
             Override::new(name, "Wrong load announced"),
@@ -393,7 +393,7 @@ fn override_without_a_name() {
 }
 
 #[test]
-fn override_without_a_reason() {
+fn rejects_override_without_reason() {
     assert_eq!(
         Override::new("Dupont", " "),
         Err(OverrideError::MissingReason)
@@ -401,7 +401,7 @@ fn override_without_a_reason() {
 }
 
 #[test]
-fn judged_attempt_forced() {
+fn forbids_forcing_judged_or_extra_attempts() {
     assert!(!RuleViolation::AlreadyJudged.can_be_forced());
     let maximum = NonZeroU8::new(3).unwrap();
     assert!(!RuleViolation::TooManyAttempts { maximum }.can_be_forced());
@@ -429,25 +429,25 @@ const GOOD: Option<Judgment> = Some(Judgment::GoodLift);
 const NO_LIFT: Option<Judgment> = Some(Judgment::NoLift { reason: None });
 
 #[test]
-fn after_a_no_lift() {
+fn proposes_same_load_after_no_lift() {
     let proposed = proposed_dip(&[(1, 30_000, NO_LIFT)], 2);
     assert_eq!(proposed, Some(Mass::from_grams(30_000)));
 }
 
 #[test]
-fn after_a_good_lift() {
+fn proposes_minimum_jump_after_good_lift() {
     let proposed = proposed_dip(&[(1, 30_000, GOOD)], 2);
     assert_eq!(proposed, Some(Mass::from_grams(31_250)));
 }
 
 #[test]
-fn proposal_after_a_skipped_attempt() {
+fn proposes_from_last_declared_attempt() {
     let proposed = proposed_dip(&[(1, 30_000, GOOD)], 3);
     assert_eq!(proposed, Some(Mass::from_grams(31_250)));
 }
 
 #[test]
-fn nothing_to_propose() {
+fn proposes_nothing_when_not_applicable() {
     assert_eq!(proposed_dip(&[], 1), None);
     assert_eq!(proposed_dip(&[(1, 30_000, None)], 2), None);
     assert_eq!(

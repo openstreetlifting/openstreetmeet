@@ -158,9 +158,10 @@ each slice runs one capability end to end through the public API and grows
 every module it needs. Each slice starts with failing integration tests in
 `crates/osm_domain/tests/`, which compile as a separate crate and see only the
 public API (https://doc.rust-lang.org/book/ch11-03-test-organization.html).
-Each spec scenario has at least one test named after it, so specs and tests can
-be cross-checked. Internal pieces with their own edge cases (mass conversion,
-fold ordering, plate search) get unit tests in `#[cfg(test)]` modules.
+Each spec scenario is covered by at least one test. Tests are named after the
+behavior they check, as in OpenStreetLifting: `rejects_jump_below_minimum`.
+Internal pieces with their own edge cases (mass conversion, fold ordering, plate
+search) get unit tests in `#[cfg(test)]` modules.
 Alternative: build modules bottom-up and test at the end; rejected, nothing
 runs end to end until the last task and gaps in the specs surface late.
 
