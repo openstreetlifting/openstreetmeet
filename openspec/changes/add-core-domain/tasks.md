@@ -4,7 +4,8 @@ Each slice delivers one behavior end to end through the public API of
 `osm_domain`, touching every module it needs. Work each slice test-first:
 
 1. Write the integration tests in `crates/osm_domain/tests/`, one per spec
-   scenario listed, named after the scenario; run them and watch them fail.
+   scenario listed, named after the behavior it checks, such as
+   `rejects_jump_below_minimum`; run them and watch them fail.
 2. Write the code until they pass, adding unit tests in `#[cfg(test)]` modules
    for internal pieces with their own edge cases.
 3. Refactor, then run `cargo nextest run --workspace` and
@@ -124,7 +125,7 @@ Each slice delivers one behavior end to end through the public API of
       tie on total and bodyweight, a retake, a record bump, a won and a lost
       appeal, a guest, an out-of-class athlete) with hand-computed places; verify an integration
       test reproduces them
-- [ ] 11.2 Check every spec scenario has a test named after it; run
+- [ ] 11.2 Check every spec scenario is covered by a test; run
       `cargo nextest run --workspace`,
       `cargo clippy --workspace --all-targets -- -D warnings` and
       `cargo fmt --all -- --check`; verify all pass

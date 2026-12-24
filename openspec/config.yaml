@@ -17,7 +17,7 @@ rules:
 operations:
   apply:
     guidance:
-      - Work test-first. For each slice, write failing integration tests named after its spec scenarios, then the code, then unit tests for internal edge cases, then refactor.
+      - Work test-first. For each slice, write failing integration tests for its spec scenarios, named after the behavior they check (`rejects_jump_below_minimum`), then the code, then unit tests for internal edge cases, then refactor.
       - Every spec scenario has at least one integration test; run the full test suite and Clippy before checking a task off.
 
 # Project context (optional)

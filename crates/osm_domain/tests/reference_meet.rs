@@ -9,7 +9,7 @@ use osm_domain::{
 };
 
 #[test]
-fn reference_meet_results() {
+fn computes_reference_meet_results() {
     let meet = reference_meet();
     let attempts = AttemptTable::from_events(&meet.events);
 
@@ -56,7 +56,7 @@ fn reference_meet_results() {
 }
 
 #[test]
-fn reference_meet_first_pulls() {
+fn orders_reference_meet_first_pulls() {
     let mut meet = reference_meet();
     meet.events.retain(
         |event| matches!(event.kind, EventKind::Declared(declared) if declared.attempt.number.get() == 1),
@@ -74,7 +74,7 @@ fn reference_meet_first_pulls() {
 }
 
 #[test]
-fn reference_meet_declarations_follow_the_rules() {
+fn validates_reference_meet_declarations() {
     let meet = reference_meet();
     for (index, event) in meet.events.iter().enumerate() {
         let (declaration, forced) = match event.kind {

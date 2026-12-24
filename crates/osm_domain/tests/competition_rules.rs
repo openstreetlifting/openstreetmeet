@@ -10,7 +10,7 @@ use osm_domain::{
 };
 
 #[test]
-fn full_total() {
+fn sorts_full_total_in_competition_order() {
     let format = Format::new([Lift::Squat, Lift::Dip, Lift::Pull, Lift::MuscleUp]).unwrap();
     assert_eq!(
         format.lifts(),
@@ -19,24 +19,24 @@ fn full_total() {
 }
 
 #[test]
-fn single_lift_meet() {
+fn accepts_single_lift_format() {
     let format = Format::new([Lift::Pull]).unwrap();
     assert_eq!(format.lifts(), [Lift::Pull]);
 }
 
 #[test]
-fn pull_and_dip_meet() {
+fn sorts_partial_format_in_competition_order() {
     let format = Format::new([Lift::Dip, Lift::Pull]).unwrap();
     assert_eq!(format.lifts(), [Lift::Pull, Lift::Dip]);
 }
 
 #[test]
-fn format_without_lifts() {
+fn rejects_format_without_lifts() {
     assert_eq!(Format::new([]), None);
 }
 
 #[test]
-fn edited_no_lift_reasons() {
+fn keeps_recorded_reason_when_rules_change() {
     let mut rules = Rules {
         no_lift_reasons: HashMap::from([(Lift::Dip, vec!["Depth".to_owned()])]),
         ..rules([Lift::Dip])
@@ -94,7 +94,7 @@ const fn attempt(lift: Lift, number: u8) -> AttemptId {
 }
 
 #[test]
-fn per_lift_values() {
+fn checks_jump_against_rules_of_the_lift() {
     let rules = rules([Lift::Dip, Lift::Squat]);
     let second_attempt = |lift| {
         let attempts = declared(attempt(lift, 1), Mass::from_grams(100_000));
@@ -116,7 +116,7 @@ fn per_lift_values() {
 }
 
 #[test]
-fn two_meets_with_different_rules() {
+fn checks_attempt_count_against_rules_of_the_meet() {
     let three_attempts = rules([Lift::Dip]);
     let two_attempts = Rules {
         attempts_per_lift: NonZeroU8::new(2).unwrap(),

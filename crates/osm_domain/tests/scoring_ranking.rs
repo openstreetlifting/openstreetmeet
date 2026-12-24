@@ -86,7 +86,7 @@ fn full_total() -> Format {
 }
 
 #[test]
-fn total() {
+fn sums_best_lifts() {
     let table = table([
         (Lift::MuscleUp, 1, 20_000, GOOD),
         (Lift::Pull, 1, 55_000, GOOD),
@@ -103,7 +103,7 @@ fn total() {
 }
 
 #[test]
-fn bodyweight_muscle_up() {
+fn counts_bodyweight_muscle_up() {
     let table = table([
         (Lift::MuscleUp, 1, 0, GOOD),
         (Lift::Pull, 1, 60_000, GOOD),
@@ -118,7 +118,7 @@ fn bodyweight_muscle_up() {
 }
 
 #[test]
-fn three_failed_dips() {
+fn gives_no_total_or_place_after_three_failed_dips() {
     let table = table([
         (Lift::MuscleUp, 1, 20_000, GOOD),
         (Lift::Pull, 1, 60_000, GOOD),
@@ -135,7 +135,7 @@ fn three_failed_dips() {
 }
 
 #[test]
-fn single_lift_meet_total() {
+fn totals_single_lift_format() {
     let table = table([(Lift::Pull, 1, 50_000, GOOD), (Lift::Pull, 2, 60_000, GOOD)]);
 
     let format = Format::new([Lift::Pull]).unwrap();
@@ -144,7 +144,7 @@ fn single_lift_meet_total() {
 }
 
 #[test]
-fn pull_and_dip_meet_total() {
+fn totals_partial_format() {
     let table = table([(Lift::Pull, 1, 60_000, GOOD), (Lift::Dip, 1, 100_000, GOOD)]);
 
     let format = Format::new([Lift::Pull, Lift::Dip]).unwrap();
@@ -153,7 +153,7 @@ fn pull_and_dip_meet_total() {
 }
 
 #[test]
-fn class_ranking() {
+fn ranks_class_by_descending_total() {
     let places = pull_places(&[
         (men_73(1), 425_000),
         (men_73(2), 358_750),

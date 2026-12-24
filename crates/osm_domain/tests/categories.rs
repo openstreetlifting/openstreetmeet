@@ -53,7 +53,7 @@ fn order(assigned: Option<Flight>, flight: Flight) -> Vec<AttemptId> {
 }
 
 #[test]
-fn entry_placed_in_a_flight() {
+fn lists_entry_only_in_its_flight() {
     assert_eq!(order(Some(FLIGHT), FLIGHT), [OPENER]);
 
     let next_day = NonZeroU8::new(2).unwrap();
@@ -76,6 +76,6 @@ fn entry_placed_in_a_flight() {
 }
 
 #[test]
-fn entry_without_a_flight() {
+fn omits_entry_without_flight() {
     assert_eq!(order(None, FLIGHT), []);
 }

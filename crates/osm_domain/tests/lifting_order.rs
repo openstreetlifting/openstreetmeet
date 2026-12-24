@@ -91,7 +91,7 @@ fn order_entries(
 }
 
 #[test]
-fn round_order() {
+fn orders_round_by_ascending_load() {
     let order = order(
         Lift::Dip,
         [declared(dip(A, 1), 40.0), declared(dip(B, 1), 30.0)],
@@ -100,7 +100,7 @@ fn round_order() {
 }
 
 #[test]
-fn next_round_waits() {
+fn finishes_round_before_starting_next() {
     let order = order(
         Lift::Dip,
         [
@@ -114,7 +114,7 @@ fn next_round_waits() {
 }
 
 #[test]
-fn correction_reorders() {
+fn reorders_after_load_correction() {
     let order = order(
         Lift::Dip,
         [
@@ -130,7 +130,7 @@ fn correction_reorders() {
 }
 
 #[test]
-fn name_as_last_resort() {
+fn breaks_remaining_ties_by_name() {
     let order = order(
         Lift::Dip,
         [declared(dip(B, 1), 40.0), declared(dip(A, 1), 40.0)],
@@ -139,7 +139,7 @@ fn name_as_last_resort() {
 }
 
 #[test]
-fn skipped_attempt() {
+fn omits_athlete_who_skips_attempt() {
     let order = order(
         Lift::Dip,
         [
@@ -154,7 +154,7 @@ fn skipped_attempt() {
 }
 
 #[test]
-fn undeclared_attempt() {
+fn omits_undeclared_attempt() {
     let order = order(
         Lift::Dip,
         [declared(dip(A, 1), 40.0), judged(dip(A, 1), GOOD)],
@@ -163,7 +163,7 @@ fn undeclared_attempt() {
 }
 
 #[test]
-fn three_failed_dips() {
+fn keeps_athlete_after_three_failed_dips() {
     let squat = attempt(A, Lift::Squat, 1);
     let failed_dips = (1..=3).flat_map(|number| {
         [
@@ -176,7 +176,7 @@ fn three_failed_dips() {
 }
 
 #[test]
-fn bodyweight_decides() {
+fn breaks_ties_by_bodyweight() {
     let order = order_entries(
         &[entry(A, "Zimmer", 70.0), entry(B, "Bauer", 75.0)],
         &[OrderTieBreak::Bodyweight],
@@ -202,7 +202,7 @@ fn missing_bodyweight_comes_last() {
 }
 
 #[test]
-fn previous_order_decides() {
+fn breaks_ties_by_previous_order() {
     let order = order_with(
         &[OrderTieBreak::PreviousOrder, OrderTieBreak::Bodyweight],
         Lift::Dip,
@@ -219,7 +219,7 @@ fn previous_order_decides() {
 }
 
 #[test]
-fn previous_order_of_an_unfinished_round() {
+fn uses_pending_order_when_previous_round_is_unfinished() {
     let order = order_with(
         &[OrderTieBreak::PreviousOrder],
         Lift::Dip,
@@ -234,7 +234,7 @@ fn previous_order_of_an_unfinished_round() {
 }
 
 #[test]
-fn previous_attempt_skipped() {
+fn places_skipped_previous_attempt_last() {
     let order = order_with(
         &[OrderTieBreak::PreviousOrder],
         Lift::Dip,
@@ -249,7 +249,7 @@ fn previous_attempt_skipped() {
 }
 
 #[test]
-fn two_categories_in_one_flight() {
+fn ignores_weight_class_within_flight() {
     let c = EntryId(3);
     let lighter_class = Entry {
         weight_class: WeightClass::UpTo(Mass::from_grams(66_000)),
@@ -273,7 +273,7 @@ fn two_categories_in_one_flight() {
 }
 
 #[test]
-fn athlete_not_ready() {
+fn keeps_order_when_another_lifter_is_selected() {
     let order = order(
         Lift::Dip,
         [declared(dip(A, 1), 40.0), declared(dip(B, 1), 45.0)],
