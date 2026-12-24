@@ -1,6 +1,7 @@
 mod common;
 mod fixtures;
 
+use chrono::NaiveDate;
 use std::collections::HashMap;
 
 use fixtures::{ALVES, BAUER, COSTA, DUPONT, EVANS, FLIGHT_A, FLIGHT_B, kg, reference_meet};
@@ -92,8 +93,14 @@ fn validates_reference_meet_declarations() {
 #[test]
 fn validates_reference_meet_entries() {
     let meet = reference_meet();
+    let meet_date = NaiveDate::from_ymd_opt(2027, 3, 1).unwrap();
     for entry in &meet.entries {
-        assert_eq!(validate_entry(entry, &meet.rules), Ok(()), "{}", entry.name);
+        assert_eq!(
+            validate_entry(entry, &meet.rules, meet_date),
+            Ok(()),
+            "{}",
+            entry.name
+        );
         assert!(!entry.is_out_of_class(&meet.rules), "{}", entry.name);
     }
 }

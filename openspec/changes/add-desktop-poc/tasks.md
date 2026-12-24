@@ -30,10 +30,10 @@
 ## 3. Setup and registration
 
 - [ ] 3.1 Build the meet setup page (preset picker, contested lifts, rules
-      editor including tolerances, age reference, appeals per athlete and no
-      lift reasons, classes, divisions with age ranges, plates, unit, platform
-      number); verify applying each preset fills the form, and the
-      preset-and-custom-reasons scenario
+      editor including tolerances, appeals per athlete and no lift reasons,
+      classes, divisions with age ranges, plates, unit, platform number); verify
+      applying each preset fills the form, and the preset-and-custom-reasons
+      scenario
 - [ ] 3.2 Build manual registration with duplicate warning; verify the add,
       too-old-for-the-division and duplicate scenarios
 - [ ] 3.3 Document the CSV template, then build CSV import with per-row errors;

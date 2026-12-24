@@ -31,6 +31,11 @@ from those definitions.
   their sex
 - **THEN** the assignment is refused
 
+#### Scenario: Unknown division
+
+- **WHEN** an athlete is assigned a division the meet does not define
+- **THEN** the assignment is refused
+
 ### Requirement: Weight class bounds
 
 A weight class SHALL have an upper limit, except the open top class ("+x kg"),
@@ -95,22 +100,15 @@ every ranking.
 
 A division SHALL have a name and MAY have an age range. An age range SHALL
 include its lower bound and exclude its upper bound; an open range has no
-upper bound. The rules SHALL set how age is computed: from the date of birth on
-the meet date, or as the meet year minus the birth year. The system SHALL
-refuse to assign an athlete to a division whose age range does not contain
+upper bound. An athlete's age SHALL be their age on the meet date. The system
+SHALL refuse to assign an athlete to a division whose age range does not contain
 their age.
 
 #### Scenario: Age at a shared bound
 
 - **WHEN** the divisions are Elite Open (18 to 35) and Elite Master (35 and up),
-  age is computed on the meet date, and an athlete turns 35 before the meet
+  and an athlete turns 35 on the meet date
 - **THEN** the athlete can enter Elite Master and is refused in Elite Open
-
-#### Scenario: Age by birth year
-
-- **WHEN** age is computed by birth year, the meet is on 2027-03-01, and an
-  athlete was born on 1992-12-31
-- **THEN** the athlete's age is 35
 
 ### Requirement: Guest athletes
 
