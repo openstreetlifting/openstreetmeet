@@ -64,9 +64,9 @@ Each slice delivers one behavior end to end through the public API of
       Third squat changed three times, Proposed attempt confirmed, Forced
       declaration, Override without a name, Two meets with different rules, Load
       below the round, Round of another flight, Judged attempt forced
-- [ ] 3.2 Propose the next attempt and raise identical record attempts from
+- [x] 3.2 Propose the next attempt and raise identical record attempts from
       the log. Scenarios: After a no lift, Second record attempt bumped, Bump
-      undone by a correction
+      undone by a correction, Bump kept once lifted, Record of another category
 
 ## 4. Weigh-in and categories
 

@@ -63,7 +63,9 @@ fn keeps_recorded_reason_when_rules_change() {
         .insert(Lift::Dip, vec!["Shoulder depth".to_owned()]);
 
     assert_eq!(
-        AttemptTable::from_events(&events).get(attempt).judgment,
+        AttemptTable::from_events(&[], &rules, &events)
+            .get(attempt)
+            .judgment,
         Some(Judgment::NoLift {
             reason: Some("Depth".to_owned())
         })
@@ -71,18 +73,22 @@ fn keeps_recorded_reason_when_rules_change() {
 }
 
 fn declared(attempt: AttemptId, load: Mass) -> AttemptTable {
-    AttemptTable::from_events(&[Event {
-        id: EventId {
-            platform: 1,
-            seq: 1,
-        },
-        timestamp_ms: 0,
-        kind: EventKind::Declared(Declaration {
-            attempt,
-            load,
-            record_attempt: false,
-        }),
-    }])
+    AttemptTable::from_events(
+        &[],
+        &rules([Lift::Dip]),
+        &[Event {
+            id: EventId {
+                platform: 1,
+                seq: 1,
+            },
+            timestamp_ms: 0,
+            kind: EventKind::Declared(Declaration {
+                attempt,
+                load,
+                record_attempt: false,
+            }),
+        }],
+    )
 }
 
 const fn attempt(lift: Lift, number: u8) -> AttemptId {

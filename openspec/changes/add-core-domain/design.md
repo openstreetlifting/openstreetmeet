@@ -92,8 +92,9 @@ rulebooks.
 **Derived values stay derived.** The record raise (identical record attempts),
 the appeals left and the "review this declaration" flag after a reversed
 judgment are computed by the fold, never stored as events, so a correction
-upstream updates them. Validation runs at declaration time against the rules in
-force then; a rule change never re-validates accepted declarations.
+upstream updates them. A raised attempt keeps its load once judged, since that
+is what was on the belt or bar. Validation runs at declaration time against the
+rules in force then; a rule change never re-validates accepted declarations.
 
 **Weigh-in and divisions as data.** `Rules` holds `upper_tolerance: Mass` and
 `lower_tolerance: Option<Mass>` (`None` = lower bound not checked), and

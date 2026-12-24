@@ -1,6 +1,9 @@
+mod common;
+
 use std::collections::HashMap;
 use std::num::NonZeroU8;
 
+use common::rules;
 use osm_domain::{
     AttemptId, AttemptTable, Declaration, Entry, EntryId, Event, EventId, EventKind, Format,
     Judgment, Lift, Mass, Sex, WeightClass, class_places,
@@ -41,7 +44,7 @@ fn replay(kinds: impl IntoIterator<Item = EventKind>) -> AttemptTable {
             kind,
         })
         .collect();
-    AttemptTable::from_events(&events)
+    AttemptTable::from_events(&[], &rules(full_total().lifts().iter().copied()), &events)
 }
 
 fn men_73(id: u32) -> Entry {

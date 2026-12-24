@@ -147,12 +147,14 @@ equal to one of the rules' record micro-jumps.
 
 ### Requirement: Identical record attempts
 
-When two athletes declare a record attempt at the same load and the first is
-judged good, the system SHALL raise the second athlete's declaration by the
-lift's minimum jump. The raise SHALL be computed from the log, not recorded as
+When two athletes of the same platform, sex, weight class and division declare a
+record attempt at the same load in a lift and the first is judged good, the
+system SHALL raise the second athlete's declaration by the lift's minimum jump.
+The raise SHALL be computed from the log, not recorded as
 an event: if the first athlete's judgment is later corrected to "no lift", the
 second declaration SHALL return to its declared load. The raise SHALL not count
-as a change of the second declaration.
+as a change of the second declaration. Once the second attempt is judged, it
+SHALL keep the load it was lifted at.
 
 #### Scenario: Second record attempt bumped
 
@@ -165,6 +167,18 @@ as a change of the second declaration.
 - **WHEN** B's record pull was raised to 61.25 kg after A's good lift and A's
   judgment is corrected to "no lift"
 - **THEN** B's declaration reads 60 kg again
+
+#### Scenario: Bump kept once lifted
+
+- **WHEN** B's record pull was raised to 61.25 kg and judged, and A's judgment is
+  then corrected to "no lift"
+- **THEN** B's attempt still reads 61.25 kg
+
+#### Scenario: Record of another category
+
+- **WHEN** A and B both declare 60 kg record pulls in different weight classes,
+  and A's is judged good
+- **THEN** B's declaration stays at 60 kg
 
 ### Requirement: Default next attempt
 
