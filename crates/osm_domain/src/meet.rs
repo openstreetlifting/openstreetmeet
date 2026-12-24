@@ -1,6 +1,8 @@
 use std::num::NonZeroU8;
 
-use crate::Mass;
+use thiserror::Error;
+
+use crate::{Mass, Rules};
 
 /// Identifies an athlete's entry in a meet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -21,6 +23,55 @@ pub enum WeightClass {
     UpTo(Mass),
     /// Above a bodyweight, such as +101 kg.
     Over(Mass),
+}
+
+/// The weight classes of a sex.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct WeightClasses(Vec<Mass>);
+
+impl WeightClasses {
+    /// Creates a class for each upper limit, and an open class above the last.
+    ///
+    /// Limits are sorted and duplicates are removed. There are no classes if
+    /// there are no limits.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use osm_domain::{Mass, WeightClass, WeightClasses};
+    ///
+    /// let [light, heavy] = [66_000, 73_000].map(Mass::from_grams);
+    /// let classes = WeightClasses::new([heavy, light]);
+    ///
+    /// assert!(classes.iter().eq([
+    ///     WeightClass::UpTo(light),
+    ///     WeightClass::UpTo(heavy),
+    ///     WeightClass::Over(heavy),
+    /// ]));
+    /// ```
+    #[must_use]
+    pub fn new(upper_limits: impl IntoIterator<Item = Mass>) -> Self {
+        let mut limits: Vec<_> = upper_limits.into_iter().collect();
+        limits.sort_unstable();
+        limits.dedup();
+        Self(limits)
+    }
+
+    /// Returns the classes, from the lightest to the heaviest.
+    pub fn iter(&self) -> impl Iterator<Item = WeightClass> {
+        let open = self.0.last().copied().map(WeightClass::Over);
+        self.0.iter().copied().map(WeightClass::UpTo).chain(open)
+    }
+
+    /// Returns the bodyweight an athlete of the class must exceed, or `None` if
+    /// the class has no lower limit.
+    #[must_use]
+    pub fn lower_limit(&self, class: WeightClass) -> Option<Mass> {
+        match class {
+            WeightClass::UpTo(limit) => self.0.iter().copied().rfind(|&below| below < limit),
+            WeightClass::Over(limit) => Some(limit),
+        }
+    }
 }
 
 /// A group of athletes who lift together.
@@ -44,4 +95,29 @@ pub struct Entry {
     pub bodyweight: Option<Mass>,
     /// The flight the athlete lifts in, or `None` if not assigned yet.
     pub flight: Option<Flight>,
+}
+
+/// The reason an entry does not fit the meet.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
+pub enum EntryError {
+    /// The meet does not define the weight class for the athlete's sex.
+    #[error("the meet has no such weight class for this sex")]
+    UnknownWeightClass,
+}
+
+/// Checks that an athlete may compete in the category they entered.
+///
+/// # Errors
+///
+/// Returns an error if the rules do not define the category.
+pub fn validate_entry(entry: &Entry, rules: &Rules) -> Result<(), EntryError> {
+    let has_class = rules
+        .weight_classes
+        .get(&entry.sex)
+        .is_some_and(|classes| classes.iter().any(|class| class == entry.weight_class));
+    if has_class {
+        Ok(())
+    } else {
+        Err(EntryError::UnknownWeightClass)
+    }
 }

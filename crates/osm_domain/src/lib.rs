@@ -15,7 +15,9 @@ pub use event::{
     OverrideError,
 };
 pub use mass::{Mass, MassError};
-pub use meet::{Entry, EntryId, Flight, Sex, WeightClass};
+pub use meet::{
+    Entry, EntryError, EntryId, Flight, Sex, WeightClass, WeightClasses, validate_entry,
+};
 pub use order::{current_attempt, lifting_order};
 pub use proposal::proposed_load;
 pub use ranking::class_places;

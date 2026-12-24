@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::num::NonZeroU8;
 use std::ops::Index;
 
-use crate::Mass;
+use crate::{Mass, Sex, WeightClasses};
 
 /// A competition lift.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -95,6 +95,8 @@ pub struct Rules {
     pub decrease_allowed: bool,
     /// Whether an athlete may declare less than a load already lifted in the round.
     pub round_decrease_allowed: bool,
+    /// The weight classes of each sex.
+    pub weight_classes: HashMap<Sex, WeightClasses>,
     /// The reasons offered for a no lift, per lift.
     pub no_lift_reasons: HashMap<Lift, Vec<String>>,
     /// The criteria that break ties in the lifting order, most important first.

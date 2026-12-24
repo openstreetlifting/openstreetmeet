@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::num::NonZeroU8;
 
-use osm_domain::{Format, Lift, LiftRules, Mass, PerLift, Rules};
+use osm_domain::{Format, Lift, LiftRules, Mass, PerLift, Rules, Sex, WeightClasses};
 
 /// Returns rules with three attempts per lift, no tie-breaks and no decrease.
 pub fn rules(lifts: impl IntoIterator<Item = Lift>) -> Rules {
@@ -27,7 +27,16 @@ pub fn rules(lifts: impl IntoIterator<Item = Lift>) -> Rules {
         },
         decrease_allowed: false,
         round_decrease_allowed: false,
+        weight_classes: HashMap::from([
+            (Sex::F, weight_classes([52, 57, 63, 70])),
+            (Sex::M, weight_classes([66, 73, 80, 87, 94, 101])),
+        ]),
         no_lift_reasons: HashMap::new(),
         lifting_order_tie_breaks: Vec::new(),
     }
+}
+
+fn weight_classes(limits_kg: impl IntoIterator<Item = i32>) -> WeightClasses {
+    let limits = limits_kg.into_iter().map(|kg| Mass::from_grams(kg * 1_000));
+    WeightClasses::new(limits)
 }
