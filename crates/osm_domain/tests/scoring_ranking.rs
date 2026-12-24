@@ -7,7 +7,7 @@ use chrono::NaiveDate;
 use common::rules;
 use osm_domain::{
     AttemptId, AttemptTable, Declaration, Entry, EntryId, Event, EventId, EventKind, Format,
-    Judgment, Lift, Mass, Sex, WeightClass, class_places,
+    Judgment, Lift, Mass, RankTieBreak, Rules, Sex, WeightClass, class_places,
 };
 
 const ATHLETE: EntryId = EntryId(1);
@@ -63,8 +63,16 @@ fn men_73(id: u32) -> Entry {
     }
 }
 
-/// Ranks a pull-only meet where each entry made one good pull.
+/// Ranks a pull-only meet without tie-breaks.
 fn pull_places(results: &[(Entry, i32)]) -> HashMap<EntryId, usize> {
+    break_pull_ties(results, &[])
+}
+
+/// Ranks a pull-only meet where each entry made one good pull.
+fn break_pull_ties(
+    results: &[(Entry, i32)],
+    tie_breaks: &[RankTieBreak],
+) -> HashMap<EntryId, usize> {
     let table = replay(results.iter().flat_map(|(entry, grams)| {
         let attempt = AttemptId {
             entry: entry.id,
@@ -85,7 +93,11 @@ fn pull_places(results: &[(Entry, i32)]) -> HashMap<EntryId, usize> {
         ]
     }));
     let entries: Vec<_> = results.iter().map(|(entry, _)| entry.clone()).collect();
-    class_places(&entries, &table, &rules([Lift::Pull]))
+    let rules = Rules {
+        ranking_tie_breaks: tie_breaks.to_vec(),
+        ..rules([Lift::Pull])
+    };
+    class_places(&entries, &table, &rules)
 }
 
 fn full_total() -> Format {
@@ -197,18 +209,56 @@ fn categories_are_ranked_apart() {
     assert_eq!(places, (1..=4).map(|id| (EntryId(id), 1)).collect());
 }
 
+fn weighed(id: u32, grams: i32) -> Entry {
+    Entry {
+        bodyweight: Some(Mass::from_grams(grams)),
+        ..men_73(id)
+    }
+}
+
 #[test]
-fn equal_totals_share_a_place() {
+fn shares_place_without_tie_breaks() {
     let places = pull_places(&[
-        (men_73(1), 60_000),
-        (men_73(2), 60_000),
-        (men_73(3), 50_000),
+        (weighed(1, 72_400), 60_000),
+        (weighed(2, 72_900), 60_000),
+        (weighed(3, 71_000), 50_000),
     ]);
 
     assert_eq!(
         places,
         HashMap::from([(EntryId(1), 1), (EntryId(2), 1), (EntryId(3), 3)])
     );
+}
+
+#[test]
+fn ranks_lighter_athlete_first_at_equal_totals() {
+    let results = [
+        (weighed(1, 72_900), 60_000),
+        (weighed(2, 72_400), 60_000),
+        (weighed(3, 71_000), 50_000),
+    ];
+    let places = break_pull_ties(&results, &[RankTieBreak::Bodyweight]);
+
+    assert_eq!(
+        places,
+        HashMap::from([(EntryId(2), 1), (EntryId(1), 2), (EntryId(3), 3)])
+    );
+}
+
+#[test]
+fn shares_place_at_equal_totals_and_bodyweights() {
+    let results = [(weighed(1, 72_400), 60_000), (weighed(2, 72_400), 60_000)];
+    let places = break_pull_ties(&results, &[RankTieBreak::Bodyweight]);
+
+    assert_eq!(places, HashMap::from([(EntryId(1), 1), (EntryId(2), 1)]));
+}
+
+#[test]
+fn ranks_unweighed_athlete_last_at_equal_totals() {
+    let results = [(men_73(1), 60_000), (weighed(2, 72_400), 60_000)];
+    let places = break_pull_ties(&results, &[RankTieBreak::Bodyweight]);
+
+    assert_eq!(places, HashMap::from([(EntryId(2), 1), (EntryId(1), 2)]));
 }
 
 #[test]

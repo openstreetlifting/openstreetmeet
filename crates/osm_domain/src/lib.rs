@@ -22,5 +22,5 @@ pub use meet::{
 pub use order::{current_attempt, lifting_order};
 pub use proposal::proposed_load;
 pub use ranking::class_places;
-pub use rules::{Format, Lift, LiftRules, OrderTieBreak, PerLift, Rules};
+pub use rules::{Format, Lift, LiftRules, OrderTieBreak, PerLift, RankTieBreak, Rules};
 pub use validate::{RuleViolation, validate_declaration};

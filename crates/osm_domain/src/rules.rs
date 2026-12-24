@@ -45,6 +45,13 @@ pub enum OrderTieBreak {
     PreviousOrder,
 }
 
+/// A criterion that separates athletes with equal totals in the ranking.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RankTieBreak {
+    /// The lighter athlete places first.
+    Bodyweight,
+}
+
 /// A value for each competition lift, indexed by [`Lift`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PerLift<T> {
@@ -108,4 +115,6 @@ pub struct Rules {
     pub no_lift_reasons: HashMap<Lift, Vec<String>>,
     /// The criteria that break ties in the lifting order, most important first.
     pub lifting_order_tie_breaks: Vec<OrderTieBreak>,
+    /// The criteria that break ties in the ranking, most important first.
+    pub ranking_tie_breaks: Vec<RankTieBreak>,
 }
