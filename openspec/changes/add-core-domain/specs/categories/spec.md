@@ -71,6 +71,11 @@ tolerance, the lower limit SHALL not be checked.
 - **WHEN** the lower tolerance is 0.1 kg and an athlete in -73 weighs 66 kg
 - **THEN** the athlete is in class
 
+#### Scenario: Lower limit without tolerance
+
+- **WHEN** the lower tolerance is 0 kg and an athlete in -73 weighs 66 kg
+- **THEN** the athlete is out of class
+
 #### Scenario: Lower bound not checked
 
 - **WHEN** the rules set no lower tolerance and an athlete in -73 weighs 60 kg

@@ -94,5 +94,6 @@ fn validates_reference_meet_entries() {
     let meet = reference_meet();
     for entry in &meet.entries {
         assert_eq!(validate_entry(entry, &meet.rules), Ok(()), "{}", entry.name);
+        assert!(!entry.is_out_of_class(&meet.rules), "{}", entry.name);
     }
 }

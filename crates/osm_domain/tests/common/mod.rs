@@ -31,6 +31,8 @@ pub fn rules(lifts: impl IntoIterator<Item = Lift>) -> Rules {
             (Sex::F, weight_classes([52, 57, 63, 70])),
             (Sex::M, weight_classes([66, 73, 80, 87, 94, 101])),
         ]),
+        upper_tolerance: Mass::from_grams(100),
+        lower_tolerance: None,
         no_lift_reasons: HashMap::new(),
         lifting_order_tie_breaks: Vec::new(),
     }

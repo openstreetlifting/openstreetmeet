@@ -5,7 +5,7 @@ use std::num::NonZeroU8;
 use common::rules;
 use osm_domain::{
     AttemptId, AttemptTable, Declaration, Entry, EntryError, EntryId, Event, EventId, EventKind,
-    Flight, Lift, Mass, Sex, WeightClass, WeightClasses, lifting_order, validate_entry,
+    Flight, Lift, Mass, Rules, Sex, WeightClass, WeightClasses, lifting_order, validate_entry,
 };
 
 const FLIGHT: Flight = Flight {
@@ -128,4 +128,51 @@ fn sorts_weight_classes_and_adds_open_class() {
     let classes = WeightClasses::new([73, 66, 73].map(|kg| Mass::from_grams(kg * 1_000)));
     assert!(classes.iter().eq([up_to(66), up_to(73), over(73)]));
     assert_eq!(WeightClasses::new([]).iter().count(), 0);
+}
+
+/// Returns whether a man of the given bodyweight is out of a class.
+fn is_out_of_class(class: WeightClass, lower_tolerance: Option<i32>, grams: i32) -> bool {
+    let rules = Rules {
+        lower_tolerance: lower_tolerance.map(Mass::from_grams),
+        ..rules([Lift::Pull])
+    };
+    let entry = Entry {
+        bodyweight: Some(Mass::from_grams(grams)),
+        ..athlete(Sex::M, class)
+    };
+    entry.is_out_of_class(&rules)
+}
+
+#[test]
+fn excludes_bodyweight_above_upper_tolerance() {
+    assert!(!is_out_of_class(up_to(73), None, 73_100));
+    assert!(is_out_of_class(up_to(73), None, 73_200));
+}
+
+#[test]
+fn excludes_bodyweight_below_lower_tolerance() {
+    assert!(!is_out_of_class(up_to(73), Some(100), 66_000));
+    assert!(is_out_of_class(up_to(73), Some(100), 65_900));
+}
+
+#[test]
+fn excludes_lower_limit_without_margin() {
+    assert!(is_out_of_class(up_to(73), Some(0), 66_000));
+    assert!(!is_out_of_class(up_to(73), Some(0), 66_050));
+}
+
+#[test]
+fn ignores_lower_limit_without_lower_tolerance() {
+    assert!(!is_out_of_class(up_to(73), None, 60_000));
+}
+
+#[test]
+fn accepts_any_heavier_bodyweight_in_open_class() {
+    assert!(!is_out_of_class(over(101), Some(0), 150_000));
+    assert!(is_out_of_class(over(101), Some(0), 101_000));
+}
+
+#[test]
+fn keeps_athlete_in_class_until_weighed() {
+    assert!(!athlete(Sex::M, up_to(73)).is_out_of_class(&rules([Lift::Pull])));
 }

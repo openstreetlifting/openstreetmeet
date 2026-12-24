@@ -97,6 +97,37 @@ pub struct Entry {
     pub flight: Option<Flight>,
 }
 
+impl Entry {
+    /// Returns whether the athlete was weighed outside their weight class,
+    /// tolerances included.
+    ///
+    /// An athlete who is not weighed yet is not out of class.
+    #[must_use]
+    pub fn is_out_of_class(&self, rules: &Rules) -> bool {
+        self.bodyweight.is_some_and(|bodyweight| {
+            self.is_too_heavy(bodyweight, rules) || self.is_too_light(bodyweight, rules)
+        })
+    }
+
+    fn is_too_heavy(&self, bodyweight: Mass, rules: &Rules) -> bool {
+        match self.weight_class {
+            WeightClass::UpTo(limit) => bodyweight > limit + rules.upper_tolerance,
+            WeightClass::Over(_) => false,
+        }
+    }
+
+    fn is_too_light(&self, bodyweight: Mass, rules: &Rules) -> bool {
+        let lower_limit = rules
+            .weight_classes
+            .get(&self.sex)
+            .and_then(|classes| classes.lower_limit(self.weight_class));
+        match (lower_limit, rules.lower_tolerance) {
+            (Some(limit), Some(tolerance)) => bodyweight <= limit - tolerance,
+            _ => false,
+        }
+    }
+}
+
 /// The reason an entry does not fit the meet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
 pub enum EntryError {

@@ -97,6 +97,11 @@ pub struct Rules {
     pub round_decrease_allowed: bool,
     /// The weight classes of each sex.
     pub weight_classes: HashMap<Sex, WeightClasses>,
+    /// How far above the upper limit of their class an athlete may weigh.
+    pub upper_tolerance: Mass,
+    /// How far below the lower limit of their class an athlete may weigh, or
+    /// `None` if the lower limit is not checked.
+    pub lower_tolerance: Option<Mass>,
     /// The reasons offered for a no lift, per lift.
     pub no_lift_reasons: HashMap<Lift, Vec<String>>,
     /// The criteria that break ties in the lifting order, most important first.
