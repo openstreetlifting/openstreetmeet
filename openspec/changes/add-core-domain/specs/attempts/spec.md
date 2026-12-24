@@ -240,12 +240,12 @@ its load and the changes already used.
 ### Requirement: Appeals
 
 The rules SHALL set how many appeals each athlete has for the meet. An athlete
-SHALL be able to appeal only the judgment of one of their own attempts. An
-appeal SHALL use one of the athlete's appeals; when the jury reverses the
-judgment, the appeal SHALL be given back. The system SHALL refuse an appeal
-from an athlete with none left. The officials SHALL decide whether an appeal is
-admissible (referee votes, deadline); the system SHALL not check it and keeps
-the appeal's timestamp.
+SHALL be able to appeal only a no lift on one of their own attempts. An appeal
+SHALL use one of the athlete's appeals; when the jury reverses the judgment, the
+appeal SHALL be given back. The system SHALL refuse an appeal from an athlete
+with none left. The officials SHALL decide whether an appeal is admissible
+(referee votes, deadline); the system SHALL not check it and keeps the appeal's
+timestamp.
 
 #### Scenario: Successful appeal
 
@@ -262,6 +262,11 @@ the appeal's timestamp.
 #### Scenario: No appeal left
 
 - **WHEN** an athlete with no appeal left challenges a judgment
+- **THEN** the appeal is refused
+
+#### Scenario: Appeal of a good lift
+
+- **WHEN** an athlete challenges an attempt judged good or not judged yet
 - **THEN** the appeal is refused
 
 ### Requirement: Jury override

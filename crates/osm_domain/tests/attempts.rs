@@ -6,9 +6,9 @@ use std::num::NonZeroU8;
 use chrono::NaiveDate;
 use common::rules;
 use osm_domain::{
-    Attempt, AttemptId, AttemptTable, Declaration, Entry, EntryId, Event, EventId, EventKind,
-    Flight, Judgment, Lift, Mass, Override, OverrideError, RuleViolation, Rules, Sex, WeightClass,
-    proposed_load, validate_declaration,
+    AppealError, Attempt, AttemptId, AttemptTable, Declaration, Entry, EntryId, Event, EventId,
+    EventKind, Flight, Judgment, Lift, Mass, Override, OverrideError, RuleViolation, Rules, Sex,
+    WeightClass, proposed_load, validate_appeal, validate_declaration,
 };
 
 const fn attempt(lift: Lift, number: u8) -> AttemptId {
@@ -65,6 +65,7 @@ fn applies_judgment_correction() {
                 platform: 1,
                 seq: 2,
             }),
+            rejected_appeals: 0,
         }
     );
 }
@@ -657,6 +658,7 @@ fn keeps_load_and_changes_after_granting_retake() {
             declarations: 1,
             judgment: None,
             judged_at: None,
+            rejected_appeals: 0,
         }
     );
 }
@@ -675,4 +677,78 @@ fn replaces_result_with_retake() {
     let events = log(dips_with_retake().into_iter().chain([judged]));
     assert_eq!(table(&events).get(dip).judgment, Some(Judgment::GoodLift));
     assert_eq!(best_dip(&events), Some(Mass::from_grams(45_000)));
+}
+
+const fn judged_dip(number: u8, judgment: Judgment) -> EventKind {
+    EventKind::Judged {
+        attempt: attempt(Lift::Dip, number),
+        judgment,
+    }
+}
+
+const fn appealed_dip(number: u8, granted: bool) -> EventKind {
+    EventKind::Appealed {
+        attempt: attempt(Lift::Dip, number),
+        granted,
+    }
+}
+
+const REFUSED: Judgment = Judgment::NoLift { reason: None };
+
+#[test]
+fn gives_appeal_back_when_granted() {
+    let attempts = table(&log([judged_dip(1, REFUSED), appealed_dip(1, true)]));
+
+    let dip = attempts.get(attempt(Lift::Dip, 1));
+    assert_eq!(dip.judgment, Some(Judgment::GoodLift));
+    assert_eq!(attempts.appeals_left(EntryId(1), &rules([Lift::Dip])), 1);
+}
+
+#[test]
+fn uses_up_lost_appeal() {
+    let no_lift = Judgment::NoLift {
+        reason: Some("Lockout".to_owned()),
+    };
+    let attempts = table(&log([
+        judged_dip(1, no_lift.clone()),
+        appealed_dip(1, false),
+    ]));
+    let rules = rules([Lift::Dip]);
+
+    let dip = attempts.get(attempt(Lift::Dip, 1));
+    assert_eq!(dip.judgment, Some(no_lift));
+    assert_eq!(attempts.appeals_left(EntryId(1), &rules), 0);
+    assert_eq!(attempts.appeals_left(EntryId(2), &rules), 1);
+}
+
+#[test]
+fn rejects_appeal_without_appeal_left() {
+    let attempts = table(&log([
+        judged_dip(1, REFUSED),
+        appealed_dip(1, false),
+        judged_dip(2, REFUSED),
+    ]));
+    let mut rules = rules([Lift::Dip]);
+    let second_dip = attempt(Lift::Dip, 2);
+
+    assert_eq!(
+        validate_appeal(&attempts, &rules, second_dip),
+        Err(AppealError::NoAppealLeft)
+    );
+    rules.appeals_per_athlete = 2;
+    assert_eq!(validate_appeal(&attempts, &rules, second_dip), Ok(()));
+}
+
+#[test]
+fn accepts_appeal_only_against_no_lift() {
+    let attempts = table(&log([
+        judged_dip(1, REFUSED),
+        judged_dip(2, Judgment::GoodLift),
+    ]));
+    let appeal =
+        |number| validate_appeal(&attempts, &rules([Lift::Dip]), attempt(Lift::Dip, number));
+
+    assert_eq!(appeal(1), Ok(()));
+    assert_eq!(appeal(2), Err(AppealError::NothingToAppeal));
+    assert_eq!(appeal(3), Err(AppealError::NothingToAppeal));
 }

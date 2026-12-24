@@ -3,7 +3,7 @@ use std::num::NonZeroU8;
 
 use thiserror::Error;
 
-use crate::{AttemptId, AttemptTable, Declaration, Entry, Mass, Rules};
+use crate::{AttemptId, AttemptTable, Declaration, Entry, Judgment, Mass, Rules};
 
 /// The rule a refused declaration breaks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
@@ -133,4 +133,41 @@ fn heaviest_in_round(
         .filter(|attempt| attempt.judgment.is_some())
         .filter_map(|attempt| attempt.load)
         .max()
+}
+
+/// An error returned when an athlete cannot appeal.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
+pub enum AppealError {
+    /// The attempt is a good lift or is not judged yet.
+    #[error("only a no lift can be appealed")]
+    NothingToAppeal,
+    /// The athlete has used all their appeals.
+    #[error("the athlete has no appeal left")]
+    NoAppealLeft,
+}
+
+/// Checks that an athlete can appeal the judgment of an attempt.
+///
+/// The referees' votes and the deadline are not checked: the officials decide
+/// whether the appeal is admissible.
+///
+/// # Errors
+///
+/// Returns [`AppealError::NothingToAppeal`] if the attempt is not a no lift, and
+/// [`AppealError::NoAppealLeft`] if the athlete has used all their appeals.
+pub fn validate_appeal(
+    attempts: &AttemptTable,
+    rules: &Rules,
+    attempt: AttemptId,
+) -> Result<(), AppealError> {
+    if !matches!(
+        attempts.get(attempt).judgment,
+        Some(Judgment::NoLift { .. })
+    ) {
+        return Err(AppealError::NothingToAppeal);
+    }
+    if attempts.appeals_left(attempt.entry, rules) == 0 {
+        return Err(AppealError::NoAppealLeft);
+    }
+    Ok(())
 }
