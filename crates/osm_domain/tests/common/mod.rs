@@ -39,6 +39,7 @@ pub fn rules(lifts: impl IntoIterator<Item = Lift>) -> Rules {
             .to_vec(),
         upper_tolerance: Mass::from_grams(100),
         lower_tolerance: None,
+        appeals_per_athlete: 1,
         no_lift_reasons: HashMap::new(),
         lifting_order_tie_breaks: Vec::new(),
         ranking_tie_breaks: Vec::new(),
