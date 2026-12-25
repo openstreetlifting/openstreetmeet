@@ -7,6 +7,8 @@ publish.workspace = true
 
 [dependencies]
 chrono.workspace = true
+osl_domain.workspace = true
+rust_decimal.workspace = true
 thiserror.workspace = true
 
 [lints]
