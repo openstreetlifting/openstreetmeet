@@ -58,8 +58,8 @@ score as openstreetlifting.org for the same total, bodyweight, sex and edition.
 ### Requirement: RIS applies to full-total men and women only
 
 The system SHALL compute RIS only for a full-total meet and only for athletes of
-sex M or F who are weighed. Other athletes SHALL keep their class ranking and
-SHALL have no RIS score.
+sex M or F. Other athletes SHALL keep their class ranking and SHALL have no RIS
+score.
 
 #### Scenario: Single-lift meet
 
@@ -135,10 +135,12 @@ later SHALL rank them like any other athlete.
 #### Scenario: Athlete not weighed
 
 - **WHEN** an athlete without a bodyweight has the best total of the class
-- **THEN** their total is shown, they hold no class place, no absolute place and
-  no RIS score, and first place goes to the best ranked weighed athlete
+- **THEN** their total is shown, they hold no place in their class or across
+  classes and have no RIS score, and first place goes to the best ranked weighed
+  athlete
 
 #### Scenario: Bodyweight entered late
 
-- **WHEN** that athlete is then weighed within their class
+- **WHEN** an athlete without a bodyweight has the best total of the class and
+  is then weighed within their class
 - **THEN** they take first place
