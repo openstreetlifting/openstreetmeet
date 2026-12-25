@@ -65,7 +65,7 @@ fn men_73(id: u32) -> Entry {
         date_of_birth: NaiveDate::default(),
         division: "Open".to_owned(),
         guest: false,
-        bodyweight: None,
+        bodyweight: Some(Mass::from_grams(73_000)),
         flight: None,
     }
 }
@@ -261,14 +261,6 @@ fn shares_place_at_equal_totals_and_bodyweights() {
 }
 
 #[test]
-fn ranks_unweighed_athlete_last_at_equal_totals() {
-    let results = [(men_73(1), 60_000), (weighed(2, 72_400), 60_000)];
-    let places = break_pull_ties(&results, &[RankTieBreak::Bodyweight]);
-
-    assert_eq!(places, HashMap::from([(EntryId(2), 1), (EntryId(1), 2)]));
-}
-
-#[test]
 fn leaves_guest_unranked() {
     let guest = Entry {
         guest: true,
@@ -288,6 +280,29 @@ fn leaves_out_of_class_athlete_unranked() {
     let places = pull_places(&[(too_heavy, 60_000), (men_73(2), 55_000)]);
 
     assert_eq!(places, HashMap::from([(EntryId(2), 1)]));
+}
+
+#[test]
+fn leaves_unweighed_athlete_unranked() {
+    let unweighed = Entry {
+        bodyweight: None,
+        ..men_73(1)
+    };
+    let places = pull_places(&[(unweighed, 60_000), (men_73(2), 55_000)]);
+
+    assert_eq!(places, HashMap::from([(EntryId(2), 1)]));
+}
+
+#[test]
+fn ranks_athlete_weighed_late() {
+    let mut late = Entry {
+        bodyweight: None,
+        ..men_73(1)
+    };
+    late.bodyweight = Some(Mass::from_grams(72_400));
+    let places = pull_places(&[(late, 60_000), (men_73(2), 55_000)]);
+
+    assert_eq!(places, HashMap::from([(EntryId(1), 1), (EntryId(2), 2)]));
 }
 
 const fn good_lift(entry: u32, lift: Lift, number: u8, grams: i32) -> [EventKind; 2] {

@@ -4,7 +4,6 @@ use std::hash::Hash;
 
 use rust_decimal::Decimal;
 
-use crate::order::compare_missing_last;
 use crate::{
     AttemptTable, Entry, EntryId, EventId, Mass, RankTieBreak, RankingFormula, Rules, ris_score,
 };
@@ -13,7 +12,8 @@ use crate::{
 /// class and division.
 ///
 /// Breaks ties with [`Rules::ranking_tie_breaks`]. Athletes who are still tied
-/// share a place. Leaves out guests and out-of-class athletes.
+/// share a place. Leaves out guests, out-of-class athletes and athletes who are
+/// not weighed yet.
 #[must_use]
 pub fn class_places(
     entries: &[Entry],
@@ -35,10 +35,10 @@ pub fn class_places(
 /// Ranks by [`Rules::ranking_formula`] and breaks ties with
 /// [`Rules::ranking_tie_breaks`]. Athletes who are still tied share a place.
 ///
-/// Leaves out guests, out-of-class athletes and athletes without a total. With
-/// [`RankingFormula::Ris`], also leaves out athletes who are not weighed yet or
-/// compete as [`Sex::Mx`](crate::Sex::Mx). Returns no places if the format does
-/// not have all four lifts.
+/// Leaves out guests, out-of-class athletes and athletes who are not weighed yet
+/// or have no total. With [`RankingFormula::Ris`], also leaves out athletes who
+/// compete as [`Sex::Mx`](crate::Sex::Mx), and returns no places if the format
+/// does not have all four lifts.
 #[must_use]
 pub fn cross_class_places(
     entries: &[Entry],
@@ -58,9 +58,9 @@ fn places<'a, G: Eq + Hash>(
     group_of: impl Fn(&'a Entry) -> G,
 ) -> HashMap<EntryId, usize> {
     let mut groups: HashMap<_, Vec<_>> = HashMap::new();
-    let ranked = entries
-        .iter()
-        .filter(|entry| !entry.guest && !entry.is_out_of_class(rules));
+    let ranked = entries.iter().filter(|entry| {
+        !entry.guest && entry.bodyweight.is_some() && !entry.is_out_of_class(rules)
+    });
     for entry in ranked {
         let score = attempts
             .total(entry.id, &rules.format)
@@ -114,9 +114,7 @@ fn break_tie(a: Contender, b: Contender, tie_breaks: &[RankTieBreak]) -> Orderin
     tie_breaks
         .iter()
         .map(|criterion| match criterion {
-            RankTieBreak::Bodyweight => {
-                compare_missing_last(a.entry.bodyweight, b.entry.bodyweight)
-            }
+            RankTieBreak::Bodyweight => a.entry.bodyweight.cmp(&b.entry.bodyweight),
             RankTieBreak::FirstToReachTotal => {
                 compare_same_platform(a.total_reached_at, b.total_reached_at)
             }
