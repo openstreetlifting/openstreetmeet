@@ -49,7 +49,7 @@ pub fn plates_for_belt(load: Mass, stock: &[PlateStock]) -> Result<Vec<Plate>, I
         .collect();
     let mut steps = Vec::new();
     for stock in lightest_first {
-        let counts = most_plates_per_load(stock, &loads, load);
+        let counts = max_count_by_load(stock, &loads, load);
         loads = counts.keys().copied().collect();
         steps.push((stock.plate, counts));
     }
@@ -70,7 +70,9 @@ pub fn plates_for_belt(load: Mass, stock: &[PlateStock]) -> Result<Vec<Plate>, I
     Ok(loaded)
 }
 
-fn most_plates_per_load(
+/// Returns every load up to `maximum` that `stock` can make on top of `loads`,
+/// with the most plates of `stock` it can use.
+fn max_count_by_load(
     stock: &PlateStock,
     loads: &BTreeSet<Mass>,
     maximum: Mass,
