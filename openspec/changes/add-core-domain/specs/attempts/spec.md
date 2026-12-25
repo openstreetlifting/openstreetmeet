@@ -271,8 +271,9 @@ timestamp.
 
 ### Requirement: Jury override
 
-The jury SHALL be able to reverse a judgment on its own, recorded as a jury
-override event. A jury override SHALL not use any of the athlete's appeals.
+The jury SHALL be able to change a judgment on its own, in either direction,
+giving the official's name and a reason. It SHALL be recorded as a jury override
+event and SHALL not use any of the athlete's appeals.
 
 #### Scenario: Jury reverses on its own
 
@@ -283,7 +284,8 @@ override event. A jury override SHALL not use any of the athlete's appeals.
 
 When an appeal or jury override changes the judgment of an attempt, the
 declaration already accepted for the next attempt SHALL stay valid. The system
-SHALL flag it so the table can re-declare it at the athlete's request.
+SHALL flag it so the table can re-declare it at the athlete's request. The flag
+SHALL clear once the attempt is declared again or judged.
 
 #### Scenario: Next attempt kept after a won appeal
 
