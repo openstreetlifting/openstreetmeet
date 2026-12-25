@@ -58,8 +58,8 @@ score as openstreetlifting.org for the same total, bodyweight, sex and edition.
 ### Requirement: RIS applies to full-total men and women only
 
 The system SHALL compute RIS only for a full-total meet and only for athletes of
-sex M or F who are weighed. Other athletes SHALL keep their class ranking and
-SHALL have no RIS score.
+sex M or F. Other athletes SHALL keep their class ranking and SHALL have no RIS
+score.
 
 #### Scenario: Single-lift meet
 
@@ -81,19 +81,12 @@ SHALL have no RIS score.
 At equal total, or equal RIS score in a RIS ranking, the system SHALL separate
 athletes by the rules' ranking tie-break criteria, applied in the order the
 rules list them. The criteria SHALL be chosen from: bodyweight (lighter first)
-and first to reach the total. On bodyweight, an athlete who is not weighed SHALL
-come after those who are. Athletes still tied SHALL share the place.
+and first to reach the total. Athletes still tied SHALL share the place.
 
 #### Scenario: Lighter wins
 
 - **WHEN** the criteria are bodyweight then first to reach the total, A and B
   both total 400 kg, and A weighs 72.4 kg and B 72.9 kg
-- **THEN** A places above B
-
-#### Scenario: Bodyweight missing
-
-- **WHEN** the criterion is bodyweight, A and B both total 400 kg, and only A is
-  weighed
 - **THEN** A places above B
 
 #### Scenario: Shared place
@@ -129,10 +122,25 @@ Athletes on different platforms SHALL tie on this criterion.
 
 ### Requirement: Unranked athletes
 
-Out-of-class athletes and guests SHALL appear in results with their lifts and
-total and SHALL hold no place.
+Out-of-class athletes, guests and athletes without a bodyweight SHALL appear in
+results with their lifts and total and SHALL hold no place in any ranking. An
+athlete without a bodyweight SHALL have no RIS score. Entering their bodyweight
+later SHALL rank them like any other athlete.
 
 #### Scenario: Guest with best total
 
 - **WHEN** a guest has the best total of the class
 - **THEN** the first place goes to the best ranked non-guest
+
+#### Scenario: Athlete not weighed
+
+- **WHEN** an athlete without a bodyweight has the best total of the class
+- **THEN** their total is shown, they hold no place in their class or across
+  classes and have no RIS score, and first place goes to the best ranked weighed
+  athlete
+
+#### Scenario: Bodyweight entered late
+
+- **WHEN** an athlete without a bodyweight has the best total of the class and
+  is then weighed within their class
+- **THEN** they take first place

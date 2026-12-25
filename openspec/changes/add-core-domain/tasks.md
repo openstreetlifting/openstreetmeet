@@ -113,6 +113,9 @@ Each slice delivers one behavior end to end through the public API of
       ranking, Single-lift meet (RIS), Partial-total meet, Mx athlete; plus a
       test that a known athlete scores the same as `osl_domain`'s published
       Worlds 2023 fixture
+- [ ] 9.2 Leave athletes without a bodyweight out of the rankings by class and
+      across classes, replacing the test that ranks them last at equal totals.
+      Scenarios: Athlete not weighed, Bodyweight entered late
 
 ## 10. Loading
 
