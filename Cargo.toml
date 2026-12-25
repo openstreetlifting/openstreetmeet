@@ -18,4 +18,6 @@ multiple_crate_versions = "allow"
 
 [workspace.dependencies]
 chrono = { version = "0.4.45", default-features = false }
+osl_domain = { git = "https://github.com/openstreetlifting/openstreetlifting", rev = "399b02ea9076cfba0310c8abee66ce613fb1c5f4" }
+rust_decimal = { version = "1.39", default-features = false }
 thiserror = "2.0.17"
