@@ -7,7 +7,8 @@ use crate::{AttemptTable, Event, EventKind, Mass, Rules};
 
 /// A meet: its rules, its entries and the log of what happened.
 ///
-/// The log is append-only: a mistake is fixed by recording another event.
+/// The log is append-only. To fix a mistake, record an
+/// [`EventKind::LoadCorrected`] or [`EventKind::JudgmentCorrected`].
 ///
 /// # Examples
 ///
