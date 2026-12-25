@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::num::NonZeroU8;
 use std::ops::Index;
 
-use crate::{Division, Mass, Sex, WeightClasses};
+use crate::{Division, Edition, Mass, Sex, WeightClasses};
 
 /// A competition lift.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -35,6 +35,10 @@ impl Format {
         Self(vec![Lift::MuscleUp, Lift::Pull, Lift::Dip, Lift::Squat])
     }
 
+    pub(crate) fn is_full_total(&self) -> bool {
+        *self == Self::full_total()
+    }
+
     /// Returns the contested lifts, in competition order.
     #[must_use]
     pub fn lifts(&self) -> &[Lift] {
@@ -51,7 +55,19 @@ pub enum OrderTieBreak {
     PreviousOrder,
 }
 
-/// A criterion that separates athletes with equal totals in the ranking.
+/// How to compare athletes of different weight classes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum RankingFormula {
+    /// The heaviest total places first.
+    RawTotal,
+    /// The highest [RIS score](crate::ris_score) places first.
+    ///
+    /// Use it only for a format with all four lifts.
+    Ris(Edition),
+}
+
+/// A criterion that separates athletes with equal totals or scores in the
+/// ranking.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RankTieBreak {
     /// The lighter athlete places first.
@@ -129,6 +145,8 @@ pub struct Rules {
     pub no_lift_reasons: HashMap<Lift, Vec<String>>,
     /// The criteria that break ties in the lifting order, most important first.
     pub lifting_order_tie_breaks: Vec<OrderTieBreak>,
+    /// The formula that ranks athletes across weight classes.
+    pub ranking_formula: RankingFormula,
     /// The criteria that break ties in the ranking, most important first.
     pub ranking_tie_breaks: Vec<RankTieBreak>,
 }

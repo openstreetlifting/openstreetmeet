@@ -2,8 +2,8 @@ use std::collections::HashMap;
 use std::num::NonZeroU8;
 
 use osm_domain::{
-    AttemptTable, Division, Entry, Event, Format, Lift, LiftRules, Mass, Meet, PerLift, Rules, Sex,
-    WeightClasses,
+    AttemptTable, Division, Entry, Event, Format, Lift, LiftRules, Mass, Meet, PerLift,
+    RankingFormula, Rules, Sex, WeightClasses,
 };
 
 /// Returns the attempts of a meet after the given events.
@@ -54,6 +54,7 @@ pub fn rules(lifts: impl IntoIterator<Item = Lift>) -> Rules {
         appeals_per_athlete: 1,
         no_lift_reasons: HashMap::new(),
         lifting_order_tie_breaks: Vec::new(),
+        ranking_formula: RankingFormula::RawTotal,
         ranking_tie_breaks: Vec::new(),
     }
 }

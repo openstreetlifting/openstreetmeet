@@ -59,8 +59,8 @@ openstreetlifting.org for the same total, bodyweight, sex and edition.
 ### Requirement: RIS applies to full-total men and women only
 
 The system SHALL compute RIS only for a full-total meet and only for athletes of
-sex M or F. Other athletes SHALL keep their class ranking and SHALL have no RIS
-score.
+sex M or F who are weighed. Other athletes SHALL keep their class ranking and
+SHALL have no RIS score.
 
 #### Scenario: Single-lift meet
 
@@ -79,9 +79,9 @@ score.
 
 ### Requirement: Tie-break
 
-At equal total, the system SHALL separate athletes by the rules' ranking
-tie-break criteria, applied in the order the rules list them. The criteria
-SHALL be chosen from: bodyweight (lighter first) and first to reach the total.
+At equal total, or equal RIS score in a RIS ranking, the system SHALL separate
+athletes by the rules' ranking tie-break criteria, applied in the order the
+rules list them. The criteria SHALL be chosen from: bodyweight (lighter first) and first to reach the total.
 On bodyweight, an athlete who is not weighed SHALL come after those who are.
 Athletes still tied SHALL share the place.
 

@@ -106,7 +106,7 @@ Each slice delivers one behavior end to end through the public API of
 
 ## 9. Absolute ranking
 
-- [ ] 9.1 Add `osl_domain` as a git dependency pinned to a revision with
+- [x] 9.1 Add `osl_domain` as a git dependency pinned to a revision with
       default features off, and rank by `RawTotal` and by `Ris(Edition)`
       through `osl_domain::ris::compute`, refusing RIS for meets without all
       four lifts and skipping Mx athletes. Scenarios: Raw total formula, RIS
