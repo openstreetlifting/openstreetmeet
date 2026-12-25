@@ -125,8 +125,9 @@ with one `RuleViolation` variant per rule, each carrying the values involved.
 The UI translates variants through i18n; the core holds no strings.
 
 **Presets are data, kept apart from the rules logic.**
-`struct Preset { id, name, reference: Option<String>, rules: Rules }`, listed by
-`presets() -> Vec<Preset>` in `presets.rs`. Validation, lifting order and
+`struct Preset { name, reference: Option<String>, rules: Rules }`, listed by
+`presets() -> Vec<Preset>` in `presets.rs`, with `default_preset()` for a new
+meet. Validation, lifting order and
 ranking read only `Rules`; no other module names a federation, so adding or
 dropping a preset touches one file. A preset may be built from another by
 overriding fields. Rulebook citations sit as comments on the preset values,

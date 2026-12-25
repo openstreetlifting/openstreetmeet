@@ -4,6 +4,7 @@ mod event;
 mod mass;
 mod meet;
 mod order;
+mod presets;
 mod proposal;
 mod ranking;
 mod record;
@@ -20,6 +21,7 @@ pub use meet::{
     WeightClasses, validate_entry,
 };
 pub use order::{current_attempt, lifting_order};
+pub use presets::{Preset, default_preset, presets};
 pub use proposal::proposed_load;
 pub use ranking::class_places;
 pub use rules::{Format, Lift, LiftRules, OrderTieBreak, PerLift, RankTieBreak, Rules};
