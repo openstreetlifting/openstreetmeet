@@ -3,7 +3,33 @@ use std::num::NonZeroU8;
 
 use thiserror::Error;
 
-use crate::{AttemptId, AttemptTable, Declaration, Entry, Judgment, Mass, Rules};
+use crate::{AttemptId, AttemptTable, Declaration, Entry, Judgment, Mass, RankingFormula, Rules};
+
+/// The reason the rules do not fit together.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
+pub enum RulesError {
+    /// The ranking uses RIS, but the format does not have all four lifts.
+    #[error("RIS needs all four lifts")]
+    RisNeedsAllLifts,
+}
+
+/// Checks that the rules fit together.
+///
+/// Call it when the organizer edits the rules, before you pass them to a
+/// [`Meet`](crate::Meet).
+///
+/// # Errors
+///
+/// Returns [`RulesError::RisNeedsAllLifts`] if the rules rank by
+/// [`RankingFormula::Ris`] without all four lifts.
+pub fn validate_rules(rules: &Rules) -> Result<(), RulesError> {
+    match rules.ranking_formula {
+        RankingFormula::Ris(_) if !rules.format.is_full_total() => {
+            Err(RulesError::RisNeedsAllLifts)
+        }
+        _ => Ok(()),
+    }
+}
 
 /// The rule a refused declaration breaks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
