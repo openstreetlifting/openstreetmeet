@@ -218,19 +218,19 @@ pub struct AttemptTable(HashMap<AttemptId, Attempt>);
 impl AttemptTable {
     /// Builds the table by replaying the events in id order.
     ///
-    /// `rules` are the initial rules of the meet. Later changes are read from
-    /// the events.
+    /// Pass the rules the meet started with, not the current ones: each
+    /// [`EventKind::RulesChanged`] takes effect when the replay reaches it.
     ///
     /// A pending record attempt is raised by the minimum jump when another
     /// athlete of the same platform, sex, weight class and division has already
     /// lifted its load for a record. It keeps the raised load once judged.
     #[must_use]
-    pub fn from_events(entries: &[Entry], rules: &Rules, events: &[Event]) -> Self {
+    pub fn from_events(entries: &[Entry], initial_rules: &Rules, events: &[Event]) -> Self {
         let mut events: Vec<_> = events.iter().collect();
         events.sort_unstable_by_key(|event| event.id);
 
         let mut table = Self::default();
-        let mut current_rules = rules;
+        let mut current_rules = initial_rules;
         for event in events {
             if let EventKind::RulesChanged { rules, .. } = &event.kind {
                 current_rules = rules;
