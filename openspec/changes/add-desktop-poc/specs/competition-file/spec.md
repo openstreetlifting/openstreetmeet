@@ -60,6 +60,46 @@ SHALL keep the newest 50 backups. With no new event, no backup is made.
 - **WHEN** the competition file is corrupted
 - **THEN** the user can open the most recent backup from the app
 
+### Requirement: One window per file
+
+The app SHALL open a competition file in one window at a time on a laptop. A
+second window or a second copy of the app SHALL refuse to open it, say that it is
+already open, and change nothing. A crash SHALL not leave the file blocked.
+
+#### Scenario: File already open
+
+- **WHEN** a meet is open and the user opens the same file again
+- **THEN** the second window refuses it and no event of the first one is lost
+
+#### Scenario: Open still refused after a save
+
+- **WHEN** the first window has saved an event and the user opens the same file
+  again
+- **THEN** the second window still refuses it
+
+#### Scenario: Reopen after a crash
+
+- **WHEN** the app crashes with a meet open and is started again
+- **THEN** the meet opens without any manual step
+
+### Requirement: Second backup folder
+
+The user SHALL be able to choose a second folder for backups, such as a USB
+stick. The app SHALL copy each backup there too, and once more when the meet is
+closed. A failed copy SHALL show a warning and SHALL never block or delay an
+action. The app SHALL warn when the folder is on the same disk as the file.
+
+#### Scenario: Laptop lost after the meet
+
+- **WHEN** the second folder is on a USB stick and the meet is closed
+- **THEN** the USB stick holds a file that opens with every result
+
+#### Scenario: USB stick unplugged
+
+- **WHEN** the USB stick is removed during the meet
+- **THEN** the app warns that the second backup fails and attempts are still
+  judged and saved
+
 ### Requirement: Migration on open
 
 Opening a file with an older schema version SHALL migrate it to the current

@@ -39,6 +39,18 @@ directory. `rename` replaces atomically on POSIX and, through Rust's
 `std::fs::rename`, on Windows (unverified for network drives; document that the
 file must be on a local disk).
 
+**File lock.** An exclusive OS lock on a separate `<file>.lock`, held while the
+meet is open. The lock cannot be on the competition file: each save renames a new
+file over it, so the lock would stay on the replaced file. The OS drops the lock
+when the process ends, so a crash leaves at most an unlocked file. Alternative: a
+lock file whose mere presence means "open"; rejected, a crash would block the
+meet. To study at task 2.5: `std::fs::File::try_lock` on the three systems, and
+paths reaching the same file by a link. The lock does not cover a copy opened on
+another laptop; the merge refuses the conflicting events.
+
+**Second backup folder.** Copied outside the write path, one copy at a time,
+always of the newest backup, so a slow USB stick never delays a judgment.
+
 **Backups.** In the write path, copy to `<name>.backups/<timestamp>.json` when
 the newest backup is 5 minutes old or more; prune to 50. No timer: with no new
 event, nothing changes and nothing is copied.
@@ -62,7 +74,14 @@ when both projects need it.
 
 **OpenStreetLifting search.** HTTP from the Rust side, short timeout, result
 cached per session. Offline is detected by request failure, not by OS network
-state.
+state. `GET /api/v1/athletes/search` returns the slug, names, gender and country,
+with no date of birth.
+
+**Results by email.** OpenStreetLifting takes data only as source files in its
+repository, so its maintainer opens the pull request. A `mailto:` link cannot
+carry an attachment, so the app opens the draft and shows the zip in its folder.
+Alternative: a guided GitHub pull request; rejected, most volunteers do not use
+Git.
 
 **Tests.** Many unit tests; integration tests on the Tauri commands in Rust
 (save before confirm, merge, migration) and on Svelte components with Vitest
@@ -72,8 +91,8 @@ No end-to-end driver in v1; task 7.1 checks the whole app by hand.
 
 ## Risks / Trade-offs
 
-- [OSL import format and search API undocumented here] → Tasks 3.4 and 6.1 start
-  by writing them down from the OpenStreetLifting backend.
+- [The OpenStreetLifting import format changes] → Task 6.1 checks an export with
+  the OpenStreetLifting importer.
 - [Users put the file on a synced folder (Dropbox, OneDrive) that rewrites it] →
   Warn when the path is inside a known sync folder.
 - [An athlete's attempts recorded on two platforms] → Events replay by platform

@@ -26,6 +26,11 @@
 - [ ] 2.4 Implement merge of another platform's file, after deciding how to
       handle an athlete recorded on two platforms; verify the two-platform,
       same-platform-number and different-meet scenarios
+- [ ] 2.5 Lock the open file, after studying the lock on the three systems;
+      verify the file-already-open, open-still-refused-after-a-save and
+      reopen-after-a-crash scenarios on Windows, macOS and Linux
+- [ ] 2.6 Copy backups to a second folder; verify the laptop-lost and
+      USB-stick-unplugged scenarios
 
 ## 3. Setup and registration
 
@@ -34,13 +39,13 @@
       classes, divisions with age ranges, plates, unit, platform number); verify
       applying each preset fills the form, and the preset-and-custom-reasons
       scenario
-- [ ] 3.2 Build manual registration with duplicate warning; verify the add,
+- [ ] 3.2 Split the entry name into first and last name in `osm_domain`, then
+      build manual registration with duplicate warning; verify the add,
       too-old-for-the-division and duplicate scenarios
 - [ ] 3.3 Document the CSV template, then build CSV import with per-row errors;
       verify the unknown-class scenario
-- [ ] 3.4 Document the OpenStreetLifting athlete search API, then build the
-      search and link flow with offline message; verify both scenarios with a
-      mocked server
+- [ ] 3.4 Build the OpenStreetLifting search and link flow with offline
+      message; verify both scenarios with a mocked server
 
 ## 4. Weigh-in
 
@@ -63,12 +68,18 @@
       recomputes and renders within 100 ms, and report the file write time
       apart
 
+- [ ] 5.5 Show the next flight; verify the flight-B-warming-up and
+      no-next-flight scenarios
+
 ## 6. Results
 
-- [ ] 6.1 Document the OpenStreetLifting CSV import format, then build the
-      results page and export; verify an exported file imports into a local
+- [ ] 6.1 Build the results page, the consent and the zip for OpenStreetLifting;
+      verify the no-consent, failed-bodyweight-attempt and missing-country
+      scenarios, and that an exported meet imports into a local
       OpenStreetLifting instance
 - [ ] 6.2 Add the kg/lb display toggle; verify the pounds scenario
+- [ ] 6.3 Open the email draft and show the zip; verify the send-after-the-meet
+      and no-mail-program scenarios
 
 ## 7. Dry run
 
