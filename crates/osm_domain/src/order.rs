@@ -5,10 +5,11 @@ use crate::{Attempt, AttemptId, AttemptTable, Entry, EntryId, Flight, Lift, Orde
 
 /// Returns the pending attempts of a flight in a lift, in lifting order.
 ///
-/// Attempts are sorted by number, then load. Equal loads are separated by
-/// [`Rules::lifting_order_tie_breaks`], then by athlete name and entry id.
-/// Attempts that are undeclared, already judged or numbered above
-/// [`Rules::attempts_per_lift`] are left out.
+/// Sorts the attempts by number, then load. Breaks ties with
+/// [`Rules::lifting_order_tie_breaks`], then athlete name and entry id.
+///
+/// Leaves out attempts that are undeclared, already judged or numbered above
+/// [`Rules::attempts_per_lift`].
 #[must_use]
 pub fn lifting_order(
     entries: &[Entry],
@@ -42,8 +43,9 @@ pub fn lifting_order(
 
 /// Returns the attempt on the platform, given the lifting order.
 ///
-/// This is the attempt `selected` by the table while it is pending, and the
-/// first attempt of the order otherwise. Returns `None` if the order is empty.
+/// Pass the attempt chosen by the table as `selected` to put it on the platform.
+/// If it is `None` or no longer in the order, the first attempt is next. Returns
+/// `None` if the order is empty.
 #[must_use]
 pub fn current_attempt(order: &[AttemptId], selected: Option<AttemptId>) -> Option<AttemptId> {
     selected

@@ -7,8 +7,8 @@ use crate::{AttemptTable, Entry, EntryId, EventId, Mass, RankTieBreak, Rules};
 /// Returns the place of every athlete with a total, within their sex, weight
 /// class and division.
 ///
-/// Equal totals are separated by [`Rules::ranking_tie_breaks`], and athletes
-/// still tied share a place. Guests and out-of-class athletes have no place.
+/// Breaks ties with [`Rules::ranking_tie_breaks`]. Athletes who are still tied
+/// share a place. Leaves out guests and out-of-class athletes.
 #[must_use]
 pub fn class_places(
     entries: &[Entry],

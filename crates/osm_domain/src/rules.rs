@@ -20,7 +20,7 @@ pub struct Format(Vec<Lift>);
 impl Format {
     /// Creates a format from the given lifts, or returns `None` if there are none.
     ///
-    /// Lifts are sorted in competition order and duplicates are removed.
+    /// Sorts the lifts in competition order and removes duplicates.
     #[must_use]
     pub fn new(lifts: impl IntoIterator<Item = Lift>) -> Option<Self> {
         let mut lifts: Vec<_> = lifts.into_iter().collect();
@@ -88,7 +88,7 @@ pub struct LiftRules {
     pub record_micro_jumps: Vec<Mass>,
     /// How many times an athlete may change an attempt, by attempt number.
     ///
-    /// Attempts not listed can be changed freely.
+    /// Athletes may change any other attempt freely.
     pub change_limits: HashMap<NonZeroU8, usize>,
 }
 
@@ -111,13 +111,15 @@ pub struct Rules {
     pub divisions: Vec<Division>,
     /// How far above the upper limit of their class an athlete may weigh.
     pub upper_tolerance: Mass,
-    /// How far below the lower limit of their class an athlete may weigh, or
-    /// `None` if the lower limit is not checked.
+    /// How far below the lower limit of their class an athlete may weigh.
+    ///
+    /// Set it to `None` to accept any lower bodyweight.
     pub lower_tolerance: Option<Mass>,
-    /// The number of appeals each athlete has for the meet. A granted appeal is
-    /// given back.
+    /// The number of appeals each athlete has for the meet.
+    ///
+    /// An athlete loses an appeal only when the jury rejects it.
     pub appeals_per_athlete: usize,
-    /// The reasons offered for a no lift, per lift.
+    /// The reasons the table can choose for a no lift, per lift.
     pub no_lift_reasons: HashMap<Lift, Vec<String>>,
     /// The criteria that break ties in the lifting order, most important first.
     pub lifting_order_tie_breaks: Vec<OrderTieBreak>,

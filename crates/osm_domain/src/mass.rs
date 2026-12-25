@@ -62,7 +62,7 @@ impl Mass {
 
     /// Returns the mass in pounds.
     ///
-    /// The result is approximate and intended for display.
+    /// Use it for display only: the result is approximate.
     #[must_use]
     pub fn pounds(self) -> f64 {
         self.kg() / KG_PER_POUND

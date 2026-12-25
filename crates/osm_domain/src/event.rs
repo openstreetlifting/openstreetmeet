@@ -28,7 +28,7 @@ pub struct EventId {
 pub enum Judgment {
     GoodLift,
     NoLift {
-        /// Why the attempt was refused, as recorded by the table.
+        /// Why the referees refused the attempt.
         reason: Option<String>,
     },
 }
@@ -165,13 +165,13 @@ pub enum EventKind {
 /// The current state of an attempt.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Attempt {
-    /// The added load, or `None` if not declared.
+    /// The added load, or `None` if the athlete has not declared one.
     pub load: Option<Mass>,
     /// Whether the athlete goes for a record.
     pub targets_record: bool,
     /// How many times the athlete declared a load.
     pub declarations: usize,
-    /// The result, or `None` if not judged.
+    /// The result, or `None` if the referees have not judged the attempt.
     pub judgment: Option<Judgment>,
     /// The event that first judged the attempt. Corrections do not change it.
     pub judged_at: Option<EventId>,
@@ -179,12 +179,14 @@ pub struct Attempt {
     pub rejected_appeals: usize,
     /// Whether the jury reversed an earlier attempt since the last declaration.
     ///
-    /// The load stays valid, but the athlete may want to change it.
+    /// Ask the athlete whether they want to change their load. It stays valid if
+    /// they keep it.
     pub needs_review: bool,
 }
 
-/// The current state of every attempt of a meet, computed by
-/// [`Meet::attempts`](crate::Meet::attempts).
+/// The current state of every attempt of a meet.
+///
+/// Call [`Meet::attempts`](crate::Meet::attempts) to compute it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct AttemptTable(HashMap<AttemptId, Attempt>);
 
@@ -322,7 +324,7 @@ impl AttemptTable {
 
     /// Returns the number of appeals an athlete has left.
     ///
-    /// Only rejected appeals are used up.
+    /// An athlete loses an appeal only when the jury rejects it.
     #[must_use]
     pub fn appeals_left(&self, entry: EntryId, rules: &Rules) -> usize {
         let rejected: usize = self
