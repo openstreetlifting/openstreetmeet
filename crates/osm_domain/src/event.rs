@@ -154,6 +154,12 @@ pub enum EventKind {
         judgment: Judgment,
         decision: Override,
     },
+    /// The organizer changed the rules during the meet.
+    RulesChanged {
+        /// The complete rules from now on.
+        rules: Box<Rules>,
+        decision: Override,
+    },
 }
 
 /// The current state of an attempt.
@@ -177,26 +183,25 @@ pub struct Attempt {
     pub needs_review: bool,
 }
 
-/// The current state of every attempt of a meet.
+/// The current state of every attempt of a meet, computed by
+/// [`Meet::attempts`](crate::Meet::attempts).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct AttemptTable(HashMap<AttemptId, Attempt>);
 
 impl AttemptTable {
-    /// Builds the table by replaying the events in id order.
-    ///
-    /// A pending record attempt is raised by the minimum jump when another
-    /// athlete of the same platform, sex, weight class and division has already
-    /// lifted its load for a record. It keeps the raised load once judged.
-    #[must_use]
-    pub fn from_events(entries: &[Entry], rules: &Rules, events: &[Event]) -> Self {
+    pub(crate) fn from_events(entries: &[Entry], initial_rules: &Rules, events: &[Event]) -> Self {
         let mut events: Vec<_> = events.iter().collect();
         events.sort_unstable_by_key(|event| event.id);
 
         let mut table = Self::default();
+        let mut current_rules = initial_rules;
         for event in events {
-            table.apply(entries, rules, event);
+            if let EventKind::RulesChanged { rules, .. } = &event.kind {
+                current_rules = rules;
+            }
+            table.apply(entries, current_rules, event);
         }
-        table.raise_pending_records(entries, rules);
+        table.raise_pending_records(entries, current_rules);
         table
     }
 
@@ -240,6 +245,7 @@ impl AttemptTable {
             EventKind::JudgmentOverridden {
                 attempt, judgment, ..
             } => self.apply_ruling(*attempt, judgment.clone()),
+            EventKind::RulesChanged { .. } => {}
         }
     }
 

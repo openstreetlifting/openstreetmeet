@@ -3,7 +3,99 @@ use std::num::NonZeroU8;
 use chrono::NaiveDate;
 use thiserror::Error;
 
-use crate::{Mass, Rules};
+use crate::{AttemptTable, Event, EventKind, Mass, Rules};
+
+/// A meet: its rules, its entries and the log of what happened.
+///
+/// The log is append-only: a mistake is fixed by recording another event.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Meet {
+    /// The athletes entered in the meet.
+    pub entries: Vec<Entry>,
+    initial_rules: Rules,
+    events: Vec<Event>,
+}
+
+impl Meet {
+    /// Creates a meet with an empty log.
+    #[must_use]
+    pub const fn new(rules: Rules, entries: Vec<Entry>) -> Self {
+        Self {
+            entries,
+            initial_rules: rules,
+            events: Vec::new(),
+        }
+    }
+
+    /// Returns the rules that currently apply.
+    #[must_use]
+    pub fn rules(&self) -> &Rules {
+        self.events
+            .iter()
+            .filter_map(|event| match &event.kind {
+                EventKind::RulesChanged { rules, .. } => Some((event.id, rules.as_ref())),
+                _ => None,
+            })
+            .max_by_key(|&(id, _)| id)
+            .map_or(&self.initial_rules, |(_, rules)| rules)
+    }
+
+    /// Replaces the rules of a meet that has not started.
+    ///
+    /// Once it has, record an [`EventKind::RulesChanged`] instead.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`MeetStarted`] if the meet [has started](Self::has_started).
+    pub fn set_rules(&mut self, rules: Rules) -> Result<(), MeetStarted> {
+        if self.has_started() {
+            return Err(MeetStarted);
+        }
+        self.initial_rules = rules;
+        Ok(())
+    }
+
+    /// Returns whether the meet has started.
+    ///
+    /// A meet starts with its first judged attempt or recorded rule change.
+    #[must_use]
+    pub fn has_started(&self) -> bool {
+        self.events.iter().any(|event| {
+            matches!(
+                event.kind,
+                EventKind::Judged { .. } | EventKind::RulesChanged { .. }
+            )
+        })
+    }
+
+    /// Returns the log, in the order the events were recorded.
+    #[must_use]
+    pub fn events(&self) -> &[Event] {
+        &self.events
+    }
+
+    /// Adds an event to the log.
+    pub fn record(&mut self, event: Event) {
+        self.events.push(event);
+    }
+
+    /// Computes the current state of every attempt.
+    ///
+    /// A pending record attempt is raised by the minimum jump when another
+    /// athlete of the same platform, sex, weight class and division has already
+    /// lifted its load for a record. It keeps the raised load once judged.
+    ///
+    /// This replays the whole log, so reuse the result until the meet changes.
+    #[must_use]
+    pub fn attempts(&self) -> AttemptTable {
+        AttemptTable::from_events(&self.entries, &self.initial_rules, &self.events)
+    }
+}
+
+/// An error returned when replacing the rules of a meet that has started.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
+#[error("the meet has started: rule changes must be recorded")]
+pub struct MeetStarted;
 
 /// Identifies an athlete's entry in a meet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

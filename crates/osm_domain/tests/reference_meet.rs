@@ -4,16 +4,16 @@ mod fixtures;
 use chrono::NaiveDate;
 use std::collections::HashMap;
 
+use common::replay;
 use fixtures::{ALVES, BAUER, COSTA, DUPONT, EVANS, FLIGHT_A, FLIGHT_B, kg, reference_meet};
 use osm_domain::{
-    AttemptTable, EventKind, Lift, class_places, lifting_order, validate_declaration,
-    validate_entry,
+    EventKind, Lift, class_places, lifting_order, validate_declaration, validate_entry,
 };
 
 #[test]
 fn computes_reference_meet_results() {
     let meet = reference_meet();
-    let attempts = AttemptTable::from_events(&meet.entries, &meet.rules, &meet.events);
+    let attempts = replay(&meet.entries, &meet.rules, &meet.events);
 
     let expected = [
         (
@@ -63,7 +63,7 @@ fn orders_reference_meet_first_pulls() {
     meet.events.retain(
         |event| matches!(event.kind, EventKind::Declared(declared) if declared.attempt.number.get() == 1),
     );
-    let attempts = AttemptTable::from_events(&meet.entries, &meet.rules, &meet.events);
+    let attempts = replay(&meet.entries, &meet.rules, &meet.events);
 
     for (flight, expected) in [
         (FLIGHT_A, vec![EVANS, ALVES, BAUER]),
@@ -84,7 +84,7 @@ fn validates_reference_meet_declarations() {
             EventKind::DeclarationForced { declaration, .. } => (declaration, true),
             _ => continue,
         };
-        let attempts = AttemptTable::from_events(&meet.entries, &meet.rules, &meet.events[..index]);
+        let attempts = replay(&meet.entries, &meet.rules, &meet.events[..index]);
         let result = validate_declaration(&meet.entries, &attempts, &meet.rules, declaration);
         assert_eq!(result.is_err(), forced, "{declaration:?}: {result:?}");
     }

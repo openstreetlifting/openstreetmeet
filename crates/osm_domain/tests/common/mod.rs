@@ -1,7 +1,19 @@
 use std::collections::HashMap;
 use std::num::NonZeroU8;
 
-use osm_domain::{Division, Format, Lift, LiftRules, Mass, PerLift, Rules, Sex, WeightClasses};
+use osm_domain::{
+    AttemptTable, Division, Entry, Event, Format, Lift, LiftRules, Mass, Meet, PerLift, Rules, Sex,
+    WeightClasses,
+};
+
+/// Returns the attempts of a meet after the given events.
+pub fn replay(entries: &[Entry], rules: &Rules, events: &[Event]) -> AttemptTable {
+    let mut meet = Meet::new(rules.clone(), entries.to_vec());
+    for event in events {
+        meet.record(event.clone());
+    }
+    meet.attempts()
+}
 
 /// Returns rules with three attempts per lift, no tie-breaks and no decrease.
 pub fn rules(lifts: impl IntoIterator<Item = Lift>) -> Rules {

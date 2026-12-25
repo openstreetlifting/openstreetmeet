@@ -3,11 +3,10 @@ mod common;
 use std::num::NonZeroU8;
 
 use chrono::NaiveDate;
-use common::rules;
+use common::{replay, rules};
 use osm_domain::{
-    AttemptId, AttemptTable, Declaration, Entry, EntryId, Event, EventId, EventKind, Flight,
-    Judgment, Lift, Mass, OrderTieBreak, Override, Rules, Sex, WeightClass, current_attempt,
-    lifting_order,
+    AttemptId, Declaration, Entry, EntryId, Event, EventId, EventKind, Flight, Judgment, Lift,
+    Mass, OrderTieBreak, Override, Rules, Sex, WeightClass, current_attempt, lifting_order,
 };
 
 const A: EntryId = EntryId(1);
@@ -90,7 +89,7 @@ fn order_entries(
         lifting_order_tie_breaks: tie_breaks.to_vec(),
         ..rules([Lift::Dip, Lift::Squat])
     };
-    let attempts = AttemptTable::from_events(entries, &rules, &events);
+    let attempts = replay(entries, &rules, &events);
     lifting_order(entries, &attempts, &rules, FLIGHT, lift)
 }
 
