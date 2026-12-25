@@ -19,8 +19,8 @@ SHALL be white (valid) or red (invalid), and a red SHALL hold its reason.
 
 ### Requirement: Configurable voting rule
 
-The rules SHALL set how many reds give a no lift, and MAY set another number for
-a given lift and reason. Reds for a reason with its own number SHALL count only
+The rules SHALL set how many reds give a no lift. A no lift reason of a lift MAY
+hold its own number. Reds for a reason with its own number SHALL count only
 toward that reason. All other reds SHALL count together, whatever their reason.
 The attempt SHALL be a no lift when either count reaches its number, and a good
 lift otherwise.
@@ -48,6 +48,12 @@ lift otherwise.
   and one referee gives a red for "Chicken wing"
 - **THEN** the muscle-up is a no lift
 
+#### Scenario: Reason renamed
+
+- **WHEN** "Chicken wing" needs one red and the organizer renames it to "Uneven
+  elbows"
+- **THEN** one red for "Uneven elbows" is a no lift
+
 ### Requirement: Result without votes
 
 The table SHALL be able to enter a result without votes, so that a referee
@@ -63,11 +69,18 @@ device that stops working never blocks the meet.
 The FinalRep 2027.1 preset SHALL need one red for a no lift, and two for
 shoulder depth in the dip, and for lockout and depth in the squat (FR §4.2b-c).
 The FNSL March 2026 preset SHALL need two reds for a no lift, and one for the
-chicken wing in the muscle-up, the chin not passing the bar in the pull, and
-missed commands in every lift (FNSL §10.1).
+chicken wing in the muscle-up, the chin height in the pull, and missed commands
+in every lift (FNSL §10.1). It SHALL offer "Chin height" as a no lift reason for
+the pull.
 
 #### Scenario: Same votes, different federations
 
 - **WHEN** one of the three referees gives a red for "Kipping"
 - **THEN** the attempt is a no lift with the FinalRep preset and a good lift with
   the FNSL preset
+
+#### Scenario: Chin below the bar
+
+- **WHEN** one of the three referees gives a red for "Chin height" in the pull,
+  with the FNSL preset
+- **THEN** the pull is a no lift

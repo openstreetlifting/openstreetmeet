@@ -21,13 +21,16 @@ type three votes for every attempt.
 ## What Changes
 
 - A judgment can hold the votes of the three referees.
-- The rules set how many reds give a no lift, with exceptions per lift and
-  reason.
+- The rules set how many reds give a no lift. A no lift reason can hold its own
+  number, so renaming the reason keeps it.
 - The result is computed from the votes. The table can still enter a result
   without votes.
-- The FinalRep and FNSL presets hold the voting rules above.
+- The FinalRep and FNSL presets hold the voting rules above. The FNSL preset gets
+  a "Chin height" reason for the pull, which it needs for its exception.
 
-Out of scope: the referee devices and the screens that show the lights.
+Out of scope: the referee devices, the screens that show the lights, and the
+check of appeals against the votes. That check will only warn: the officials
+decide whether an appeal is admissible.
 
 ## Capabilities
 
@@ -43,10 +46,8 @@ None.
 
 - FinalRep: in the squat, is one red for lockout and one red for depth, from two
   referees, a no lift? §4.2b does not say. The spec below counts each reason
-  apart, which gives a good lift.
-- FinalRep §4.1f allows an appeal when one referee gave a red, and in some cases
-  when two did. Should the app refuse the other appeals, or only warn the
-  officials?
+  apart, which gives a good lift, because §4.2b compares the judges on "the same
+  criteria". To confirm with a FinalRep head judge.
 
 ## Impact
 
