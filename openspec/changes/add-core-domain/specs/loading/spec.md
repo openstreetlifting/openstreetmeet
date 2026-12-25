@@ -20,13 +20,20 @@ and its color. The meet SHALL define the squat bar and collar weight.
 ### Requirement: Belt loading
 
 For muscle-up, pull and dip, the system SHALL list the plates that make up the
-added load, largest plates first.
+added load, largest plates first. It SHALL find a list whenever the inventory
+can make the load.
 
 #### Scenario: 41.25 kg on the belt
 
 - **WHEN** the inventory holds 20, 10, 5, 2.5 and 1.25 kg plates and the added
   load is 41.25 kg
 - **THEN** the list is 20, 20, 1.25
+
+#### Scenario: Largest plate blocks the load
+
+- **WHEN** the inventory holds one 25 kg plate and two 20 kg plates and the added
+  load is 40 kg
+- **THEN** the list is 20, 20
 
 ### Requirement: Squat bar loading
 

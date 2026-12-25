@@ -1,6 +1,7 @@
 //! Domain types and rules for running a streetlifting competition.
 
 mod event;
+mod loading;
 mod mass;
 mod meet;
 mod order;
@@ -18,6 +19,7 @@ pub use event::{
     Attempt, AttemptId, AttemptTable, Declaration, Event, EventId, EventKind, Judgment, Override,
     OverrideError,
 };
+pub use loading::{Color, ImpossibleLoad, Plate, PlateStock, plates_for_belt};
 pub use mass::{Mass, MassError};
 pub use meet::{
     AgeRange, Division, Entry, EntryError, EntryId, Flight, Meet, MeetStarted, Sex, WeightClass,
