@@ -166,6 +166,13 @@ app joins as a second member in the next change. The crate is `osm_domain`: `cor
 built-in `core` library (Cargo warns on `cargo new core`), and a bare `domain`
 next to `osl_domain` hides which project owns it.
 
+**Plate search over reachable loads.** Going from the lightest plate to the
+heaviest, `loading.rs` records which loads the plates can make, then walks back
+from the declared load, taking as many of the heaviest plates as it can. The
+closest lower load is the largest one recorded. Alternative: always take the
+largest plate that fits; rejected, with one 25 kg plate and two 20 kg plates it
+refuses 40 kg.
+
 **Vertical slices, test-first.** Tasks are ordered by behavior, not by module:
 each slice runs one capability end to end through the public API and grows
 every module it needs. Each slice starts with failing integration tests in
