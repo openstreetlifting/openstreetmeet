@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::num::NonZeroU8;
 use std::ops::Index;
 
-use crate::{Division, Edition, Mass, Sex, WeightClasses};
+use crate::{Division, Mass, RisEdition, Sex, WeightClasses};
 
 /// A competition lift.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -63,7 +63,7 @@ pub enum RankingFormula {
     /// The highest [RIS score](crate::ris_score) places first.
     ///
     /// Use it only for a format with all four lifts.
-    Ris(Edition),
+    Ris(RisEdition),
 }
 
 /// A criterion that separates athletes with equal totals or scores in the

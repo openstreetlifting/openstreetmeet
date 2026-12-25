@@ -1,4 +1,4 @@
-use osm_domain::{Edition, Mass, Sex, ris_score};
+use osm_domain::{Mass, RisEdition, Sex, ris_score};
 
 #[test]
 fn matches_published_worlds_2023_scores() {
@@ -17,7 +17,7 @@ fn matches_published_worlds_2023_scores() {
             Mass::from_grams(bodyweight),
             Mass::from_grams(total),
             sex,
-            Edition::V2024,
+            RisEdition::V2024,
         );
         assert_eq!(
             computed.map(|computed| computed.to_string()).as_deref(),
@@ -32,7 +32,7 @@ fn gives_no_score_to_mx_athlete() {
         Mass::from_grams(73_000),
         Mass::from_grams(494_000),
         Sex::Mx,
-        Edition::CURRENT,
+        RisEdition::CURRENT,
     );
 
     assert_eq!(score, None);

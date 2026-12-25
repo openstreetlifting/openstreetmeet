@@ -6,13 +6,13 @@ use std::num::NonZeroU8;
 use chrono::NaiveDate;
 use common::{replay, rules};
 use osm_domain::{
-    AttemptId, Declaration, Edition, Entry, EntryId, Event, EventId, EventKind, Judgment, Lift,
-    Mass, RankTieBreak, RankingFormula, Rules, RulesError, Sex, WeightClass, absolute_places,
+    AttemptId, Declaration, Entry, EntryId, Event, EventId, EventKind, Judgment, Lift, Mass,
+    RankTieBreak, RankingFormula, RisEdition, Rules, RulesError, Sex, WeightClass, absolute_places,
     class_places, presets, validate_rules,
 };
 
 const FULL_TOTAL: [Lift; 4] = [Lift::MuscleUp, Lift::Pull, Lift::Dip, Lift::Squat];
-const RIS: RankingFormula = RankingFormula::Ris(Edition::V2024);
+const RIS: RankingFormula = RankingFormula::Ris(RisEdition::V2024);
 
 fn athlete(id: u32, sex: Sex, class_kg: i32, bodyweight: Option<i32>) -> Entry {
     Entry {
@@ -159,7 +159,7 @@ fn accepts_rules_of_presets() {
     for preset in presets() {
         assert_eq!(
             preset.rules.ranking_formula,
-            RankingFormula::Ris(Edition::CURRENT)
+            RankingFormula::Ris(RisEdition::V2026)
         );
         assert_eq!(validate_rules(&preset.rules), Ok(()));
     }

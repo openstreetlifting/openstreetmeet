@@ -41,9 +41,9 @@ class and division.
 ### Requirement: Absolute ranking by formula
 
 The system SHALL rank athletes of one sex across classes by a formula chosen in
-the rules: raw total, or RIS of a given edition. RIS SHALL default to
-the current edition, 2026, and SHALL give the same score as
-openstreetlifting.org for the same total, bodyweight, sex and edition.
+the rules: raw total, or RIS of a given edition. RIS SHALL give the
+same score as openstreetlifting.org for the same total, bodyweight, sex and
+edition.
 
 #### Scenario: Raw total formula
 

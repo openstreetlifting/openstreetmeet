@@ -2,8 +2,8 @@ use std::collections::HashMap;
 use std::num::NonZeroU8;
 
 use crate::{
-    AgeRange, Division, Edition, Format, Lift, LiftRules, Mass, OrderTieBreak, PerLift,
-    RankTieBreak, RankingFormula, Rules, Sex, WeightClasses,
+    AgeRange, Division, Format, Lift, LiftRules, Mass, OrderTieBreak, PerLift, RankTieBreak,
+    RankingFormula, RisEdition, Rules, Sex, WeightClasses,
 };
 
 /// A named set of rules to start a meet from.
@@ -64,7 +64,7 @@ fn final_rep_2027() -> Preset {
             appeals_per_athlete: 1,                     // §4.1e
             no_lift_reasons: no_lift_reasons(),         // §6
             lifting_order_tie_breaks: vec![OrderTieBreak::PreviousOrder, OrderTieBreak::Bodyweight],
-            ranking_formula: RankingFormula::Ris(Edition::CURRENT),
+            ranking_formula: RankingFormula::Ris(RisEdition::V2026),
             ranking_tie_breaks: vec![
                 RankTieBreak::Bodyweight,        // §1h
                 RankTieBreak::FirstToReachTotal, // §1i
@@ -122,7 +122,7 @@ fn fnsl_2026() -> Preset {
             appeals_per_athlete: 1,                       // §10.4
             no_lift_reasons: no_lift_reasons(),           // §11
             lifting_order_tie_breaks: vec![OrderTieBreak::PreviousOrder, OrderTieBreak::Bodyweight],
-            ranking_formula: RankingFormula::Ris(Edition::CURRENT),
+            ranking_formula: RankingFormula::Ris(RisEdition::V2026),
             ranking_tie_breaks: vec![RankTieBreak::Bodyweight, RankTieBreak::FirstToReachTotal], // §7
         },
     }

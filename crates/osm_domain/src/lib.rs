@@ -12,7 +12,7 @@ mod ris;
 mod rules;
 mod validate;
 
-pub use osl_domain::ris::Edition;
+pub use osl_domain::ris::Edition as RisEdition;
 
 pub use event::{
     Attempt, AttemptId, AttemptTable, Declaration, Event, EventId, EventKind, Judgment, Override,

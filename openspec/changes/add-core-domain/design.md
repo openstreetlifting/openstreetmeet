@@ -137,7 +137,7 @@ store organizer-made presets. Alternative: constructors on `Rules`
 Alternative: presets as JSON files loaded at runtime; deferred, the core does
 no I/O.
 
-**Formula as a closed enum.** `enum RankingFormula { RawTotal, Ris(Edition) }`
+**Formula as a closed enum.** `enum RankingFormula { RawTotal, Ris(RisEdition) }`
 with `match`. A new formula is a code change anyway, and an enum serializes
 cleanly in the competition file. Alternative: trait objects; rejected, they do
 not serialize.
