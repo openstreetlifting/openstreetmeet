@@ -5,14 +5,18 @@ use thiserror::Error;
 
 use crate::Mass;
 
-/// Plates of the same weight available at the meet.
+/// A weight plate.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Plate {
-    /// The weight of one plate.
     pub weight: Mass,
-    /// How many of these plates the meet has.
-    pub count: usize,
     pub color: Color,
+}
+
+/// How many of a plate the meet has.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PlateStock {
+    pub plate: Plate,
+    pub count: usize,
 }
 
 /// An RGB color.
@@ -34,23 +38,21 @@ pub struct ImpossibleLoad {
 /// Returns the plates to hang on the belt for a muscle-up, pull or dip, largest
 /// first.
 ///
-/// A plate appears once for each time it is loaded.
-///
 /// # Errors
 ///
-/// Returns [`ImpossibleLoad`] if the plates cannot make exactly `load`.
-pub fn belt_plates(load: Mass, plates: &[Plate]) -> Result<Vec<&Plate>, ImpossibleLoad> {
-    let mut lightest_first: Vec<_> = plates.iter().collect();
-    lightest_first.sort_by_key(|plate| plate.weight);
+/// Returns [`ImpossibleLoad`] if the stock cannot make exactly `load`.
+pub fn belt_plates(load: Mass, stock: &[PlateStock]) -> Result<Vec<Plate>, ImpossibleLoad> {
+    let mut lightest_first: Vec<_> = stock.iter().collect();
+    lightest_first.sort_by_key(|stock| stock.plate.weight);
 
     let mut loads: BTreeSet<_> = iter::once(Mass::from_grams(0))
         .filter(|&empty| empty <= load)
         .collect();
     let mut steps = Vec::new();
-    for plate in lightest_first {
-        let counts = most_plates_per_load(plate, &loads, load);
+    for stock in lightest_first {
+        let counts = most_plates_per_load(stock, &loads, load);
         loads = counts.keys().copied().collect();
-        steps.push((plate, counts));
+        steps.push((stock.plate, counts));
     }
 
     let closest = loads.last().copied();
@@ -70,16 +72,16 @@ pub fn belt_plates(load: Mass, plates: &[Plate]) -> Result<Vec<&Plate>, Impossib
 }
 
 fn most_plates_per_load(
-    plate: &Plate,
+    stock: &PlateStock,
     loads: &BTreeSet<Mass>,
     maximum: Mass,
 ) -> BTreeMap<Mass, usize> {
     let mut counts = BTreeMap::new();
     for &load in loads {
-        let heavier = iter::successors(Some(load), |&load| Some(load + plate.weight));
+        let heavier = iter::successors(Some(load), |&load| Some(load + stock.plate.weight));
         for (load, count) in heavier
             .take_while(|&load| load <= maximum)
-            .zip(0..=plate.count)
+            .zip(0..=stock.count)
         {
             let most = counts.entry(load).or_insert(count);
             *most = count.max(*most);
