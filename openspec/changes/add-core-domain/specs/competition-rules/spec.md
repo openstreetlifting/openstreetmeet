@@ -170,10 +170,11 @@ SHALL overwrite all rule values.
 
 ### Requirement: Rule changes after the start are logged
 
-Once any attempt is judged, a rule change SHALL require a reason and SHALL be
-recorded in the event log with the reason and time. Lifting order and rankings
-SHALL use the new rules at once. Declarations accepted before the change SHALL
-stay valid; only later declarations are checked against the new values.
+Once any attempt is judged, a rule change SHALL require an official's name and a
+reason, and SHALL be recorded in the event log with them and the time. Lifting
+order and rankings SHALL use the new rules at once. Declarations accepted before
+the change SHALL stay valid; only later declarations are checked against the new
+values.
 
 #### Scenario: Change without reason
 

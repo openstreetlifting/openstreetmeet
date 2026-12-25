@@ -154,6 +154,36 @@ pub enum EventKind {
         judgment: Judgment,
         decision: Override,
     },
+    /// The organizer changed the rules after the start of the meet.
+    RulesChanged {
+        /// The complete rules from now on.
+        rules: Box<Rules>,
+        decision: Override,
+    },
+}
+
+/// Returns whether an attempt has been judged.
+///
+/// From then on, the rules can only change with [`EventKind::RulesChanged`].
+#[must_use]
+pub fn has_started(events: &[Event]) -> bool {
+    events
+        .iter()
+        .any(|event| matches!(event.kind, EventKind::Judged { .. }))
+}
+
+/// Returns the rules in force after the events, given the rules at the start of
+/// the meet.
+#[must_use]
+pub fn current_rules<'a>(initial: &'a Rules, events: &'a [Event]) -> &'a Rules {
+    events
+        .iter()
+        .filter_map(|event| match &event.kind {
+            EventKind::RulesChanged { rules, .. } => Some((event.id, &**rules)),
+            _ => None,
+        })
+        .max_by_key(|&(id, _)| id)
+        .map_or(initial, |(_, rules)| rules)
 }
 
 /// The current state of an attempt.
@@ -182,7 +212,8 @@ pub struct Attempt {
 pub struct AttemptTable(HashMap<AttemptId, Attempt>);
 
 impl AttemptTable {
-    /// Builds the table by replaying the events in id order.
+    /// Builds the table by replaying the events in id order, starting from the
+    /// rules at the start of the meet.
     ///
     /// A pending record attempt is raised by the minimum jump when another
     /// athlete of the same platform, sex, weight class and division has already
@@ -193,10 +224,14 @@ impl AttemptTable {
         events.sort_unstable_by_key(|event| event.id);
 
         let mut table = Self::default();
+        let mut current_rules = rules;
         for event in events {
-            table.apply(entries, rules, event);
+            if let EventKind::RulesChanged { rules, .. } = &event.kind {
+                current_rules = rules;
+            }
+            table.apply(entries, current_rules, event);
         }
-        table.raise_pending_records(entries, rules);
+        table.raise_pending_records(entries, current_rules);
         table
     }
 
@@ -240,6 +275,7 @@ impl AttemptTable {
             EventKind::JudgmentOverridden {
                 attempt, judgment, ..
             } => self.apply_ruling(*attempt, judgment.clone()),
+            EventKind::RulesChanged { .. } => {}
         }
     }
 

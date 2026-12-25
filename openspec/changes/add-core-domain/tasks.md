@@ -92,9 +92,9 @@ Each slice delivers one behavior end to end through the public API of
 
 ## 7. Rule changes after the start
 
-- [ ] 7.1 Require a reason and log rule changes once an attempt is judged.
+- [x] 7.1 Require a reason and log rule changes once an attempt is judged.
       Scenarios: Change without reason, Change with reason, Accepted
-      declaration stands, Edit after preset
+      declaration stands
 
 ## 8. Presets
 
@@ -102,7 +102,7 @@ Each slice delivers one behavior end to end through the public API of
       presets, citing rulebook sections on the preset values. Scenarios:
       Preset and hand-entered rules behave the same, New meet, Apply FinalRep
       preset, Apply FNSL preset, Choices beyond the rulebooks, Preset reasons
-      for the dip
+      for the dip, Edit after preset
 
 ## 9. Absolute ranking
 

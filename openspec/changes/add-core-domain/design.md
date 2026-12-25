@@ -94,7 +94,10 @@ the appeals left and the "review this declaration" flag after a reversed
 judgment are computed by the fold, never stored as events, so a correction
 upstream updates them. A raised attempt keeps its load once judged, since that
 is what was on the belt or bar. Validation runs at declaration time against the
-rules in force then; a rule change never re-validates accepted declarations.
+rules in force then; a rule change never re-validates accepted declarations. A
+`RulesChanged` event holds the complete new rules, and the fold applies each
+judgment under the rules in force at that point, so a later change never alters
+a lift already taken.
 
 **Weigh-in and divisions as data.** `Rules` holds `upper_tolerance: Mass` and
 `lower_tolerance: Option<Mass>` (`None` = lower bound not checked). A division

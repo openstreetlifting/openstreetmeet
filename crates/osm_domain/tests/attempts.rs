@@ -827,3 +827,26 @@ fn flags_only_pending_declaration() {
     let second_dip = second_dip_after([judged_dip(2, REFUSED), appealed_dip(1, true)]);
     assert!(!second_dip.needs_review);
 }
+
+fn minimum_pull_jump_changed(grams: i32) -> EventKind {
+    let mut rules = rules([Lift::Pull]);
+    rules.lifts.pull.minimum_jump = Mass::from_grams(grams);
+    EventKind::RulesChanged {
+        rules: Box::new(rules),
+        decision: Override::new("Martin", "The 0.625 kg plates are missing").unwrap(),
+    }
+}
+
+#[test]
+fn raises_identical_record_by_jump_in_force() {
+    let entries = [contender(1), contender(2)];
+    let declared = [record_pull(1), record_pull(2), good_pull(1)];
+    let change = [minimum_pull_jump_changed(2_500)];
+
+    let changed_before_lift = declared.iter().chain(&change).cloned();
+    assert_eq!(pull_load(&entries, changed_before_lift, 2), 62_500);
+
+    let lifted = [good_pull(2)];
+    let changed_after_lift = declared.iter().chain(&lifted).chain(&change).cloned();
+    assert_eq!(pull_load(&entries, changed_after_lift, 2), 61_250);
+}
