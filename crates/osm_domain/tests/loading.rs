@@ -1,4 +1,4 @@
-use osm_domain::{Color, ImpossibleLoad, Mass, Plate, PlateStock, belt_plates};
+use osm_domain::{Color, ImpossibleLoad, Mass, Plate, PlateStock, plates_for_belt};
 
 fn stock<const N: usize>(plates: [(i32, usize); N]) -> [PlateStock; N] {
     plates.map(|(grams, count)| PlateStock {
@@ -15,7 +15,7 @@ fn stock<const N: usize>(plates: [(i32, usize); N]) -> [PlateStock; N] {
 }
 
 fn load_belt(grams: i32, stock: &[PlateStock]) -> Result<Vec<i32>, ImpossibleLoad> {
-    let loaded = belt_plates(Mass::from_grams(grams), stock)?;
+    let loaded = plates_for_belt(Mass::from_grams(grams), stock)?;
     Ok(loaded.iter().map(|plate| plate.weight.grams()).collect())
 }
 

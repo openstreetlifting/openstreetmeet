@@ -35,13 +35,12 @@ pub struct ImpossibleLoad {
     pub closest: Option<Mass>,
 }
 
-/// Returns the plates to hang on the belt for a muscle-up, pull or dip, largest
-/// first.
+/// Returns the plates that make up `load`, sorted from heaviest to lightest.
 ///
 /// # Errors
 ///
 /// Returns [`ImpossibleLoad`] if the stock cannot make exactly `load`.
-pub fn belt_plates(load: Mass, stock: &[PlateStock]) -> Result<Vec<Plate>, ImpossibleLoad> {
+pub fn plates_for_belt(load: Mass, stock: &[PlateStock]) -> Result<Vec<Plate>, ImpossibleLoad> {
     let mut lightest_first: Vec<_> = stock.iter().collect();
     lightest_first.sort_by_key(|stock| stock.plate.weight);
 
