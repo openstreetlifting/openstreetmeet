@@ -3,10 +3,10 @@ mod common;
 use std::num::NonZeroU8;
 
 use chrono::NaiveDate;
-use common::rules;
+use common::{replay, rules};
 use osm_domain::{
-    AgeRange, AttemptId, AttemptTable, Declaration, Division, Entry, EntryError, EntryId, Event,
-    EventId, EventKind, Flight, Lift, Mass, Rules, Sex, WeightClass, WeightClasses, lifting_order,
+    AgeRange, AttemptId, Declaration, Division, Entry, EntryError, EntryId, Event, EventId,
+    EventKind, Flight, Lift, Mass, Rules, Sex, WeightClass, WeightClasses, lifting_order,
     validate_entry,
 };
 
@@ -56,7 +56,7 @@ fn order(assigned: Option<Flight>, flight: Flight) -> Vec<AttemptId> {
         flight: assigned,
         ..athlete(Sex::M, up_to(73))
     };
-    let attempts = AttemptTable::from_events(
+    let attempts = replay(
         &[],
         &rules([Lift::Pull]),
         &[Event {

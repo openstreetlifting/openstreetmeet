@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::num::NonZeroU8;
 
 use chrono::NaiveDate;
-use common::rules;
+use common::{replay, rules};
 use osm_domain::{
     AppealError, Attempt, AttemptId, AttemptTable, Declaration, Entry, EntryId, Event, EventId,
     EventKind, Flight, Judgment, Lift, Mass, Override, OverrideError, RuleViolation, Rules, Sex,
@@ -31,7 +31,7 @@ fn log(kinds: impl IntoIterator<Item = EventKind>) -> Vec<Event> {
 }
 
 fn table(events: &[Event]) -> AttemptTable {
-    AttemptTable::from_events(&[], &rules([Lift::Dip]), events)
+    replay(&[], &rules([Lift::Dip]), events)
 }
 
 #[test]
@@ -535,7 +535,7 @@ const fn corrected_to_no_lift(id: u32) -> EventKind {
 
 /// Returns the third pull of an athlete, in grams.
 fn pull_load(entries: &[Entry], kinds: impl IntoIterator<Item = EventKind>, id: u32) -> i32 {
-    let attempts = AttemptTable::from_events(entries, &rules([Lift::Pull]), &log(kinds));
+    let attempts = replay(entries, &rules([Lift::Pull]), &log(kinds));
     attempts.get(third_pull(id)).load.unwrap().grams()
 }
 

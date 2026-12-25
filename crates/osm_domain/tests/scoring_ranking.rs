@@ -42,7 +42,7 @@ fn replay(kinds: impl IntoIterator<Item = EventKind>) -> AttemptTable {
 }
 
 fn replay_events(events: &[Event]) -> AttemptTable {
-    AttemptTable::from_events(&[], &rules(FULL_TOTAL), events)
+    common::replay(&[], &rules(FULL_TOTAL), events)
 }
 
 fn log(platform: u16, kinds: impl IntoIterator<Item = EventKind>) -> Vec<Event> {

@@ -154,40 +154,12 @@ pub enum EventKind {
         judgment: Judgment,
         decision: Override,
     },
-    /// The organizer changed the rules after the start of the meet.
+    /// The organizer changed the rules during the meet.
     RulesChanged {
         /// The complete rules from now on.
         rules: Box<Rules>,
         decision: Override,
     },
-}
-
-/// Returns whether the meet has started, which happens when the first attempt
-/// is judged.
-///
-/// After the start, record a rule change as an [`EventKind::RulesChanged`]
-/// instead of editing the initial rules.
-#[must_use]
-pub fn meet_has_started(events: &[Event]) -> bool {
-    events
-        .iter()
-        .any(|event| matches!(event.kind, EventKind::Judged { .. }))
-}
-
-/// Returns the rules that currently apply to the meet.
-///
-/// These are the rules of the last [`EventKind::RulesChanged`], or the initial
-/// rules if they never changed.
-#[must_use]
-pub fn current_rules<'a>(initial: &'a Rules, events: &'a [Event]) -> &'a Rules {
-    events
-        .iter()
-        .filter_map(|event| match &event.kind {
-            EventKind::RulesChanged { rules, .. } => Some((event.id, &**rules)),
-            _ => None,
-        })
-        .max_by_key(|&(id, _)| id)
-        .map_or(initial, |(_, rules)| rules)
 }
 
 /// The current state of an attempt.
@@ -211,21 +183,13 @@ pub struct Attempt {
     pub needs_review: bool,
 }
 
-/// The current state of every attempt of a meet.
+/// The current state of every attempt of a meet, computed by
+/// [`Meet::attempts`](crate::Meet::attempts).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct AttemptTable(HashMap<AttemptId, Attempt>);
 
 impl AttemptTable {
-    /// Builds the table by replaying the events in id order.
-    ///
-    /// Pass the rules the meet started with, not the current ones: each
-    /// [`EventKind::RulesChanged`] takes effect when the replay reaches it.
-    ///
-    /// A pending record attempt is raised by the minimum jump when another
-    /// athlete of the same platform, sex, weight class and division has already
-    /// lifted its load for a record. It keeps the raised load once judged.
-    #[must_use]
-    pub fn from_events(entries: &[Entry], initial_rules: &Rules, events: &[Event]) -> Self {
+    pub(crate) fn from_events(entries: &[Entry], initial_rules: &Rules, events: &[Event]) -> Self {
         let mut events: Vec<_> = events.iter().collect();
         events.sort_unstable_by_key(|event| event.id);
 

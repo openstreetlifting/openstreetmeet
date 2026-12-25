@@ -12,12 +12,12 @@ mod validate;
 
 pub use event::{
     Attempt, AttemptId, AttemptTable, Declaration, Event, EventId, EventKind, Judgment, Override,
-    OverrideError, current_rules, meet_has_started,
+    OverrideError,
 };
 pub use mass::{Mass, MassError};
 pub use meet::{
-    AgeRange, Division, Entry, EntryError, EntryId, Flight, Sex, WeightClass, WeightClasses,
-    validate_entry,
+    AgeRange, Division, Entry, EntryError, EntryId, Flight, Meet, MeetStarted, Sex, WeightClass,
+    WeightClasses, validate_entry,
 };
 pub use order::{current_attempt, lifting_order};
 pub use proposal::proposed_load;
