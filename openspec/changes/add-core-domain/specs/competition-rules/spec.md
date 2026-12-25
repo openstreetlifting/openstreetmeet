@@ -128,17 +128,17 @@ bodyweight then first to reach the total (§7).
 
 Where neither rulebook decides, both presets SHALL break lifting-order ties by
 the order of the previous attempt, then by bodyweight, then by name. Both SHALL
-rank athletes across classes by RIS 2026. The
-FinalRep preset SHALL not allow a load decrease between an athlete's attempts,
-and the FNSL preset SHALL not allow one within a round; these are choices of the
-presets, not rules of the rulebooks.
+rank athletes across classes by RIS 2026. The FinalRep preset SHALL not allow a
+load decrease between an athlete's attempts, and the FNSL preset SHALL not allow
+one within a round; these are choices of the presets, not rules of the
+rulebooks.
 
 #### Scenario: Choices beyond the rulebooks
 
 - **WHEN** the organizer applies either preset
 - **THEN** lifting-order ties use the previous order, then bodyweight, then the
-  name, and a load decrease is refused both between an athlete's attempts and
-  within a round
+  name, athletes rank across classes by RIS 2026, and a load decrease is
+  refused both between an athlete's attempts and within a round
 
 ### Requirement: Preset no lift reasons
 

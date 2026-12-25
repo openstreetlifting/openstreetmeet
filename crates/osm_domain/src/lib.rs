@@ -26,7 +26,7 @@ pub use meet::{
 pub use order::{current_attempt, lifting_order};
 pub use presets::{Preset, default_preset, presets};
 pub use proposal::proposed_load;
-pub use ranking::{absolute_places, class_places};
+pub use ranking::{class_places, cross_class_places};
 pub use ris::ris_score;
 pub use rules::{
     Format, Lift, LiftRules, OrderTieBreak, PerLift, RankTieBreak, RankingFormula, Rules,

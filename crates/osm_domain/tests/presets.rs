@@ -3,8 +3,8 @@ use std::num::NonZeroU8;
 use chrono::NaiveDate;
 use osm_domain::{
     AttemptId, AttemptTable, Declaration, Entry, EntryError, EntryId, Event, EventId, EventKind,
-    Lift, Mass, Meet, OrderTieBreak, RuleViolation, Rules, Sex, WeightClass, default_preset,
-    presets, validate_declaration, validate_entry,
+    Lift, Mass, Meet, OrderTieBreak, RankingFormula, RisEdition, RuleViolation, Rules, Sex,
+    WeightClass, default_preset, presets, validate_declaration, validate_entry,
 };
 
 const fn attempt(lift: Lift, number: u8) -> AttemptId {
@@ -187,6 +187,10 @@ fn fills_gaps_of_the_rulebooks() {
         assert_eq!(
             rules.lifting_order_tie_breaks,
             [OrderTieBreak::PreviousOrder, OrderTieBreak::Bodyweight]
+        );
+        assert_eq!(
+            rules.ranking_formula,
+            RankingFormula::Ris(RisEdition::V2026)
         );
         assert!(!rules.round_decrease_allowed);
         assert_eq!(

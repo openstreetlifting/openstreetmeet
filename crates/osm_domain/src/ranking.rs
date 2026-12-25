@@ -37,10 +37,10 @@ pub fn class_places(
 ///
 /// Leaves out guests, out-of-class athletes and athletes without a total. With
 /// [`RankingFormula::Ris`], also leaves out athletes who are not weighed yet or
-/// compete as [`Sex::Mx`](crate::Sex::Mx), and everyone if the format does not
-/// have all four lifts.
+/// compete as [`Sex::Mx`](crate::Sex::Mx). Returns no places if the format does
+/// not have all four lifts.
 #[must_use]
-pub fn absolute_places(
+pub fn cross_class_places(
     entries: &[Entry],
     attempts: &AttemptTable,
     rules: &Rules,

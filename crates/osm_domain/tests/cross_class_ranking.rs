@@ -7,12 +7,12 @@ use chrono::NaiveDate;
 use common::{replay, rules};
 use osm_domain::{
     AttemptId, Declaration, Entry, EntryId, Event, EventId, EventKind, Judgment, Lift, Mass,
-    RankTieBreak, RankingFormula, RisEdition, Rules, RulesError, Sex, WeightClass, absolute_places,
-    class_places, presets, validate_rules,
+    RankTieBreak, RankingFormula, RisEdition, Rules, RulesError, Sex, WeightClass, class_places,
+    cross_class_places, presets, validate_rules,
 };
 
 const FULL_TOTAL: [Lift; 4] = [Lift::MuscleUp, Lift::Pull, Lift::Dip, Lift::Squat];
-const RIS: RankingFormula = RankingFormula::Ris(RisEdition::V2024);
+const RIS: RankingFormula = RankingFormula::Ris(RisEdition::V2026);
 
 fn athlete(id: u32, sex: Sex, class_kg: i32, bodyweight: Option<i32>) -> Entry {
     Entry {
@@ -70,7 +70,7 @@ fn log(results: &[(Entry, i32)]) -> Vec<Event> {
 
 fn places(results: &[(Entry, i32)], rules: &Rules) -> HashMap<EntryId, usize> {
     let entries: Vec<_> = results.iter().map(|(entry, _)| entry.clone()).collect();
-    absolute_places(&entries, &replay(&entries, rules, &log(results)), rules)
+    cross_class_places(&entries, &replay(&entries, rules, &log(results)), rules)
 }
 
 #[test]
@@ -118,13 +118,37 @@ fn breaks_ties_across_classes() {
 }
 
 #[test]
+fn breaks_ties_between_equal_ris_scores() {
+    let results = [
+        (athlete(1, Sex::M, 94, Some(93_010)), 500_000),
+        (athlete(2, Sex::M, 94, Some(93_000)), 500_000),
+    ];
+    let rules = Rules {
+        ranking_tie_breaks: vec![RankTieBreak::Bodyweight],
+        ..full_total(RIS)
+    };
+
+    assert_eq!(
+        places(&results, &full_total(RIS)),
+        HashMap::from([(EntryId(1), 1), (EntryId(2), 1)])
+    );
+    assert_eq!(
+        places(&results, &rules),
+        HashMap::from([(EntryId(2), 1), (EntryId(1), 2)])
+    );
+}
+
+#[test]
 fn leaves_mx_athlete_out_of_ris() {
     let results = [(athlete(1, Sex::Mx, 73, Some(73_000)), 494_000)];
     let entries = [results[0].0.clone()];
     let rules = full_total(RIS);
     let attempts = replay(&entries, &rules, &log(&results));
 
-    assert_eq!(absolute_places(&entries, &attempts, &rules), HashMap::new());
+    assert_eq!(
+        cross_class_places(&entries, &attempts, &rules),
+        HashMap::new()
+    );
     assert_eq!(
         class_places(&entries, &attempts, &rules),
         HashMap::from([(EntryId(1), 1)])
@@ -157,10 +181,6 @@ fn refuses_ris_without_all_four_lifts() {
 #[test]
 fn accepts_rules_of_presets() {
     for preset in presets() {
-        assert_eq!(
-            preset.rules.ranking_formula,
-            RankingFormula::Ris(RisEdition::V2026)
-        );
         assert_eq!(validate_rules(&preset.rules), Ok(()));
     }
 }

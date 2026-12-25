@@ -1,4 +1,5 @@
 use osm_domain::{Mass, RisEdition, Sex, ris_score};
+use rust_decimal::Decimal;
 
 #[test]
 fn matches_published_worlds_2023_scores() {
@@ -24,6 +25,18 @@ fn matches_published_worlds_2023_scores() {
             Some(score)
         );
     }
+}
+
+#[test]
+fn scores_with_2026_constants() {
+    let score = ris_score(
+        Mass::from_grams(73_000),
+        Mass::from_grams(494_000),
+        Sex::M,
+        RisEdition::V2026,
+    );
+
+    assert_eq!(score, Some(Decimal::new(10_670, 2)));
 }
 
 #[test]
