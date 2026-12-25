@@ -25,9 +25,9 @@ The rules SHALL contain: the format, the attempts per lift, per-lift minimum
 opener, minimum jump and record micro-jumps, whether the load may go down
 between an athlete's attempts and within a round, the declaration change limits,
 the weigh-in upper tolerance and optional lower tolerance, the weight classes,
-the divisions and their age ranges, the appeals per athlete, the ranking modes,
-the lifting-order tie-break criteria, the ranking tie-break criteria and, per
-lift, the reasons offered for a no lift.
+the divisions and their age ranges, the appeals per athlete, the ranking
+formula, the lifting-order tie-break criteria, the ranking tie-break criteria
+and, per lift, the reasons offered for a no lift.
 
 #### Scenario: Per-lift values
 
@@ -127,17 +127,18 @@ bodyweight then first to reach the total (§7).
 ### Requirement: Preset choices beyond the rulebooks
 
 Where neither rulebook decides, both presets SHALL break lifting-order ties by
-the order of the previous attempt, then by bodyweight, then by name. The
-FinalRep preset SHALL not allow a load decrease between an athlete's attempts,
-and the FNSL preset SHALL not allow one within a round; these are choices of the
-presets, not rules of the rulebooks.
+the order of the previous attempt, then by bodyweight, then by name. Both SHALL
+rank athletes across classes by RIS 2026. The FinalRep preset SHALL not allow a
+load decrease between an athlete's attempts, and the FNSL preset SHALL not allow
+one within a round; these are choices of the presets, not rules of the
+rulebooks.
 
 #### Scenario: Choices beyond the rulebooks
 
 - **WHEN** the organizer applies either preset
 - **THEN** lifting-order ties use the previous order, then bodyweight, then the
-  name, and a load decrease is refused both between an athlete's attempts and
-  within a round
+  name, athletes rank across classes by RIS 2026, and a load decrease is
+  refused both between an athlete's attempts and within a round
 
 ### Requirement: Preset no lift reasons
 

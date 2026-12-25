@@ -1,8 +1,8 @@
 use osl_domain::Gender;
-use osl_domain::ris::{self, Edition};
+use osl_domain::ris;
 use rust_decimal::Decimal;
 
-use crate::{Mass, Sex};
+use crate::{Mass, RisEdition, Sex};
 
 /// Returns the RIS score of a total, rounded to two decimals.
 ///
@@ -16,17 +16,17 @@ use crate::{Mass, Sex};
 /// # Examples
 ///
 /// ```
-/// use osm_domain::{Edition, Mass, MassError, Sex, ris_score};
+/// use osm_domain::{Mass, MassError, RisEdition, Sex, ris_score};
 ///
 /// let bodyweight = Mass::from_kg(91.7)?;
 /// let total = Mass::from_kg(586.5)?;
-/// let score = ris_score(bodyweight, total, Sex::M, Edition::V2024);
+/// let score = ris_score(bodyweight, total, Sex::M, RisEdition::V2024);
 ///
 /// assert_eq!(score.unwrap().to_string(), "113.43");
 /// # Ok::<(), MassError>(())
 /// ```
 #[must_use]
-pub fn ris_score(bodyweight: Mass, total: Mass, sex: Sex, edition: Edition) -> Option<Decimal> {
+pub fn ris_score(bodyweight: Mass, total: Mass, sex: Sex, edition: RisEdition) -> Option<Decimal> {
     let gender = match sex {
         Sex::F => Gender::F,
         Sex::M => Gender::M,

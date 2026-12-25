@@ -10,8 +10,8 @@ retyping.
 
 ### Requirement: Results page
 
-The app SHALL show results per class and the absolute ranking, with every
-attempt, best lifts, total and place, and mark bomb-outs, guests and
+The app SHALL show results per class and the ranking across classes, with
+every attempt, best lifts, total and place, and mark bomb-outs, guests and
 out-of-class athletes.
 
 #### Scenario: Bomb-out shown
