@@ -18,6 +18,23 @@ lift.
 - **WHEN** the current attempt is judged
 - **THEN** the screen moves to the next lifter in the computed order
 
+### Requirement: Next flight preview
+
+The scoring table SHALL show the first lifters of the next flight, with their
+attempt and load, while the current flight is still lifting. The preview SHALL
+use the computed lifting order and SHALL not change the selected flight.
+
+#### Scenario: Flight B warming up
+
+- **WHEN** flight A is on its last round of dips and flight B has declared its
+  openers
+- **THEN** the preview shows the first dips of flight B in lifting order
+
+#### Scenario: No next flight
+
+- **WHEN** the last flight of the day is on its last lift
+- **THEN** the preview says that no flight follows
+
 ### Requirement: Declare and judge with the keyboard
 
 The user SHALL declare loads and judge attempts (good lift, no lift with
