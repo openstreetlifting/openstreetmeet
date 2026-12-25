@@ -42,7 +42,8 @@ impl Meet {
 
     /// Replaces the rules of a meet that has not started.
     ///
-    /// Once it has, record an [`EventKind::RulesChanged`] instead.
+    /// To change the rules after the start, record an
+    /// [`EventKind::RulesChanged`].
     ///
     /// # Errors
     ///
@@ -81,9 +82,10 @@ impl Meet {
 
     /// Computes the current state of every attempt.
     ///
-    /// A pending record attempt is raised by the minimum jump when another
-    /// athlete of the same platform, sex, weight class and division has already
-    /// lifted its load for a record. It keeps the raised load once judged.
+    /// Raises a pending record attempt by the minimum jump when another athlete
+    /// of the same platform, sex, weight class and division has already lifted
+    /// its load for a record. The attempt keeps the raised load after the
+    /// referees judge it.
     ///
     /// This replays the whole log, so reuse the result until the meet changes.
     #[must_use]
@@ -125,9 +127,8 @@ pub struct WeightClasses(Vec<Mass>);
 impl WeightClasses {
     /// Creates the classes separated by the given limits.
     ///
-    /// Limits of 66 and 73 kg give the classes -66, -73 and +73. They can be in
-    /// any order, and duplicates are ignored. Without limits, there are no
-    /// classes.
+    /// Limits of 66 and 73 kg give the classes -66, -73 and +73. Pass them in any
+    /// order, with or without duplicates. An empty list gives no classes.
     ///
     /// # Examples
     ///
@@ -212,17 +213,17 @@ pub struct Entry {
     pub division: String,
     /// Whether the athlete is a guest, which leaves them unranked in the meet.
     pub guest: bool,
-    /// The weigh-in result, or `None` if not weighed yet.
+    /// The weigh-in result, or `None` before the weigh-in.
     pub bodyweight: Option<Mass>,
-    /// The flight the athlete lifts in, or `None` if not assigned yet.
+    /// The flight the athlete lifts in, or `None` if they have no flight yet.
     pub flight: Option<Flight>,
 }
 
 impl Entry {
-    /// Returns whether the athlete was weighed outside their weight class,
+    /// Returns whether the athlete's bodyweight is outside their weight class,
     /// tolerances included.
     ///
-    /// An athlete who is not weighed yet is not out of class.
+    /// Returns `false` before the weigh-in.
     #[must_use]
     pub fn is_out_of_class(&self, rules: &Rules) -> bool {
         self.bodyweight.is_some_and(|bodyweight| {
