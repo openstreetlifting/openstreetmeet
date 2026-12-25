@@ -174,8 +174,10 @@ pub fn meet_has_started(events: &[Event]) -> bool {
         .any(|event| matches!(event.kind, EventKind::Judged { .. }))
 }
 
-/// Returns the rules in force after the events, given the rules at the start of
-/// the meet.
+/// Returns the rules that currently apply to the meet.
+///
+/// These are the rules of the last [`EventKind::RulesChanged`], or the initial
+/// rules if they never changed.
 #[must_use]
 pub fn current_rules<'a>(initial: &'a Rules, events: &'a [Event]) -> &'a Rules {
     events
@@ -214,8 +216,10 @@ pub struct Attempt {
 pub struct AttemptTable(HashMap<AttemptId, Attempt>);
 
 impl AttemptTable {
-    /// Builds the table by replaying the events in id order, starting from the
-    /// rules at the start of the meet.
+    /// Builds the table by replaying the events in id order.
+    ///
+    /// `rules` are the initial rules of the meet. Later changes are read from
+    /// the events.
     ///
     /// A pending record attempt is raised by the minimum jump when another
     /// athlete of the same platform, sex, weight class and division has already
