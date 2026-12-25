@@ -2,8 +2,8 @@ use std::collections::HashMap;
 use std::num::NonZeroU8;
 
 use crate::{
-    Division, Format, Lift, LiftRules, Mass, OrderTieBreak, PerLift, RankTieBreak, Rules, Sex,
-    WeightClasses,
+    AgeRange, Division, Format, Lift, LiftRules, Mass, OrderTieBreak, PerLift, RankTieBreak, Rules,
+    Sex, WeightClasses,
 };
 
 /// A named set of rules to start a meet from.
@@ -18,7 +18,7 @@ pub struct Preset {
 /// Returns the presets shipped with the crate.
 #[must_use]
 pub fn presets() -> Vec<Preset> {
-    vec![final_rep_2027()]
+    vec![final_rep_2027(), fnsl_2026()]
 }
 
 /// Returns the preset to use when the organizer has not chosen one.
@@ -68,6 +68,60 @@ fn final_rep_2027() -> Preset {
                 RankTieBreak::Bodyweight,        // §1h
                 RankTieBreak::FirstToReachTotal, // §1i
             ],
+        },
+    }
+}
+
+fn fnsl_2026() -> Preset {
+    let upper_body = LiftRules {
+        minimum_opener: Mass::from_grams(1_250),           // §9.3
+        minimum_jump: Mass::from_grams(1_250),             // §9.4
+        record_micro_jumps: grams([250, 500, 750, 1_000]), // §9.4
+        change_limits: HashMap::new(),
+    };
+    let squat = LiftRules {
+        minimum_opener: Mass::from_grams(25_000), // §9.3
+        minimum_jump: Mass::from_grams(2_500),    // §9.4
+        record_micro_jumps: grams([500, 1_000, 1_500, 2_000]), // §9.4
+        change_limits: HashMap::new(),
+    };
+    Preset {
+        name: "FNSL March 2026".to_owned(),
+        reference: Some("Règlement FNSL, mars 2026".to_owned()),
+        rules: Rules {
+            format: Format::full_total(), // §5.2
+            attempts_per_lift: THREE,     // §9.1
+            lifts: PerLift {
+                muscle_up: LiftRules {
+                    minimum_opener: Mass::from_grams(0), // §9.3
+                    ..upper_body.clone()
+                },
+                pull: upper_body.clone(),
+                dip: upper_body,
+                squat,
+            },
+            decrease_allowed: false, // §9.3
+            round_decrease_allowed: false,
+            weight_classes: weight_classes(), // §5.1a
+            divisions: vec![
+                Division {
+                    name: "Open".to_owned(),
+                    age: Some(AgeRange {
+                        min: 18,
+                        max: Some(35),
+                    }), // §5.1b
+                },
+                Division {
+                    name: "Master".to_owned(),
+                    age: Some(AgeRange { min: 35, max: None }), // §5.1b
+                },
+            ],
+            upper_tolerance: Mass::from_grams(100),       // §6
+            lower_tolerance: Some(Mass::from_grams(100)), // §6
+            appeals_per_athlete: 1,                       // §10.4
+            no_lift_reasons: no_lift_reasons(),           // §11
+            lifting_order_tie_breaks: vec![OrderTieBreak::PreviousOrder, OrderTieBreak::Bodyweight],
+            ranking_tie_breaks: vec![RankTieBreak::Bodyweight, RankTieBreak::FirstToReachTotal], // §7
         },
     }
 }
