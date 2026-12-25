@@ -7,7 +7,23 @@ use crate::{AttemptTable, Event, EventKind, Mass, Rules};
 
 /// A meet: its rules, its entries and the log of what happened.
 ///
-/// The log is append-only: a mistake is fixed by recording another event.
+/// The log is append-only. To fix a mistake, record an
+/// [`EventKind::LoadCorrected`] or [`EventKind::JudgmentCorrected`].
+///
+/// # Examples
+///
+/// ```
+/// use osm_domain::{Meet, MeetStarted, default_preset};
+///
+/// let mut meet = Meet::new(default_preset().rules, Vec::new());
+///
+/// let mut rules = meet.rules().clone();
+/// rules.appeals_per_athlete = 2;
+/// meet.set_rules(rules)?;
+///
+/// assert_eq!(meet.rules().appeals_per_athlete, 2);
+/// # Ok::<(), MeetStarted>(())
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Meet {
     /// The athletes entered in the meet.

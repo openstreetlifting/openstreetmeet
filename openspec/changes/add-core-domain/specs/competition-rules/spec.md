@@ -151,7 +151,7 @@ Both presets SHALL offer these reasons for a no lift, drawn from FR §6 and FNSL
 - pull: kipping, scapula movement;
 - dip: lockout, kipping, loss of control, shoulder depth, hip depth;
 - squat: lockout, depth, foot movement, spotter contact, arm support, pause in
-  the descent.
+  the descent, dropped barbell.
 
 #### Scenario: Preset reasons for the dip
 

@@ -29,6 +29,12 @@ impl Format {
         (!lifts.is_empty()).then_some(Self(lifts))
     }
 
+    /// Creates the format with all four lifts.
+    #[must_use]
+    pub fn full_total() -> Self {
+        Self(vec![Lift::MuscleUp, Lift::Pull, Lift::Dip, Lift::Squat])
+    }
+
     /// Returns the contested lifts, in competition order.
     #[must_use]
     pub fn lifts(&self) -> &[Lift] {
