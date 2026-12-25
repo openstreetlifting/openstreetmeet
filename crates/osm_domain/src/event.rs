@@ -162,11 +162,13 @@ pub enum EventKind {
     },
 }
 
-/// Returns whether an attempt has been judged.
+/// Returns whether the meet has started, which happens when the first attempt
+/// is judged.
 ///
-/// From then on, the rules can only change with [`EventKind::RulesChanged`].
+/// After the start, record a rule change as an [`EventKind::RulesChanged`]
+/// instead of editing the initial rules.
 #[must_use]
-pub fn has_started(events: &[Event]) -> bool {
+pub fn meet_has_started(events: &[Event]) -> bool {
     events
         .iter()
         .any(|event| matches!(event.kind, EventKind::Judged { .. }))

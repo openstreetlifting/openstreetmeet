@@ -12,7 +12,7 @@ mod validate;
 
 pub use event::{
     Attempt, AttemptId, AttemptTable, Declaration, Event, EventId, EventKind, Judgment, Override,
-    OverrideError, current_rules, has_started,
+    OverrideError, current_rules, meet_has_started,
 };
 pub use mass::{Mass, MassError};
 pub use meet::{

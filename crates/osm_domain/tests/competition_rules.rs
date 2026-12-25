@@ -6,7 +6,8 @@ use std::num::NonZeroU8;
 use common::rules;
 use osm_domain::{
     AttemptId, AttemptTable, Declaration, EntryId, Event, EventId, EventKind, Format, Judgment,
-    Lift, Mass, Override, RuleViolation, Rules, current_rules, has_started, validate_declaration,
+    Lift, Mass, Override, RuleViolation, Rules, current_rules, meet_has_started,
+    validate_declaration,
 };
 
 #[test]
@@ -181,13 +182,13 @@ fn rules_changed(rules: Rules) -> EventKind {
 #[test]
 fn starts_meet_with_first_judgment() {
     let mut kinds = vec![EventKind::Declared(dip(1, 40_000))];
-    assert!(!has_started(&log(kinds.clone())));
+    assert!(!meet_has_started(&log(kinds.clone())));
 
     kinds.push(EventKind::Judged {
         attempt: attempt(Lift::Dip, 1),
         judgment: Judgment::GoodLift,
     });
-    assert!(has_started(&log(kinds)));
+    assert!(meet_has_started(&log(kinds)));
 }
 
 #[test]
