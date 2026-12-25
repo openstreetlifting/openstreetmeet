@@ -98,7 +98,7 @@ Each slice delivers one behavior end to end through the public API of
 
 ## 8. Presets
 
-- [ ] 8.1 Implement `Preset`, `presets()` and the FinalRep 2027.1 and FNSL
+- [x] 8.1 Implement `Preset`, `presets()` and the FinalRep 2027.1 and FNSL
       presets, citing rulebook sections on the preset values. Scenarios:
       Preset and hand-entered rules behave the same, New meet, Apply FinalRep
       preset, Apply FNSL preset, Choices beyond the rulebooks, Preset reasons

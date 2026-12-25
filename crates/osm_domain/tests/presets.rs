@@ -2,9 +2,9 @@ use std::num::NonZeroU8;
 
 use chrono::NaiveDate;
 use osm_domain::{
-    AttemptId, AttemptTable, Declaration, Entry, EntryId, Event, EventId, EventKind, Lift, Mass,
-    Meet, OrderTieBreak, RuleViolation, Rules, Sex, WeightClass, default_preset, presets,
-    validate_declaration,
+    AttemptId, AttemptTable, Declaration, Entry, EntryError, EntryId, Event, EventId, EventKind,
+    Lift, Mass, Meet, OrderTieBreak, RuleViolation, Rules, Sex, WeightClass, default_preset,
+    presets, validate_declaration, validate_entry,
 };
 
 const fn attempt(lift: Lift, number: u8) -> AttemptId {
@@ -36,6 +36,27 @@ fn declare(
         });
     }
     validate_declaration(&[], &meet.attempts(), rules, declaration(attempt, grams))
+}
+
+fn fnsl() -> Rules {
+    let preset = presets()
+        .into_iter()
+        .find(|preset| preset.name == "FNSL March 2026");
+    preset.unwrap().rules
+}
+
+fn weighed(grams: i32) -> Entry {
+    Entry {
+        id: EntryId(1),
+        name: "Alves".to_owned(),
+        sex: Sex::M,
+        date_of_birth: NaiveDate::default(),
+        weight_class: WeightClass::UpTo(Mass::from_grams(73_000)),
+        division: "Open".to_owned(),
+        guest: false,
+        bodyweight: Some(Mass::from_grams(grams)),
+        flight: None,
+    }
 }
 
 #[test]
@@ -86,27 +107,77 @@ fn limits_final_rep_third_squat_to_two_changes() {
 }
 
 #[test]
+fn checks_loads_against_fnsl() {
+    let rules = fnsl();
+    let opener = |lift, grams| declare(&rules, &[], attempt(lift, 1), grams);
+    let below = |grams| {
+        Err(RuleViolation::BelowMinimumOpener {
+            minimum: Mass::from_grams(grams),
+        })
+    };
+
+    assert_eq!(opener(Lift::MuscleUp, 0), Ok(()));
+    for lift in [Lift::Pull, Lift::Dip] {
+        assert_eq!(opener(lift, 0), below(1_250));
+        assert_eq!(opener(lift, 1_250), Ok(()));
+    }
+    assert_eq!(opener(Lift::Squat, 22_500), below(25_000));
+    assert_eq!(opener(Lift::Squat, 25_000), Ok(()));
+
+    assert_eq!(rules.lifts.squat.minimum_jump, Mass::from_grams(2_500));
+    for lift in [Lift::MuscleUp, Lift::Pull, Lift::Dip] {
+        assert_eq!(rules.lifts[lift].minimum_jump, Mass::from_grams(1_250));
+    }
+}
+
+#[test]
+fn allows_any_number_of_changes_on_fnsl_third_squat() {
+    let third = attempt(Lift::Squat, 3);
+    let declared = [180_000, 182_500, 185_000, 187_500].map(|grams| (third, grams));
+
+    assert_eq!(declare(&fnsl(), &declared, third, 190_000), Ok(()));
+}
+
+#[test]
 fn checks_bodyweight_against_final_rep_class() {
     let rules = default_preset().rules;
-    let is_out_of_class = |grams| {
-        let entry = Entry {
-            id: EntryId(1),
-            name: "Alves".to_owned(),
-            sex: Sex::M,
-            date_of_birth: NaiveDate::default(),
-            weight_class: WeightClass::UpTo(Mass::from_grams(73_000)),
-            division: "Open".to_owned(),
-            guest: false,
-            bodyweight: Some(Mass::from_grams(grams)),
-            flight: None,
-        };
-        entry.is_out_of_class(&rules)
-    };
+    let is_out_of_class = |grams| weighed(grams).is_out_of_class(&rules);
 
     assert!(is_out_of_class(66_000));
     assert!(!is_out_of_class(66_050));
     assert!(!is_out_of_class(73_100));
     assert!(is_out_of_class(73_150));
+}
+
+#[test]
+fn checks_bodyweight_against_fnsl_class() {
+    let rules = fnsl();
+    let is_out_of_class = |grams| weighed(grams).is_out_of_class(&rules);
+
+    assert!(is_out_of_class(65_900));
+    assert!(!is_out_of_class(65_950));
+    assert!(!is_out_of_class(73_100));
+    assert!(is_out_of_class(73_150));
+}
+
+#[test]
+fn checks_age_against_fnsl_division() {
+    let meet_date = NaiveDate::from_ymd_opt(2026, 6, 1).unwrap();
+    let enter = |division: &str, age| {
+        let entry = Entry {
+            date_of_birth: NaiveDate::from_ymd_opt(2026 - age, 6, 1).unwrap(),
+            division: division.to_owned(),
+            ..weighed(70_000)
+        };
+        validate_entry(&entry, &fnsl(), meet_date)
+    };
+
+    assert_eq!(enter("Open", 17), Err(EntryError::OutsideAgeRange));
+    assert_eq!(enter("Open", 18), Ok(()));
+    assert_eq!(enter("Open", 34), Ok(()));
+    assert_eq!(enter("Open", 35), Err(EntryError::OutsideAgeRange));
+    assert_eq!(enter("Master", 34), Err(EntryError::OutsideAgeRange));
+    assert_eq!(enter("Master", 35), Ok(()));
 }
 
 #[test]

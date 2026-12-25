@@ -112,7 +112,7 @@ ranking ties broken by bodyweight then first to reach the total (FR §1h-i).
 ### Requirement: FNSL March 2026 preset values
 
 The FNSL March 2026 preset SHALL hold: 3 attempts (§9.1); minimum load 0 kg
-muscle-up, 1.25 kg pull and dip, 25 kg squat (§10.1); the minimum jumps and
+muscle-up, 1.25 kg pull and dip, 25 kg squat (§9.3); the minimum jumps and
 record micro-jumps of §9.4; no load decrease (§9.3); no change limit; 0.1 kg
 upper and lower tolerance (§6); Open (18 to 35) and Master (35 and up)
 divisions (§5.1b); 1 appeal per athlete (§10.4); ranking ties broken by
