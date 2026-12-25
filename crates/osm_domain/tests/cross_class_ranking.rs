@@ -156,10 +156,12 @@ fn leaves_mx_athlete_out_of_ris() {
 }
 
 #[test]
-fn leaves_unweighed_athlete_out_of_ris() {
+fn leaves_unweighed_athlete_unranked() {
     let results = [(athlete(1, Sex::M, 73, None), 494_000)];
 
-    assert_eq!(places(&results, &full_total(RIS)), HashMap::new());
+    for formula in [RankingFormula::RawTotal, RIS] {
+        assert_eq!(places(&results, &full_total(formula)), HashMap::new());
+    }
 }
 
 #[test]
