@@ -100,11 +100,13 @@ rules in force then; a rule change never re-validates accepted declarations. A
 judgment under the rules in force at that point, so a later change never alters
 a lift already taken.
 
-**`Meet` owns the rules, entries and log.** Replaying needs the initial rules
-and validation needs the current ones, so `Meet` keeps the initial rules private
-and returns only the current ones. It refuses to replace the rules once the meet
-has started. Alternative: a type state (`Meet<Setup>`, `Meet<Started>`); rejected
-because a saved file only tells at runtime whether the meet has started.
+**`Meet` owns the rules, entries, inventory and log.** Replaying needs the
+initial rules and validation needs the current ones, so `Meet` keeps the initial
+rules private and returns only the current ones. It refuses to replace the rules
+once the meet has started. Alternative: a type state (`Meet<Setup>`,
+`Meet<Started>`); rejected because a saved file only tells at runtime whether the
+meet has started. The inventory describes the venue, not the competition, so it
+can change at any time without an event.
 
 **Weigh-in and divisions as data.** `Rules` holds `upper_tolerance: Mass` and
 `lower_tolerance: Option<Mass>` (`None` = lower bound not checked). A division

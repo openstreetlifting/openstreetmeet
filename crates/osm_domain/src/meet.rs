@@ -3,9 +3,9 @@ use std::num::NonZeroU8;
 use chrono::NaiveDate;
 use thiserror::Error;
 
-use crate::{AttemptTable, Event, EventKind, Mass, Rules};
+use crate::{AttemptTable, Event, EventKind, Inventory, Mass, Rules};
 
-/// A meet: its rules, its entries and the log of what happened.
+/// A meet: its rules, its entries, its inventory and the log of what happened.
 ///
 /// The log is append-only. To fix a mistake, record an
 /// [`EventKind::LoadCorrected`] or [`EventKind::JudgmentCorrected`].
@@ -13,9 +13,16 @@ use crate::{AttemptTable, Event, EventKind, Mass, Rules};
 /// # Examples
 ///
 /// ```
-/// use osm_domain::{Meet, MeetStarted, default_preset};
+/// use osm_domain::{Bar, Inventory, Mass, Meet, MeetStarted, default_preset};
 ///
-/// let mut meet = Meet::new(default_preset().rules, Vec::new());
+/// let inventory = Inventory {
+///     bar: Bar {
+///         weight: Mass::from_grams(20_000),
+///         collars: Mass::from_grams(5_000),
+///     },
+///     plates: Vec::new(),
+/// };
+/// let mut meet = Meet::new(default_preset().rules, Vec::new(), inventory);
 ///
 /// let mut rules = meet.rules().clone();
 /// rules.appeals_per_athlete = 2;
@@ -28,6 +35,8 @@ use crate::{AttemptTable, Event, EventKind, Mass, Rules};
 pub struct Meet {
     /// The athletes entered in the meet.
     pub entries: Vec<Entry>,
+    /// The bar and plates used to load the lifts.
+    pub inventory: Inventory,
     initial_rules: Rules,
     events: Vec<Event>,
 }
@@ -35,9 +44,10 @@ pub struct Meet {
 impl Meet {
     /// Creates a meet with an empty log.
     #[must_use]
-    pub const fn new(rules: Rules, entries: Vec<Entry>) -> Self {
+    pub const fn new(rules: Rules, entries: Vec<Entry>, inventory: Inventory) -> Self {
         Self {
             entries,
+            inventory,
             initial_rules: rules,
             events: Vec::new(),
         }

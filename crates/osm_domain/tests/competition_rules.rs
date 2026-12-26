@@ -3,7 +3,7 @@ mod common;
 use std::collections::HashMap;
 use std::num::NonZeroU8;
 
-use common::{replay, rules};
+use common::{inventory, replay, rules};
 use osm_domain::{
     AttemptId, AttemptTable, Declaration, EntryId, Event, EventId, EventKind, Format, Judgment,
     Lift, Mass, Meet, MeetStarted, Override, RuleViolation, Rules, validate_declaration,
@@ -178,7 +178,7 @@ fn rules_changed(rules: Rules) -> EventKind {
 
 /// Returns a dip meet with a minimum jump of 1.25 kg.
 fn dip_meet(kinds: impl IntoIterator<Item = EventKind>) -> Meet {
-    let mut meet = Meet::new(minimum_dip_jump(1_250), Vec::new());
+    let mut meet = Meet::new(minimum_dip_jump(1_250), Vec::new(), inventory());
     for event in log(kinds) {
         meet.record(event);
     }

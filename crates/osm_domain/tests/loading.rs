@@ -1,4 +1,6 @@
-use osm_domain::{Bar, Color, ImpossibleLoad, Inventory, Lift, Mass, Plate, PlateStock};
+use osm_domain::{
+    Bar, Color, ImpossibleLoad, Inventory, Lift, Mass, Meet, Plate, PlateStock, default_preset,
+};
 
 fn inventory<const N: usize>(plates: [(i32, usize); N]) -> Inventory {
     let plates = plates.map(|(grams, count)| PlateStock {
@@ -127,4 +129,14 @@ fn proposes_no_load_below_empty_bar() {
         load(&inventory, Lift::Squat, 20_000),
         Err(ImpossibleLoad { closest: None })
     );
+}
+
+#[test]
+fn shows_plate_weights_in_pounds() {
+    let inventory = inventory([(20_000, 2)]);
+    let meet = Meet::new(default_preset().rules, Vec::new(), inventory);
+
+    let weight = meet.inventory.plates[0].plate.weight;
+    assert_eq!(weight, Mass::from_grams(20_000));
+    assert_eq!(format!("{:.2}", weight.pounds()), "44.09");
 }

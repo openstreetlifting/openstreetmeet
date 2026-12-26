@@ -119,7 +119,7 @@ Each slice delivers one behavior end to end through the public API of
 
 ## 10. Loading
 
-- [ ] 10.1 Compute belt and squat-bar plates and the closest makeable lower
+- [x] 10.1 Compute belt and squat-bar plates and the closest makeable lower
       load. Scenarios: every scenario in `specs/loading`
 
 ## 11. Reference competition
