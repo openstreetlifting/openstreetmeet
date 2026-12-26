@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/openstreetlifting/openstreetmeet/compare/v0.1.0...v0.1.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **ci:** keep Cargo.lock in sync with releases ([#57](https://github.com/openstreetlifting/openstreetmeet/issues/57)) ([144a49d](https://github.com/openstreetlifting/openstreetmeet/commit/144a49d20266661d8722348d1dc4bc672b10ee7f))
+
 ## 0.1.0 (2026-12-26)
 
 
