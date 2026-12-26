@@ -124,7 +124,7 @@ Each slice delivers one behavior end to end through the public API of
 
 ## 11. Reference competition
 
-- [ ] 11.1 Complete the mock competition fixture (two classes, a bomb-out, a
+- [x] 11.1 Complete the mock competition fixture (two classes, a bomb-out, a
       tie on total and bodyweight, a retake, a record bump, a won and a lost
       appeal, a guest, an out-of-class athlete) with hand-computed places; verify an integration
       test reproduces them
