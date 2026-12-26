@@ -54,8 +54,8 @@ const RESULTS: [(Lift, EntryId, [f64; 3], usize); 36] = [
     (Lift::Pull, GARCIA, [75.0, 80.0, 82.5], 2),
     (Lift::Pull, HOFFMANN, [80.0, 85.0, 87.5], 2),
     (Lift::Pull, IVANOV, [77.5, 82.5, 85.0], 2),
-    (Lift::Dip, ALVES, [95.0, 100.0, 105.0], 2),
-    (Lift::Dip, BAUER, [90.0, 95.0, 97.5], 2),
+    (Lift::Dip, ALVES, [95.0, 100.0, 105.0], 3),
+    (Lift::Dip, BAUER, [90.0, 95.0, 106.25], 3),
     (Lift::Dip, COSTA, [75.0, 80.0, 80.5], 2),
     (Lift::Dip, DUPONT, [85.0, 85.0, 85.0], 0),
     (Lift::Dip, EVANS, [85.0, 90.0, 92.5], 2),
@@ -63,7 +63,7 @@ const RESULTS: [(Lift, EntryId, [f64; 3], usize); 36] = [
     (Lift::Dip, GARCIA, [120.0, 125.0, 127.5], 2),
     (Lift::Dip, HOFFMANN, [125.0, 130.0, 132.5], 2),
     (Lift::Dip, IVANOV, [122.5, 127.5, 130.0], 2),
-    (Lift::Squat, ALVES, [170.0, 180.0, 187.5], 2),
+    (Lift::Squat, ALVES, [175.0, 187.5, 202.5], 3),
     (Lift::Squat, BAUER, [180.0, 190.0, 195.0], 2),
     (Lift::Squat, COSTA, [140.0, 150.0, 155.0], 2),
     (Lift::Squat, DUPONT, [160.0, 170.0, 175.0], 2),
@@ -156,26 +156,25 @@ pub fn kg(value: f64) -> Mass {
 }
 
 fn attempt_events(attempt: AttemptId, load: Mass, judgment: Judgment) -> Vec<EventKind> {
+    let declared = |load, targets_record| {
+        EventKind::Declared(Declaration {
+            attempt,
+            load,
+            targets_record,
+        })
+    };
+    let judged = |judgment| EventKind::Judged { attempt, judgment };
+    let no_lift = Judgment::NoLift { reason: None };
+
     match (attempt.entry, attempt.lift, attempt.number.get()) {
         (EVANS, Lift::Pull, 2) => vec![
-            EventKind::Declared(Declaration {
-                attempt,
-                load: kg(75.5),
-                targets_record: false,
-            }),
+            declared(kg(75.5), false),
             EventKind::LoadCorrected { attempt, load },
-            EventKind::Judged { attempt, judgment },
+            judged(judgment),
         ],
         (BAUER, Lift::Pull, 3) => vec![
-            EventKind::Declared(Declaration {
-                attempt,
-                load,
-                targets_record: true,
-            }),
-            EventKind::Judged {
-                attempt,
-                judgment: Judgment::GoodLift,
-            },
+            declared(load, true),
+            judged(Judgment::GoodLift),
             EventKind::JudgmentCorrected { attempt, judgment },
         ],
         (COSTA, Lift::Dip, 3) => vec![
@@ -187,15 +186,35 @@ fn attempt_events(attempt: AttemptId, load: Mass, judgment: Judgment) -> Vec<Eve
                 },
                 decision: Override::new("Martin", "Wrong load announced").unwrap(),
             },
-            EventKind::Judged { attempt, judgment },
+            judged(judgment),
         ],
-        _ => vec![
-            EventKind::Declared(Declaration {
+        (ALVES, Lift::Dip, 3) => vec![declared(load, true), judged(judgment)],
+        (BAUER, Lift::Dip, 3) => vec![declared(kg(105.0), true), judged(judgment)],
+        (DUPONT, Lift::Dip, 3) => vec![
+            declared(load, false),
+            judged(judgment),
+            EventKind::Appealed {
                 attempt,
-                load,
-                targets_record: false,
-            }),
-            EventKind::Judged { attempt, judgment },
+                granted: false,
+            },
         ],
+        (EVANS, Lift::Squat, 2) => vec![
+            declared(load, false),
+            judged(no_lift),
+            EventKind::RetakeGranted {
+                attempt,
+                decision: Override::new("Martin", "Bar loaded with 165 kg").unwrap(),
+            },
+            judged(judgment),
+        ],
+        (ALVES, Lift::Squat, 3) => vec![
+            declared(load, false),
+            judged(no_lift),
+            EventKind::Appealed {
+                attempt,
+                granted: true,
+            },
+        ],
+        _ => vec![declared(load, false), judged(judgment)],
     }
 }

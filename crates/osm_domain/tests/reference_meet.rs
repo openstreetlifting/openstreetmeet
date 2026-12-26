@@ -10,8 +10,8 @@ use fixtures::{
     IVANOV, kg, reference_meet,
 };
 use osm_domain::{
-    EventKind, Lift, class_places, cross_class_places, lifting_order, validate_declaration,
-    validate_entry,
+    EventKind, Lift, class_places, cross_class_places, lifting_order, validate_appeal,
+    validate_declaration, validate_entry,
 };
 
 #[test]
@@ -22,13 +22,13 @@ fn computes_reference_meet_results() {
     let expected = [
         (
             ALVES,
-            [Some(20.0), Some(60.0), Some(100.0), Some(180.0)],
-            Some(360.0),
+            [Some(20.0), Some(60.0), Some(105.0), Some(202.5)],
+            Some(387.5),
         ),
         (
             BAUER,
-            [Some(25.0), Some(65.0), Some(95.0), Some(190.0)],
-            Some(375.0),
+            [Some(25.0), Some(65.0), Some(106.25), Some(190.0)],
+            Some(386.25),
         ),
         (
             COSTA,
@@ -84,8 +84,8 @@ fn ranks_reference_meet_by_class() {
     assert_eq!(
         class_places(&meet.entries, &attempts, &meet.rules),
         HashMap::from([
-            (BAUER, 1),
-            (ALVES, 2),
+            (ALVES, 1),
+            (BAUER, 2),
             (EVANS, 3),
             (COSTA, 4),
             (GARCIA, 1),
@@ -104,8 +104,8 @@ fn ranks_reference_meet_across_classes() {
         HashMap::from([
             (GARCIA, 1),
             (FAURE, 2),
-            (BAUER, 3),
-            (ALVES, 4),
+            (ALVES, 3),
+            (BAUER, 4),
             (EVANS, 5),
             (COSTA, 6),
         ])
@@ -144,6 +144,21 @@ fn validates_reference_meet_declarations() {
         let result = validate_declaration(&meet.entries, &attempts, &meet.rules, declaration);
         assert_eq!(result.is_err(), forced, "{declaration:?}: {result:?}");
     }
+}
+
+#[test]
+fn counts_reference_meet_appeals() {
+    let meet = reference_meet();
+    for (index, event) in meet.events.iter().enumerate() {
+        if let EventKind::Appealed { attempt, .. } = event.kind {
+            let attempts = replay(&meet.entries, &meet.rules, &meet.events[..index]);
+            assert_eq!(validate_appeal(&attempts, &meet.rules, attempt), Ok(()));
+        }
+    }
+
+    let attempts = replay(&meet.entries, &meet.rules, &meet.events);
+    assert_eq!(attempts.appeals_left(ALVES, &meet.rules), 1);
+    assert_eq!(attempts.appeals_left(DUPONT, &meet.rules), 0);
 }
 
 #[test]
