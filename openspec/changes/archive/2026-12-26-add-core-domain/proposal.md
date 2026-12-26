@@ -73,8 +73,8 @@ None.
 ## Impact
 
 - New crate `crates/osm_domain`, no dependency on Tauri or any I/O. Dependencies:
-  `serde`, `thiserror`, and `osl_domain` from OpenStreetLifting (git dependency)
-  for the RIS formula, plus test crates.
+  `chrono`, `rust_decimal`, `thiserror`, and `osl_domain` from OpenStreetLifting
+  (git dependency) for the RIS formula.
 - Shares scoring knowledge with OpenStreetLifting: a RIS constants refit lands
   in `osl_domain` and reaches OpenStreetMeet with a dependency bump.
 - AGPLv3. No rule logic is ported from OpenLifter; it is a reference for
