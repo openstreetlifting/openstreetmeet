@@ -24,11 +24,11 @@ pub struct PlateStock {
 pub struct Bar {
     /// The weight of the bar without collars.
     pub weight: Mass,
-    /// The weight of both collars together.
+    /// The weight of both collars.
     pub collars: Mass,
 }
 
-/// The bar and plates of the meet.
+/// The bar and plates available at the meet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Inventory {
     pub bar: Bar,
@@ -43,18 +43,19 @@ pub struct Color {
     pub blue: u8,
 }
 
-/// An error returned when the plates cannot make a load.
+/// An error returned when an [`Inventory`] cannot construct a load.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
-#[error("the plates cannot make this load")]
+#[error("the inventory cannot construct this load")]
 pub struct ImpossibleLoad {
-    /// The closest lower load the plates can make, if any.
+    /// The closest lower load the inventory can construct, if any.
     pub closest: Option<Mass>,
 }
 
 impl Inventory {
     /// Returns the plates to load for a lift, sorted from heaviest to lightest.
     ///
-    /// For the squat, returns the plates for one side of the bar.
+    /// For the squat, returns the plates for one side of the bar, from the
+    /// inside out.
     ///
     /// # Errors
     ///

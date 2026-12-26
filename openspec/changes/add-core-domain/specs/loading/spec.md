@@ -39,8 +39,8 @@ can make the load.
 ### Requirement: Squat bar loading
 
 For the squat, the system SHALL list the plates for one side of the bar, largest
-first, so that bar, collars and both sides equal the declared load. Both sides
-SHALL hold the same plates.
+first, from the inside out, so that bar, collars and both sides equal the
+declared load. Both sides SHALL hold the same plates.
 
 #### Scenario: 180 kg squat
 
