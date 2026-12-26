@@ -186,6 +186,29 @@ fn dip_meet(kinds: impl IntoIterator<Item = EventKind>) -> Meet {
 }
 
 #[test]
+fn keeps_corrected_events_and_rule_changes_in_log() {
+    let first_dip = attempt(Lift::Dip, 1);
+    let kinds = [
+        EventKind::Declared(dip(1, 45_000)),
+        EventKind::LoadCorrected {
+            attempt: first_dip,
+            load: Mass::from_grams(40_000),
+        },
+        EventKind::Judged {
+            attempt: first_dip,
+            judgment: Judgment::GoodLift,
+        },
+        EventKind::JudgmentCorrected {
+            attempt: first_dip,
+            judgment: Judgment::NoLift { reason: None },
+        },
+        rules_changed(minimum_dip_jump(2_500)),
+    ];
+
+    assert_eq!(dip_meet(kinds.clone()).events(), log(kinds));
+}
+
+#[test]
 fn replaces_rules_before_start() {
     let mut meet = dip_meet([EventKind::Declared(dip(1, 40_000))]);
     let new_rules = minimum_dip_jump(2_500);
