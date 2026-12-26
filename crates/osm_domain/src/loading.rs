@@ -3,7 +3,7 @@ use std::iter;
 
 use thiserror::Error;
 
-use crate::Mass;
+use crate::{Lift, Mass};
 
 /// A weight plate.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -28,6 +28,13 @@ pub struct Bar {
     pub collars: Mass,
 }
 
+/// The bar and plates of the meet.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Inventory {
+    pub bar: Bar,
+    pub plates: Vec<PlateStock>,
+}
+
 /// An RGB color.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Color {
@@ -44,12 +51,47 @@ pub struct ImpossibleLoad {
     pub closest: Option<Mass>,
 }
 
-/// Returns the plates that make up `load`, sorted from heaviest to lightest.
-///
-/// # Errors
-///
-/// Returns [`ImpossibleLoad`] if the stock cannot make exactly `load`.
-pub fn plates_for_belt(load: Mass, stock: &[PlateStock]) -> Result<Vec<Plate>, ImpossibleLoad> {
+impl Inventory {
+    /// Returns the plates to load for a lift, sorted from heaviest to lightest.
+    ///
+    /// For the squat, returns the plates for one side of the bar.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ImpossibleLoad`] if the inventory cannot make exactly `load`.
+    pub fn plates_for(&self, lift: Lift, load: Mass) -> Result<Vec<Plate>, ImpossibleLoad> {
+        match lift {
+            Lift::MuscleUp | Lift::Pull | Lift::Dip => find_plates(load, &self.plates),
+            Lift::Squat => self.plates_per_side(load),
+        }
+    }
+
+    fn plates_per_side(&self, load: Mass) -> Result<Vec<Plate>, ImpossibleLoad> {
+        let empty_bar = self.bar.weight + self.bar.collars;
+        let side = Mass::from_grams((load - empty_bar).grams().div_euclid(2));
+        let side_stock: Vec<_> = self
+            .plates
+            .iter()
+            .map(|stock| PlateStock {
+                count: stock.count / 2,
+                ..*stock
+            })
+            .collect();
+
+        let total = |side| empty_bar + side + side;
+        match find_plates(side, &side_stock) {
+            Ok(plates) if total(side) == load => Ok(plates),
+            Ok(_) => Err(ImpossibleLoad {
+                closest: Some(total(side)),
+            }),
+            Err(ImpossibleLoad { closest }) => Err(ImpossibleLoad {
+                closest: closest.map(total),
+            }),
+        }
+    }
+}
+
+fn find_plates(load: Mass, stock: &[PlateStock]) -> Result<Vec<Plate>, ImpossibleLoad> {
     let mut lightest_first: Vec<_> = stock.iter().collect();
     lightest_first.sort_by_key(|stock| stock.plate.weight);
 
@@ -77,40 +119,6 @@ pub fn plates_for_belt(load: Mass, stock: &[PlateStock]) -> Result<Vec<Plate>, I
         }
     }
     Ok(loaded)
-}
-
-/// Returns the plates for one side of the bar, sorted from heaviest to lightest.
-///
-/// The bar, its collars and the plates of both sides make up `load`.
-///
-/// # Errors
-///
-/// Returns [`ImpossibleLoad`] if the stock cannot make exactly `load`.
-pub fn plates_for_bar(
-    load: Mass,
-    bar: Bar,
-    stock: &[PlateStock],
-) -> Result<Vec<Plate>, ImpossibleLoad> {
-    let empty_bar = bar.weight + bar.collars;
-    let side = Mass::from_grams((load - empty_bar).grams().div_euclid(2));
-    let side_stock: Vec<_> = stock
-        .iter()
-        .map(|stock| PlateStock {
-            count: stock.count / 2,
-            ..*stock
-        })
-        .collect();
-
-    let total = |side| empty_bar + side + side;
-    match plates_for_belt(side, &side_stock) {
-        Ok(plates) if total(side) == load => Ok(plates),
-        Ok(_) => Err(ImpossibleLoad {
-            closest: Some(total(side)),
-        }),
-        Err(ImpossibleLoad { closest }) => Err(ImpossibleLoad {
-            closest: closest.map(total),
-        }),
-    }
 }
 
 /// Returns every load up to `maximum` that `stock` can make on top of `loads`,
