@@ -128,7 +128,7 @@ Each slice delivers one behavior end to end through the public API of
       tie on total and bodyweight, a retake, a record bump, a won and a lost
       appeal, a guest, an out-of-class athlete) with hand-computed places; verify an integration
       test reproduces them
-- [ ] 11.2 Check every spec scenario is covered by a test; run
+- [x] 11.2 Check every spec scenario is covered by a test; run
       `cargo nextest run --workspace`,
       `cargo clippy --workspace --all-targets -- -D warnings` and
       `cargo fmt --all -- --check`; verify all pass
