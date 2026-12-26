@@ -133,8 +133,7 @@ meet. Validation, lifting order and
 ranking read only `Rules`; no other module names a federation, so adding or
 dropping a preset touches one file. A preset may be built from another by
 overriding fields. Rulebook citations sit as comments on the preset values,
-never in the rule logic. `Preset` derives serde so the desktop app can later
-store organizer-made presets. Alternative: constructors on `Rules`
+never in the rule logic. Alternative: constructors on `Rules`
 (`Rules::fnsl_2026()`); rejected, it ties the rules type to federations.
 Alternative: presets as JSON files loaded at runtime; deferred, the core does
 no I/O.
