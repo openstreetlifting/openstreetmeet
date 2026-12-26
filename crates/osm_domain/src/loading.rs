@@ -59,7 +59,7 @@ impl Inventory {
     ///
     /// # Errors
     ///
-    /// Returns [`ImpossibleLoad`] if the inventory cannot make exactly `load`.
+    /// Returns [`ImpossibleLoad`] if the inventory cannot construct exactly `load`.
     pub fn plates_for(&self, lift: Lift, load: Mass) -> Result<Vec<Plate>, ImpossibleLoad> {
         match lift {
             Lift::MuscleUp | Lift::Pull | Lift::Dip => find_plates(load, &self.plates),
