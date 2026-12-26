@@ -54,7 +54,7 @@ pub struct ImpossibleLoad {
 impl Inventory {
     /// Returns the plates to load for a lift, sorted from heaviest to lightest.
     ///
-    /// For the squat, returns the plates for one side of the bar, from the
+    /// For the squat, returns the plates for one side of the bar, from
     /// inside out.
     ///
     /// # Errors
