@@ -2,17 +2,28 @@ use std::collections::HashMap;
 use std::num::NonZeroU8;
 
 use osm_domain::{
-    AttemptTable, Division, Entry, Event, Format, Lift, LiftRules, Mass, Meet, PerLift,
-    RankingFormula, Rules, Sex, WeightClasses,
+    AttemptTable, Bar, Division, Entry, Event, Format, Inventory, Lift, LiftRules, Mass, Meet,
+    PerLift, RankingFormula, Rules, Sex, WeightClasses,
 };
 
 /// Returns the attempts of a meet after the given events.
 pub fn replay(entries: &[Entry], rules: &Rules, events: &[Event]) -> AttemptTable {
-    let mut meet = Meet::new(rules.clone(), entries.to_vec());
+    let mut meet = Meet::new(rules.clone(), entries.to_vec(), inventory());
     for event in events {
         meet.record(event.clone());
     }
     meet.attempts()
+}
+
+/// Returns a 25 kg bar, collars included, without plates.
+pub const fn inventory() -> Inventory {
+    Inventory {
+        bar: Bar {
+            weight: Mass::from_grams(20_000),
+            collars: Mass::from_grams(5_000),
+        },
+        plates: Vec::new(),
+    }
 }
 
 /// Returns rules with three attempts per lift, no tie-breaks and no decrease.
