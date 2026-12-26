@@ -10,7 +10,8 @@ declared added load, from the plates the venue actually has.
 ### Requirement: Load inventory
 
 The meet SHALL define its plate inventory: each plate's weight in kg, its count
-and its color. The meet SHALL define the squat bar and collar weight.
+and its color. The meet SHALL define the weight of the squat bar and the weight
+of both collars together.
 
 #### Scenario: Inventory in pounds
 
@@ -38,7 +39,8 @@ can make the load.
 ### Requirement: Squat bar loading
 
 For the squat, the system SHALL list the plates for one side of the bar, largest
-first, so that bar, collars and both sides equal the declared load.
+first, from the inside out, so that bar, collars and both sides equal the
+declared load. Both sides SHALL hold the same plates.
 
 #### Scenario: 180 kg squat
 
@@ -46,12 +48,23 @@ first, so that bar, collars and both sides equal the declared load.
   and 1.25 kg pairs, and the load is 180 kg
 - **THEN** each side holds 25, 25, 25, 2.5
 
+#### Scenario: Plate without a pair
+
+- **WHEN** bar and collars weigh 25 kg, the inventory holds three 20 kg plates,
+  and the load is 105 kg
+- **THEN** the system reports the load cannot be made and proposes 65 kg
+
 ### Requirement: Impossible load
 
 When the inventory cannot make the declared load, the system SHALL say so and
-show the closest lower load it can make.
+show the closest lower load it can make, if there is one.
 
 #### Scenario: Missing micro plate
 
 - **WHEN** the inventory has no 0.25 kg plate and the load is 50.25 kg
 - **THEN** the system reports the load cannot be made and proposes 50 kg
+
+#### Scenario: Squat lighter than the empty bar
+
+- **WHEN** bar and collars weigh 25 kg and the squat load is 20 kg
+- **THEN** the system reports the load cannot be made and proposes no load
