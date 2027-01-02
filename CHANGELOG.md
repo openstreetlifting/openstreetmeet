@@ -1,5 +1,44 @@
 # Changelog
 
+## [0.3.0](https://github.com/openstreethub/openstreetmeet/compare/v0.2.0...v0.3.0) (2027-01-02)
+
+
+### Features
+
+* **desktop-poc:** 1.1a open an empty app window ([#72](https://github.com/openstreethub/openstreetmeet/issues/72)) ([8bce4a0](https://github.com/openstreethub/openstreetmeet/commit/8bce4a0087dba92a2b8bea7fa52aecd3d87b1091))
+* **desktop-poc:** 1.1b show data from the domain ([#75](https://github.com/openstreethub/openstreetmeet/issues/75)) ([1dfa9c9](https://github.com/openstreethub/openstreetmeet/commit/1dfa9c9e7d95faafdb070b9cf812ca0e2ff9a869))
+* **desktop-poc:** 1.2a build the installers in CI ([#77](https://github.com/openstreethub/openstreetmeet/issues/77)) ([89042b1](https://github.com/openstreethub/openstreetmeet/commit/89042b115a895936cf61515e99eb9cbdb1eec523))
+* **desktop-poc:** 1.3a show the app in five languages ([#79](https://github.com/openstreethub/openstreetmeet/issues/79)) ([8d320f7](https://github.com/openstreethub/openstreetmeet/commit/8d320f7d02a29af39bdb6e1a410b31e1a6dd7f89))
+* **desktop-poc:** 1.3b use the OpenStreetlifting design system ([#80](https://github.com/openstreethub/openstreetmeet/issues/80)) ([788c100](https://github.com/openstreethub/openstreetmeet/commit/788c100c2db49ab167a35eed08b5340fe8f9c26a))
+* **desktop-poc:** 2.1a write a meet as JSON ([#82](https://github.com/openstreethub/openstreetmeet/issues/82)) ([dc8f989](https://github.com/openstreethub/openstreetmeet/commit/dc8f9898893b6ee2cef3d9ee089efc01b667dbfe))
+* **desktop-poc:** 2.1b refuse unknown data in a meet ([#84](https://github.com/openstreethub/openstreetmeet/issues/84)) ([9cdb618](https://github.com/openstreethub/openstreetmeet/commit/9cdb618e73f2a795c9320872c6ec2020bb3716cd))
+* **desktop-poc:** 2.1c add the name, days and place of a meet ([#85](https://github.com/openstreethub/openstreetmeet/issues/85)) ([894b246](https://github.com/openstreethub/openstreetmeet/commit/894b24632d6af4d189ed5cede1595ba25040835d))
+* **desktop-poc:** 2.1e make impossible rules and plates unrepresentable ([#86](https://github.com/openstreethub/openstreetmeet/issues/86)) ([ba43b36](https://github.com/openstreethub/openstreetmeet/commit/ba43b36f90af566d906ca8f04deb4095826c6ae5))
+* **desktop-poc:** 2.1f check the athletes of a meet ([#88](https://github.com/openstreethub/openstreetmeet/issues/88)) ([84d48be](https://github.com/openstreethub/openstreetmeet/commit/84d48befd9900dba29855fba18947689339557ca))
+* **desktop-poc:** 2.1h create, open and save the competition file ([#90](https://github.com/openstreethub/openstreetmeet/issues/90)) ([463bed9](https://github.com/openstreethub/openstreetmeet/commit/463bed9825f953a636f4e723eb418a126987ee77))
+* **desktop-poc:** 2.1i save every event before confirming it ([#92](https://github.com/openstreethub/openstreetmeet/issues/92)) ([91306b2](https://github.com/openstreethub/openstreetmeet/commit/91306b274bf1d94a999a8e55d7e46c4ae68dd2f7))
+* **desktop-poc:** 2.2a back up the competition file every 5 minutes ([#93](https://github.com/openstreethub/openstreetmeet/issues/93)) ([d1bff5e](https://github.com/openstreethub/openstreetmeet/commit/d1bff5e7bb55d4d918dcb81ffa1c919f9a97e56a))
+* **desktop-poc:** 2.2b list and restore backups ([#94](https://github.com/openstreethub/openstreetmeet/issues/94)) ([5d5341a](https://github.com/openstreethub/openstreetmeet/commit/5d5341a0269e2c8a74011bbf9edb017a68d7ae7d))
+* **desktop-poc:** 2.4a change the platform of a session ([#95](https://github.com/openstreethub/openstreetmeet/issues/95)) ([eee038c](https://github.com/openstreethub/openstreetmeet/commit/eee038ceef9a5fa88b5b830281fb89a4fe8e1411))
+* **desktop-poc:** 2.4b merge the events of another platform ([#97](https://github.com/openstreethub/openstreetmeet/issues/97)) ([02f2a58](https://github.com/openstreethub/openstreetmeet/commit/02f2a58f5429ed1957346705f50db210797e9e88))
+* **desktop-poc:** 2.4c list the entries that differ in a merge ([#100](https://github.com/openstreethub/openstreetmeet/issues/100)) ([17f78d3](https://github.com/openstreethub/openstreetmeet/commit/17f78d3146e8cda4dc6e34afd561ccd85ae34d9b))
+
+
+### Refactoring
+
+* **desktop-poc:** 2.1d make negative masses impossible ([#87](https://github.com/openstreethub/openstreetmeet/issues/87)) ([71dcdb4](https://github.com/openstreethub/openstreetmeet/commit/71dcdb4b0e607b08d4c2e4ff37b1c919704bc965))
+* **desktop-poc:** 2.1g give platform numbers their own type ([#89](https://github.com/openstreethub/openstreetmeet/issues/89)) ([fa1c8fa](https://github.com/openstreethub/openstreetmeet/commit/fa1c8fa559af1c34aac7de2687e585761418a0da))
+* **desktop-poc:** group events by what they are about ([#98](https://github.com/openstreethub/openstreetmeet/issues/98)) ([45f2d79](https://github.com/openstreethub/openstreetmeet/commit/45f2d7974b5a18e622d9990e816dbd0de3ae6604))
+* **desktop-poc:** say entry in every event type ([#99](https://github.com/openstreethub/openstreetmeet/issues/99)) ([9780aeb](https://github.com/openstreethub/openstreetmeet/commit/9780aeb431e3c478ba62fd6504ad1a5276dcc734))
+
+
+### Documentation
+
+* **desktop-poc:** 1.2b explain how to build the app ([#78](https://github.com/openstreethub/openstreetmeet/issues/78)) ([5f675a3](https://github.com/openstreethub/openstreetmeet/commit/5f675a3684aa1b2baace004553179458974b2f68))
+* **desktop-poc:** keep the competition file in its own crate ([#81](https://github.com/openstreethub/openstreetmeet/issues/81)) ([8a25eb5](https://github.com/openstreethub/openstreetmeet/commit/8a25eb530a9517b417d9b97d2e3394f3806b242d))
+* **openspec:** say session or computer instead of laptop ([#96](https://github.com/openstreethub/openstreetmeet/issues/96)) ([6f07e2a](https://github.com/openstreethub/openstreetmeet/commit/6f07e2a3717158b26185975736718e4060f06838))
+* write the project names as OpenStreetmeet and OpenStreetlifting ([#73](https://github.com/openstreethub/openstreetmeet/issues/73)) ([45c6020](https://github.com/openstreethub/openstreetmeet/commit/45c60208ab754849b2e89f38ec039cb3ff73ceaa))
+
 ## [0.2.0](https://github.com/openstreethub/openstreetmeet/compare/v0.1.0...v0.2.0) (2026-12-29)
 
 

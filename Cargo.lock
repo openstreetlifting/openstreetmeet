@@ -2039,7 +2039,7 @@ dependencies = [
 
 [[package]]
 name = "osm_desktop"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "osm_domain",
  "tauri",
@@ -2048,7 +2048,7 @@ dependencies = [
 
 [[package]]
 name = "osm_domain"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "osl_domain",
@@ -2060,7 +2060,7 @@ dependencies = [
 
 [[package]]
 name = "osm_session"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "osm_domain",
